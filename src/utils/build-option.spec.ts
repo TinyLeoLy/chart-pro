@@ -65,6 +65,42 @@ describe('buildOption', () => {
 		expect(option.series).toEqual([{ id: 'custom', name: '自定义', type: 'line', data: [1] }]);
 	});
 
+	it('回归：config.yAxis 对象简写按位置合并进预设，不再整体替换（useChart 加轴名场景）', () => {
+		const option = buildOption({ type: 'bar', data, config: { yAxis: { name: '（万）' } } });
+		const yAxis = option.yAxis[0];
+		// 新字段生效
+		expect(yAxis.name).toBe('（万）');
+		// 预设默认值保留（type / 虚线分隔线 / 刻度色），而不是被对象简写摧毁回退 echarts 默认主题
+		expect(yAxis.type).toBe('value');
+		expect(yAxis.splitLine.lineStyle.type).toBe('dashed');
+		expect(yAxis.splitLine.lineStyle.color).toBe('#E5E6EB');
+		expect(yAxis.axisLabel.color).toBe('#595962');
+	});
+
+	it('config.xAxis/yAxis 数组按位置合并：多出的项直接生效，未覆盖项保留预设', () => {
+		const option = buildOption({
+			type: 'bar',
+			data,
+			config: { yAxis: [{ name: '左轴' }, { name: '右轴', type: 'value' }] },
+		});
+		expect(option.yAxis).toHaveLength(2);
+		expect(option.yAxis[0]).toMatchObject({ name: '左轴', type: 'value' });
+		expect(option.yAxis[0].splitLine.lineStyle.type).toBe('dashed');
+		expect(option.yAxis[1]).toMatchObject({ name: '右轴', type: 'value' });
+	});
+
+	it('config.yAxis: null 保持显式删除语义（replaceMerge 移除组件）', () => {
+		const option = buildOption({ type: 'bar', data, config: { yAxis: null } });
+		expect(option.yAxis).toBe(null);
+	});
+
+	it('数组合并产物与 config 入参零引用共享（修改入参不影响已构建 option）', () => {
+		const config = { yAxis: { name: '（万）' } };
+		const option = buildOption({ type: 'bar', data, config });
+		option.yAxis[0].name = '被篡改';
+		expect(config.yAxis.name).toBe('（万）');
+	});
+
 	it('config.dataZoom: null 显式删除预设外的组件占位', () => {
 		const option = buildOption({ type: 'bar', data, config: { dataZoom: null } });
 		expect(option.dataZoom).toBe(null);

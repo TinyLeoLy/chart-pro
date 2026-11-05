@@ -47,11 +47,14 @@ describe('ChartPro 渲染契约', () => {
 		wrapper.unmount();
 	});
 
-	it('config 直通覆盖默认值（对象写法与 echarts 归一化语义一致，原样透传）', async () => {
+	it('config 直通覆盖默认值（yAxis 对象简写按位置合并进预设，其余组件原样透传）', async () => {
 		const wrapper = await mountChart({ config: { legend: { top: 66 }, yAxis: { name: '（辆）' } } });
 		const option = getChartStubs()[0].setOption.mock.calls[0][0];
 		expect(option.legend.top).toBe(66);
-		expect(option.yAxis).toMatchObject({ name: '（辆）' });
+		// 轴名生效且预设默认值保留（对象简写 = echarts 单轴归一化写法，不摧毁预设）
+		expect(option.yAxis[0].name).toBe('（辆）');
+		expect(option.yAxis[0].type).toBe('value');
+		expect(option.yAxis[0].splitLine.lineStyle.type).toBe('dashed');
 		wrapper.unmount();
 	});
 

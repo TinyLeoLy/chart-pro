@@ -27,8 +27,56 @@ export interface BuildOptionParams {
  */
 export const toSeriesId = (name: string): string => `cp-${name}`;
 
+/** 参与「按位置合并」的组件数组字段（config 直通的例外，见 mergeComponentArrays） */
+const COMPONENT_ARRAY_KEYS = ['xAxis', 'yAxis'] as const;
+
+/** 判断是否为纯对象（与 deep-assign 判定一致：排除数组/函数/null） */
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /**
- * 构建完整 option：预设补全 → 数据映射 → config 覆盖
+ * 组件数组按位置合并：预设项打底、config 项覆盖，config 多出的项直接生效
+ * （echarts 单轴简写 yAxis: { name } 与多轴数组 yAxis: [{...}, {...}] 统一走此语义）
+ */
+const mergeComponentArray = (presetItems: Array<unknown>, override: unknown): Array<unknown> => {
+	const overrides = Array.isArray(override) ? override : [override];
+	const length = Math.max(presetItems.length, overrides.length);
+	const result: Array<unknown> = [];
+	for (let i = 0; i < length; i++) {
+		const base = presetItems[i];
+		const patch = overrides[i];
+		if (patch === null || patch === undefined) {
+			// 该位置无覆盖：保留预设项
+			if (base !== undefined) result.push(base);
+			continue;
+		}
+		result.push(isPlainObject(base) && isPlainObject(patch) ? deepAssign(base, patch) : deepClone(patch ?? base));
+	}
+	return result;
+};
+
+/**
+ * config 直通的数组简写归一化：xAxis/yAxis 以对象（或数组）给出时，
+ * 与预设同名数组按位置深合并，而不是整体替换——业务只改单字段（如加个轴名）
+ * 不应摧毁预设的 axisLabel/splitLine 等默认值。
+ * series 除外：它是数据合同的产物，config.series 数组仍为整体替换（文档声明的逃生舱语义）。
+ */
+const mergeComponentArrays = (presetBase: Record<string, unknown>, config: TChartConfig): TChartConfig => {
+	let result: TChartConfig | null = null;
+	for (const key of COMPONENT_ARRAY_KEYS) {
+		const override = config[key];
+		const presetItems = presetBase[key];
+		// null 是「显式删除组件」语义（replaceMerge），保持直通不参与合并
+		if (override === null || override === undefined || !Array.isArray(presetItems)) continue;
+		const merged = mergeComponentArray(presetItems, override);
+		result = result ?? { ...config };
+		result[key] = merged;
+	}
+	return result ?? config;
+};
+
+/**
+ * 构建完整 option：预设补全 → 数据映射 → config 覆盖（xAxis/yAxis 按位置合并）
  * @param params 构建参数
  * @returns 完整 echarts option（与入参零引用共享）
  */
@@ -48,5 +96,5 @@ export const buildOption = (params: BuildOptionParams): TChartOption => {
 		})),
 	};
 
-	return deepAssign<TChartOption>(deepClone(preset.base), dataPart, config ?? {});
+	return deepAssign<TChartOption>(deepClone(preset.base), dataPart, mergeComponentArrays(preset.base, config ?? {}));
 };

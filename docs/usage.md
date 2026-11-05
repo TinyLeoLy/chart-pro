@@ -94,6 +94,7 @@ interface CategoryChartData {
 ### config 约定（重要）
 
 - **样式/行为定制只写原生 echarts 字段**：`config: { legend: { top: 66 }, yAxis: { name: '（辆）' } }`；
+- **`config.xAxis` / `config.yAxis` 按位置与预设合并**：对象简写（`yAxis: { name: '（万）' }`）或数组均可，只覆盖给出的字段、其余预设默认值保留，多出的轴直接生效；`yAxis: null` 仍为显式删除组件；
 - **图例 icon 与 tooltip marker 按类型自动区分**（自旧包迁移的视觉约定，无需配置）：
   - 折线图图例为扁长条 icon（无描边），柱状图为圆角方块 icon（带主题 `legendIconBorderColor` 描边）；
   - tooltip 默认 formatter 中 marker 与图例形状呼应：折线序列 → 10×3 扁条、柱状序列 → 8×8 圆角方块，全部内联样式、无外部 CSS；
