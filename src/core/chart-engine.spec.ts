@@ -145,6 +145,37 @@ describe('ChartEngine.syncState', () => {
 		expect(el.querySelector('.chart-pro-empty')?.textContent).toBe('暂无数据');
 	});
 
+	it('空态遮罩默认包含插图（对齐旧包视觉约定），且插图在文字之前', () => {
+		const { el } = createEngine();
+		const engine = new ChartEngine({ el: el, emptyText: '暂无数据' });
+		engine.syncState('empty');
+		const overlay = el.querySelector('.chart-pro-empty') as HTMLElement;
+		const img = overlay.querySelector('img.chart-pro-empty__img') as HTMLImageElement;
+		expect(img).not.toBeNull();
+		expect(img.style.maxWidth).toBe('220px');
+		expect(img.style.width).toBe('50%');
+		// 插图在文字之前（纵向 flex 布局：图上文下）
+		expect(overlay.firstElementChild).toBe(img);
+	});
+
+	it('emptyImage: false 时空态遮罩不渲染插图', () => {
+		const el = document.createElement('div');
+		document.body.appendChild(el);
+		const engine = new ChartEngine({ el, emptyImage: false });
+		engine.syncState('empty');
+		expect(el.querySelector('img.chart-pro-empty__img')).toBeNull();
+		expect(el.querySelector('.chart-pro-empty__text')?.textContent).toBe('暂无数据');
+	});
+
+	it('setEmptyText 只更新文字节点，插图保留', () => {
+		const { engine, el } = createEngine();
+		engine.handleResize();
+		engine.syncState('empty');
+		engine.setEmptyText('查询无结果');
+		expect(el.querySelector('img.chart-pro-empty__img')).not.toBeNull();
+		expect(el.querySelector('.chart-pro-empty__text')?.textContent).toBe('查询无结果');
+	});
+
 	it('setEmptyText 在空态下即时更新遮罩文案', () => {
 		const { engine, el } = createEngine();
 		engine.handleResize();

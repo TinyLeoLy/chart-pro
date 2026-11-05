@@ -16,6 +16,7 @@ import { getTheme } from '../theme/theme-registry';
 import type { TChartState } from '../utils/state-machine';
 import { resolveReplaceMerge } from '../utils/update-strategy';
 import { ensureEChartsRegistered } from './echarts-setup';
+import emptyImage from '../assets/empty.png';
 
 /** 引擎构造参数 */
 export interface ChartEngineOptions {
@@ -25,6 +26,8 @@ export interface ChartEngineOptions {
 	theme?: string;
 	/** 空态文案，默认「暂无数据」 */
 	emptyText?: string;
+	/** 空态是否显示插图（自旧包迁移的视觉约定），默认 true；构造时确定，挂载后不可变 */
+	emptyImage?: boolean;
 }
 
 /** 事件处理器签名（echarts 回调透传） */
@@ -32,6 +35,10 @@ export type TChartHandler = (payload: unknown) => void;
 
 /** 空态遮罩的 class 名（样式全部内联，包不依赖外部 CSS 文件） */
 const OVERLAY_CLASS = 'chart-pro-empty';
+/** 空态插图的 class 名 */
+const OVERLAY_IMAGE_CLASS = 'chart-pro-empty__img';
+/** 空态文字的 class 名 */
+const OVERLAY_TEXT_CLASS = 'chart-pro-empty__text';
 
 /** 依据主题 token 生成 echarts showLoading 配置 */
 const buildLoadingOption = (tokens: TThemeTokens): Record<string, unknown> => ({
@@ -52,6 +59,7 @@ export class ChartEngine {
 	private readonly el: HTMLElement;
 	private themeName: string;
 	private emptyText: string;
+	private readonly emptyImage: boolean;
 	private chart: ECharts | null = null;
 	private prevOption: TChartOption | null = null;
 	private pendingOption: TChartOption | null = null;
@@ -64,6 +72,7 @@ export class ChartEngine {
 		this.el = options.el;
 		this.themeName = options.theme ?? 'light';
 		this.emptyText = options.emptyText ?? '暂无数据';
+		this.emptyImage = options.emptyImage ?? true;
 	}
 
 	/** echarts 实例是否已创建 */
@@ -150,12 +159,13 @@ export class ChartEngine {
 	}
 
 	/**
-	 * 更新空态文案（空态进行中即时生效）
+	 * 更新空态文案（空态进行中即时生效；只更新文字节点，不影响插图）
 	 * @param text 文案
 	 */
 	setEmptyText(text: string): void {
 		this.emptyText = text;
-		if (this.overlayEl) this.overlayEl.textContent = text;
+		const textEl = this.overlayEl?.querySelector(`.${OVERLAY_TEXT_CLASS}`);
+		if (textEl) textEl.textContent = text;
 	}
 
 	/**
@@ -216,13 +226,34 @@ export class ChartEngine {
 		this.handlers.clear();
 	}
 
-	/** 挂载空态遮罩（幂等，内联样式保证包不依赖外部 CSS） */
+	/** 挂载空态遮罩（幂等，内联样式保证包不依赖外部 CSS）：插图 + 文字（视觉对齐旧包） */
 	private mountOverlay(): void {
 		if (this.overlayEl) return;
 		const overlay = document.createElement('div');
 		overlay.className = OVERLAY_CLASS;
 		this.applyOverlayTheme(overlay);
-		overlay.textContent = this.emptyText;
+		if (this.emptyImage) {
+			const img = document.createElement('img');
+			img.className = OVERLAY_IMAGE_CLASS;
+			img.src = emptyImage;
+			img.alt = '';
+			// 对齐旧包 .chart-tip-img：宽 50% 上限 220px（原插画 400×244）
+			Object.assign(img.style, {
+				width: '50%',
+				maxWidth: '220px',
+				display: 'block',
+			} satisfies Partial<CSSStyleDeclaration>);
+			overlay.appendChild(img);
+		}
+		const text = document.createElement('span');
+		text.className = OVERLAY_TEXT_CLASS;
+		text.textContent = this.emptyText;
+		// 对齐旧包 .chart-tip-text：14px、行高 35px（颜色继承遮罩的主题 token 用色）
+		Object.assign(text.style, {
+			fontSize: '14px',
+			lineHeight: '35px',
+		} satisfies Partial<CSSStyleDeclaration>);
+		overlay.appendChild(text);
 		this.el.appendChild(overlay);
 		this.overlayEl = overlay;
 	}
@@ -242,6 +273,7 @@ export class ChartEngine {
 			inset: '0',
 			zIndex: '1',
 			display: 'flex',
+			flexDirection: 'column',
 			alignItems: 'center',
 			justifyContent: 'center',
 			background: tokens.emptyBgColor,

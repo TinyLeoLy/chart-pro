@@ -57,6 +57,7 @@ interface CategoryChartData {
 ```
 
 - 空（`x`/`series` 为空、或所有序列 `values` 长度为 0）→ 自动进入空态，`values` 全 null 不算空（断点是合法值）；
+- 空态展示「插图 + 文案」遮罩（视觉对齐旧包 `chart-area-empty`），配色取主题 token `emptyBgColor` / `emptyTextColor`；不需要插图时传 `empty-image: false`（`useChart` 对应 `emptyImage` 选项）；
 - 序列名重复会在开发期收到警告（重复名将破坏 series 稳定 id 匹配）。
 
 ## ChartPro API
@@ -71,6 +72,7 @@ interface CategoryChartData {
 | theme | `string` | `'light'` | 主题名，内置 `light` / `dark`，可 `registerTheme` 扩展；切换无需重建实例 |
 | loading | `boolean` | `false` | 取数中标记；`true` 时优先展示 loading 遮罩 |
 | empty-text | `string` | `'暂无数据'` | 空态文案 |
+| empty-image | `boolean` | `true` | 空态是否显示插图（视觉对齐旧包）；构造时确定，挂载后不可变 |
 | auto-fit | `boolean` | `true` | 是否随容器自适应（ResizeObserver）；`false` 时挂载即渲染且不监听容器变化 |
 
 ### Events
@@ -134,6 +136,7 @@ const chart = useChart({ type: 'bar', config: { yAxis: { name: '（万）' } } }
 chart.setData(nextData);                     // 整体替换数据
 chart.setSeriesData('营业额', [1, 2, 3]);      // 按名更新单序列（不用下标）
 await chart.applyData(() => fetchApi(...));   // 取数 + 内置竞态控制（过期响应自动丢弃）
+chart.setTheme('dark');                       // 切换主题（遮罩即时生效，配色随 option 重建）
 chart.resize();                               // 手动同步尺寸
 // 卸载自动 dispose；loading 状态由 chart.loading 驱动（applyData 自动维护）
 ```

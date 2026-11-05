@@ -12,6 +12,7 @@ export type { UseChartOptions, UseChartReturn } from './composables/use-chart';
 export { useChartResize } from './composables/use-chart-resize';
 export type { UseChartResizeOptions } from './composables/use-chart-resize';
 export { ChartEngine } from './core/chart-engine';
+export type { ChartEngineOptions } from './core/chart-engine';
 export { getTheme, registerTheme } from './theme';
 export { createRequestSequencer } from './utils/request-sequencer';
 export type { RequestSequencer } from './utils/request-sequencer';

@@ -27,6 +27,8 @@ export interface UseChartOptions {
 	theme?: string;
 	/** 空态文案，默认「暂无数据」 */
 	emptyText?: string;
+	/** 空态是否显示插图，默认 true；构造时确定，挂载后不可变 */
+	emptyImage?: boolean;
 	/** 是否随容器尺寸自适应（ResizeObserver），默认 true；false 时挂载即 init 且不监听尺寸 */
 	autoFit?: boolean;
 	/** 初始数据，默认空数据（图表先呈空态） */
@@ -49,6 +51,8 @@ export interface UseChartReturn {
 	setSeriesData: (name: string, values: Array<number | null>) => void;
 	/** 取数并应用：内置时序控制，过期响应自动丢弃 */
 	applyData: (fetcher: () => Promise<CategoryChartData>) => Promise<void>;
+	/** 切换主题：遮罩/Loading 即时生效，图表配色随 option 重建带入（对齐 ChartPro 的 theme props 联动） */
+	setTheme: (name: string) => void;
 	/** 手动同步尺寸（容器尺寸变化但 RO 不可感知的场景，如打印前重排） */
 	resize: () => void;
 }
@@ -63,6 +67,8 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 	const instance = shallowRef<ChartEngine | null>(null);
 	const loading = ref(false);
 	const data = ref<CategoryChartData>(options.initialData ?? { x: [], series: [] });
+	// 主题名保存在 ref 中：setTheme 更新它以触发下方 applyOption 副作用重建（配色随 option 带入）
+	const themeName = ref(options.theme ?? 'light');
 	const sequencer = createRequestSequencer();
 
 	// 容器就绪 → 创建引擎（容器约定稳定，重建场景由作用域销毁兜底）
@@ -70,7 +76,12 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		el,
 		(dom) => {
 			if (!dom || instance.value) return;
-			const engine = new ChartEngine({ el: dom, theme: options.theme, emptyText: options.emptyText });
+			const engine = new ChartEngine({
+				el: dom,
+				theme: options.theme,
+				emptyText: options.emptyText,
+				emptyImage: options.emptyImage,
+			});
 			instance.value = engine;
 			if (options.autoFit === false) engine.init();
 		},
@@ -82,7 +93,7 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		useChartResize(el, () => instance.value?.handleResize());
 	}
 
-	// 数据/配置 → 完整 option → 应用（单向，任何来源的数据变化都走同一条链路）
+	// 数据/配置/主题 → 完整 option → 应用（单向，任何来源的数据变化都走同一条链路）
 	watchEffect(() => {
 		const engine = instance.value;
 		if (!engine) return;
@@ -91,7 +102,7 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 				type: options.type ?? 'line',
 				data: data.value,
 				config: options.config,
-				theme: options.theme,
+				theme: themeName.value,
 			}),
 		);
 	});
@@ -148,5 +159,15 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		instance.value?.handleResize();
 	};
 
-	return { el, instance, loading, data, setData, setSeriesData, applyData, resize };
+	/**
+	 * 切换主题（遮罩/Loading 即时生效；主题 ref 变化触发 option 重建，图表配色随之更新）
+	 * @param name 主题名
+	 */
+	const setTheme = (name: string): void => {
+		if (name === themeName.value) return;
+		themeName.value = name;
+		instance.value?.setTheme(name);
+	};
+
+	return { el, instance, loading, data, setData, setSeriesData, applyData, setTheme, resize };
 };

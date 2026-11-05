@@ -38,6 +38,8 @@ interface Props {
 	loading?: boolean;
 	/** 空态文案 */
 	emptyText?: string;
+	/** 空态是否显示插图（视觉对齐旧包）；构造时确定，挂载后不可变 */
+	emptyImage?: boolean;
 	/** 是否随容器自适应尺寸；false 时挂载即渲染且不监听容器变化 */
 	autoFit?: boolean;
 }
@@ -47,6 +49,7 @@ const props = withDefaults(defineProps<Props>(), {
 	theme: 'light',
 	loading: false,
 	emptyText: '暂无数据',
+	emptyImage: true,
 	autoFit: true,
 });
 
@@ -72,7 +75,12 @@ watch(
 	rootEl,
 	(el) => {
 		if (!el || engine.value) return;
-		const instance = new ChartEngine({ el, theme: props.theme, emptyText: props.emptyText });
+		const instance = new ChartEngine({
+			el,
+			theme: props.theme,
+			emptyText: props.emptyText,
+			emptyImage: props.emptyImage,
+		});
 		CHART_EVENTS.forEach((event) => instance.on(event, (payload) => emit(event, payload)));
 		if (!props.autoFit) instance.init();
 		engine.value = instance;

@@ -66,6 +66,35 @@ describe('useChart 初始化', () => {
 	});
 });
 
+describe('useChart.setTheme', () => {
+	it('切换主题：遮罩即时生效，且 option 以新主题重建（图表配色更新）', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'bar', theme: 'light' });
+		const stub = getChartStubs()[0];
+		const callsBefore = stub.setOption.mock.calls.length;
+
+		chart.setTheme('dark');
+		await nextTick();
+
+		const option = stub.setOption.mock.calls.at(-1)?.[0];
+		// dark 调色板首色（区别于 light 的 #3370FF），证明 option 按新主题重建
+		expect(option.color[0]).toBe('#4E83FF');
+		expect(stub.setOption.mock.calls.length).toBe(callsBefore + 1);
+		wrapper.unmount();
+	});
+
+	it('重复设置同名主题不触发 option 重建', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'bar', theme: 'light' });
+		const stub = getChartStubs()[0];
+		const callsBefore = stub.setOption.mock.calls.length;
+
+		chart.setTheme('light');
+		await nextTick();
+
+		expect(stub.setOption.mock.calls.length).toBe(callsBefore);
+		wrapper.unmount();
+	});
+});
+
 describe('useChart 数据更新', () => {
 	it('setData 整体替换数据并按数据合同重建 option', async () => {
 		const { wrapper, chart } = await mountChart({ type: 'line' });

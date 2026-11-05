@@ -17,14 +17,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useChart } from '../../src/index';
 import { fetchDimension } from '../mock-data';
 
-defineProps<{ theme: string }>();
+const props = defineProps<{ theme: string }>();
 
 const appliedLabel = ref('（空）');
-const chart = useChart({ type: 'line', config: { yAxis: { name: '（万）' } } });
+const chart = useChart({ type: 'line', config: { yAxis: { name: '（万）' } }, theme: props.theme });
+
+// 主题切换联动：遮罩即时变色，图表配色随 option 重建带入
+watch(
+	() => props.theme,
+	(theme) => chart.setTheme(theme),
+);
 
 /** 发起一次取数：applyData 内部完成时序控制与 loading 驱动 */
 const run = async (speed: 'slow' | 'fast') => {
