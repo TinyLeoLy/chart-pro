@@ -1,0 +1,32 @@
+{
+	"name": "chart-pro",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "基于 echarts 的 Vue3 声明式图表组件：数据合同 + 配置直通 + 三态管理 + 增删组件自愈",
+	"main": "src/index.ts",
+	"scripts": {
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"coverage": "vitest run --coverage",
+		"playground": "vite playground",
+		"typecheck": "vue-tsc --noEmit -p tsconfig.json"
+	},
+	"peerDependencies": {
+		"vue": "^3.2.0",
+		"echarts": "^5.0.0"
+	},
+	"devDependencies": {
+		"@types/node": "^22.9.0",
+		"@vitejs/plugin-vue": "^5.1.4",
+		"@vitest/coverage-v8": "^2.1.9",
+		"@vue/test-utils": "^2.4.6",
+		"echarts": "^5.5.1",
+		"jsdom": "^25.0.1",
+		"typescript": "~5.6.3",
+		"vite": "^5.4.10",
+		"vitest": "^2.1.9",
+		"vue": "3.5.43",
+		"vue-tsc": "2.1.10"
+	}
+}

@@ -1,0 +1,27 @@
+/**
+ * 图表三态机：loading > empty > chart 的纯函数判定。
+ * 组件/组合式函数层据此驱动引擎的 loading 遮罩与空态遮罩，业务无需手工编排互斥逻辑。
+ */
+import type { CategoryChartData } from '../types/chart-data';
+
+/** 图表互斥三态 */
+export type TChartState = 'loading' | 'empty' | 'chart';
+
+/**
+ * 判断类目型数据是否应视为「无数据」
+ * 约定：x / series 为空，或所有序列的 values 长度为 0 即为空；
+ * values 全为 null 不算空——断点是合法业务值，交给 tooltip/断点渲染处理。
+ * @param data 数据合同
+ */
+export const isEmptyCategoryData = (data: CategoryChartData): boolean =>
+	data.x.length === 0 || data.series.length === 0 || data.series.every((item) => item.values.length === 0);
+
+/**
+ * 解析图表当前应处的状态
+ * @param input loading 为 true 时无条件优先（loading 期间不闪空态）
+ * @returns 'loading' | 'empty' | 'chart'
+ */
+export const resolveChartState = (input: { loading: boolean; data: CategoryChartData }): TChartState => {
+	if (input.loading) return 'loading';
+	return isEmptyCategoryData(input.data) ? 'empty' : 'chart';
+};

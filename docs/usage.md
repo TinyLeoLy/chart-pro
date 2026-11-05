@@ -1,0 +1,176 @@
+# chartPro 使用文档
+
+> 本文档与组件能力同步迭代：新增 props / 事件 / 图表类型时，同步更新对应表格与示例。
+> 文档结构对齐 element-plus 组件页（快速上手 → API 表格 → 常见场景），便于后续迁移到文档站（见 docs-plan.md）。
+
+## 快速上手
+
+```vue
+<template>
+	<ChartPro
+		type="bar"
+		:data="chartData"
+		:loading="loading"
+		:config="{ yAxis: { name: '（次）' } }"
+		@legendselectchanged="onLegendChange"
+	/>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { ChartPro } from '@/chartPro/src';
+import type { CategoryChartData } from '@/chartPro/src';
+
+const loading = ref(false);
+const chartData = ref<CategoryChartData>({ x: [], series: [] });
+
+// ① 适配函数：把「本项目」的后端返回转换为数据合同（项目私有，库不感知后端格式）
+const toChartData = (resp: { labels?: string[]; names?: string[]; values?: number[][] }): CategoryChartData => ({
+	x: resp.labels ?? [],
+	series: (resp.names ?? []).map((name, i) => ({ name, values: resp.values?.[i] ?? [] })),
+});
+
+// ② 取数：loading 声明式驱动，改 data 即重渲染（tab/筛选场景请配合时序控制，见下文）
+const fetch = async () => {
+	loading.value = true;
+	try {
+		chartData.value = toChartData(await api());
+	} finally {
+		loading.value = false;
+	}
+};
+</script>
+```
+
+## 数据合同（ChartData）
+
+业务与图表库之间唯一的数据接口，与后端格式解耦：
+
+```ts
+interface CategoryChartData {
+	x: string[];                          // x 轴类目
+	series: Array<{
+		name: string;                     // 序列名，同一图表内必须唯一（稳定 id 依据）
+		values: Array<number | null>;      // 与 x 一一对应；null 表示断点/缺数
+	}>;
+}
+```
+
+- 空（`x`/`series` 为空、或所有序列 `values` 长度为 0）→ 自动进入空态，`values` 全 null 不算空（断点是合法值）；
+- 序列名重复会在开发期收到警告（重复名将破坏 series 稳定 id 匹配）。
+
+## ChartPro API
+
+### Props
+
+| 参数 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| type | `'bar' \| 'line'` | 必填 | 图表类型 |
+| data | `CategoryChartData` | 必填 | 数据合同；整体替换赋值即可触发重渲染 |
+| config | `TChartConfig` | `{}` | **原生 echarts option 片段，直通合并、不翻译**；字段与 echarts 完全一致，优先级最高 |
+| theme | `string` | `'light'` | 主题名，内置 `light` / `dark`，可 `registerTheme` 扩展；切换无需重建实例 |
+| loading | `boolean` | `false` | 取数中标记；`true` 时优先展示 loading 遮罩 |
+| empty-text | `string` | `'暂无数据'` | 空态文案 |
+| auto-fit | `boolean` | `true` | 是否随容器自适应（ResizeObserver）；`false` 时挂载即渲染且不监听容器变化 |
+
+### Events
+
+| 事件 | 回调参数 | 说明 |
+| --- | --- | --- |
+| ready | `(engine: ChartEngine)` | 引擎就绪（逃生舱入口，一般不需要） |
+| click / dblclick / mousedown / mouseup / mouseover / mouseout / contextmenu | echarts 回调参数 | echarts 事件原样透传 |
+| legendselectchanged / legendunselected | echarts 回调参数 | 图例交互事件透传 |
+| datazoom | echarts 回调参数 | 数据缩放事件透传 |
+
+### 暴露实例方法（ref）
+
+| 方法 | 说明 |
+| --- | --- |
+| `getInstance()` | 获取底层 `ChartEngine`（极端定制逃生舱） |
+| `resize()` | 手动同步尺寸（`auto-fit=false` 或容器被动变化时使用） |
+
+### config 约定（重要）
+
+- **样式/行为定制只写原生 echarts 字段**：`config: { legend: { top: 66 }, yAxis: { name: '（辆）' } }`；
+- **显式删除组件用 `null`**：`config: { dataZoom: null }` 会以 `replaceMerge` 移除该组件（`show: false` 只是隐藏 UI、组件仍在工作）；
+- **`config.series` 会整体替换生成的序列**（逃生舱，自担数据映射责任）；
+- 组件数组数量减少时（series 3→1、yAxis 2→1 等）框架自动 `replaceMerge`，无需任何额外处理。
+
+## useChart（逃生舱）
+
+适合需要主动编排取数节奏、与其他命令式逻辑深度协作的场景：
+
+```ts
+const chart = useChart({ type: 'bar', config: { yAxis: { name: '（万）' } } });
+// template: <div :ref="chart.el" style="width:100%;height:100%"></div>
+
+chart.setData(nextData);                     // 整体替换数据
+chart.setSeriesData('营业额', [1, 2, 3]);      // 按名更新单序列（不用下标）
+await chart.applyData(() => fetchApi(...));   // 取数 + 内置竞态控制（过期响应自动丢弃）
+chart.resize();                               // 手动同步尺寸
+// 卸载自动 dispose；loading 状态由 chart.loading 驱动（applyData 自动维护）
+```
+
+## 主题
+
+```ts
+import { registerTheme } from '@/chartPro/src';
+
+registerTheme('brand', {
+	palette: ['#3370FF', /* ... */],          // 调色板：业务不传 color 时自动注入
+	legendTextColor: '#4E5969',
+	axisLabelColor: '#595962',
+	axisLineColor: '#D9D9D9',
+	splitLineColor: '#E5E6EB',
+	tooltipBgColor: '#FFFFFF',
+	tooltipTextColor: '#303133',
+	tooltipBorderColor: '#E5E6EB',
+	emptyBgColor: '#FFFFFF',
+	emptyTextColor: '#8E9095',
+	loadingColor: '#3370FF',
+	loadingTextColor: '#303133',
+	loadingMaskColor: 'rgba(255,255,255,0.8)',
+}); // 字段缺失或 palette 非法时拒绝注册并警告
+```
+
+`<ChartPro :theme="isDark ? 'dark' : 'light'" ... />` 运行时切换，不重建实例。
+
+## 常见场景
+
+### tab 切换不同数据维度
+
+```ts
+const data = ref<CategoryChartData>({ x: [], series: [] });
+const sequencer = createRequestSequencer();
+const switchTab = async (key: string) => {
+	const token = sequencer.begin();
+	loading.value = true;
+	const next = await fetchDimension(key);
+	if (sequencer.isStale(token)) return;   // 快速切换：过期响应丢弃
+	data.value = next;                       // 序列数量变化由框架 replaceMerge 处理
+	loading.value = false;
+};
+```
+
+### 数据量决定是否展示 dataZoom
+
+```ts
+const config = computed(() =>
+	count.value > 12 ? { dataZoom: [{ type: 'slider', height: 16, bottom: 2 }] } : { dataZoom: null },
+);
+```
+
+### 隐藏 tab 中的图表
+
+`auto-fit`（默认开）下无需处理：容器隐藏时尺寸为 0 不初始化，tab 激活后 ResizeObserver 首帧回调自动完成初始化。
+
+## 与旧 chart 包的差异（迁移参考）
+
+| 旧包 | chartPro |
+| --- | --- |
+| `useChart().options.value.series[0].data = x`（下标驱动） | `data` props 整体替换 / `setSeriesData(name, values)` |
+| 手动 `showLoading/hideLoading/setEmptyChart` 互斥编排 | `loading` props + 数据空态自动判定 |
+| 组件删除需 dispose 重建 | `config` 置 `null` 或自动 replaceMerge |
+| `optionMerge` 自定义深合并（数组索引合并等特例） | 简化语义：对象递归、数组整体替换；增删语义交还 echarts |
+| window resize + fullscreenchange hack | ResizeObserver（容器级，全屏/布局变化天然覆盖） |
+| 手动 `dispose()`（遗漏即泄漏） | 作用域托管，卸载自动回收 |

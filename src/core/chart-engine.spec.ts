@@ -1,0 +1,200 @@
+/**
+ * ChartEngine 行为契约测试：
+ * 懒初始化与排队（option/状态/事件）、replaceMerge 决策、三态应用、空态遮罩、事件透传、销毁。
+ * echarts 已在 setup 中 mock，只断言实例方法调用，不断言渲染。
+ */
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { ChartEngine } from './chart-engine';
+import { getChartStubs } from '../../tests/helpers';
+
+/** 创建挂载到 document 的引擎与容器 */
+const createEngine = (theme = 'light'): { engine: ChartEngine; el: HTMLDivElement } => {
+	const el = document.createElement('div');
+	document.body.appendChild(el);
+	const engine = new ChartEngine({ el, theme, emptyText: '暂无数据' });
+	return { engine, el };
+};
+
+/** 三个序列的 option（用于收缩场景） */
+const threeSeriesOption = {
+	series: [{ id: 'cp-a' }, { id: 'cp-b' }, { id: 'cp-c' }],
+};
+const oneSeriesOption = { series: [{ id: 'cp-a' }] };
+
+describe('ChartEngine 初始化', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	it('构造时不创建 echarts 实例（懒初始化）', () => {
+		const { engine } = createEngine();
+		expect(getChartStubs()).toHaveLength(0);
+		expect(engine.isInited).toBe(false);
+	});
+
+	it('容器有尺寸时 handleResize 触发 init，且容器被修正为 relative（空态遮罩定位依赖）', () => {
+		const { engine, el } = createEngine();
+		engine.handleResize();
+		expect(engine.isInited).toBe(true);
+		expect(getChartStubs()).toHaveLength(1);
+		expect(el.style.position).toBe('relative');
+	});
+
+	it('init 后再次 handleResize 只 resize 不重建实例', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		engine.handleResize();
+		expect(getChartStubs()).toHaveLength(1);
+		expect(getChartStubs()[0].resize).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('ChartEngine.applyOption', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	it('init 前调用的 option 会被排队，init 后自动应用', () => {
+		const { engine } = createEngine();
+		engine.applyOption(threeSeriesOption);
+		expect(getChartStubs()).toHaveLength(0);
+		engine.handleResize();
+		const stub = getChartStubs()[0];
+		expect(stub.setOption).toHaveBeenCalledTimes(1);
+		expect(stub.setOption).toHaveBeenCalledWith(threeSeriesOption, undefined);
+	});
+
+	it('组件数量未收缩时走普通合并（第二参数为 undefined）', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		const stub = getChartStubs()[0];
+		engine.applyOption(oneSeriesOption);
+		engine.applyOption({ series: [{ id: 'cp-a' }, { id: 'b' }] });
+		expect(stub.setOption).toHaveBeenLastCalledWith({ series: [{ id: 'cp-a' }, { id: 'b' }] }, undefined);
+	});
+
+	it('series 收缩时自动启用 replaceMerge（残留根治点）', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		const stub = getChartStubs()[0];
+		engine.applyOption(threeSeriesOption);
+		engine.applyOption(oneSeriesOption);
+		expect(stub.setOption).toHaveBeenLastCalledWith(oneSeriesOption, { replaceMerge: ['series'] });
+	});
+
+	it('dispose 后 applyOption 为 no-op', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		engine.dispose();
+		const callCount = getChartStubs()[0].setOption.mock.calls.length;
+		engine.applyOption(threeSeriesOption);
+		expect(getChartStubs()[0].setOption.mock.calls.length).toBe(callCount);
+	});
+});
+
+describe('ChartEngine.syncState', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	it('loading 态调用 showLoading 且带主题化 loading 配置', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		const stub = getChartStubs()[0];
+		engine.syncState('loading');
+		expect(stub.showLoading).toHaveBeenCalledTimes(1);
+		expect(stub.showLoading.mock.calls[0][1]).toMatchObject({ text: '加载中' });
+	});
+
+	it('相同状态重复同步被忽略（幂等，不闪烁）', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		engine.syncState('loading');
+		engine.syncState('loading');
+		expect(getChartStubs()[0].showLoading).toHaveBeenCalledTimes(1);
+	});
+
+	it('empty 态挂载空态遮罩，回到 chart 态移除', () => {
+		const { engine, el } = createEngine();
+		engine.handleResize();
+		engine.syncState('empty');
+		const overlay = el.querySelector('.chart-pro-empty');
+		expect(overlay).not.toBeNull();
+		expect(overlay?.textContent).toBe('暂无数据');
+		engine.syncState('chart');
+		expect(el.querySelector('.chart-pro-empty')).toBeNull();
+		expect(getChartStubs()[0].hideLoading).toHaveBeenCalled();
+	});
+
+	it('init 前同步的状态被排队，init 后生效', () => {
+		const { engine, el } = createEngine();
+		engine.syncState('empty');
+		engine.handleResize();
+		expect(el.querySelector('.chart-pro-empty')).not.toBeNull();
+	});
+
+	it('setEmptyText 在空态下即时更新遮罩文案', () => {
+		const { engine, el } = createEngine();
+		engine.handleResize();
+		engine.syncState('empty');
+		engine.setEmptyText('查询无结果');
+		expect(el.querySelector('.chart-pro-empty')?.textContent).toBe('查询无结果');
+	});
+
+	it('setTheme 切换空态遮罩配色（dark 背景）', () => {
+		const { engine, el } = createEngine('light');
+		engine.handleResize();
+		engine.syncState('empty');
+		const before = (el.querySelector('.chart-pro-empty') as HTMLDivElement).style.background;
+		engine.setTheme('dark');
+		const after = (el.querySelector('.chart-pro-empty') as HTMLDivElement).style.background;
+		expect(after).not.toBe(before);
+		expect(after).toContain('rgb(23, 30, 41)');
+	});
+});
+
+describe('ChartEngine 事件', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	it('init 前注册的事件在 init 后绑定到 echarts 实例，且回调可达', () => {
+		const { engine } = createEngine();
+		const handler = vi.fn();
+		engine.on('click', handler);
+		engine.handleResize();
+		const stub = getChartStubs()[0];
+		expect(stub.on).toHaveBeenCalledWith('click', handler);
+		// 模拟 echarts 派发：取绑定的 handler 直调
+		const bound = stub.on.mock.calls.find((call) => call[0] === 'click')?.[1] as () => void;
+		bound();
+		expect(handler).toHaveBeenCalledTimes(1);
+	});
+
+	it('off 注销后不再绑定', () => {
+		const { engine } = createEngine();
+		const handler = vi.fn();
+		engine.on('click', handler);
+		engine.off('click', handler);
+		engine.handleResize();
+		expect(getChartStubs()[0].on).not.toHaveBeenCalled();
+	});
+});
+
+describe('ChartEngine.dispose', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	it('dispose 销毁 echarts 实例并移除空态遮罩，重复 dispose 幂等', () => {
+		const { engine, el } = createEngine();
+		engine.handleResize();
+		engine.syncState('empty');
+		const stub = getChartStubs()[0];
+		engine.dispose();
+		engine.dispose();
+		expect(stub.dispose).toHaveBeenCalledTimes(1);
+		expect(el.querySelector('.chart-pro-empty')).toBeNull();
+		expect(engine.isDisposed).toBe(true);
+	});
+});

@@ -1,0 +1,170 @@
+/**
+ * useChart 行为契约测试（逃生舱入口）：
+ * 引擎懒初始化、setData/setSeriesData/applyData（竞态丢弃）、状态同步、卸载清理。
+ */
+import { describe, it, expect, vi } from 'vitest';
+import { defineComponent, h, nextTick } from 'vue';
+import { mount } from '@vue/test-utils';
+import { useChart } from './use-chart';
+import type { UseChartOptions, UseChartReturn } from './use-chart';
+import { getChartStubs, fireResize } from '../../tests/helpers';
+import type { CategoryChartData } from '../types/chart-data';
+
+const dataA: CategoryChartData = {
+	x: ['1月', '2月'],
+	series: [
+		{ name: '接入', values: [10, 20] },
+		{ name: '发布', values: [5, 8] },
+	],
+};
+const dataB: CategoryChartData = { x: ['a', 'b', 'c'], series: [{ name: '营业额', values: [1, 2, 3] }] };
+
+/** 宿主组件：暴露 useChart 返回值，el 绑到根节点 */
+const makeHost = (options: UseChartOptions) =>
+	defineComponent({
+		setup(_, { expose }) {
+			const chart = useChart(options);
+			expose({ chart });
+			return () => h('div', { ref: chart.el });
+		},
+	});
+
+/** 挂载并触发首帧 resize（模拟浏览器 RO 首帧回调），完成引擎初始化 */
+const mountChart = async (options: UseChartOptions = {}) => {
+	const wrapper = mount(makeHost(options));
+	await nextTick(); // 引擎在 post-flush watcher 中创建
+	fireResize(wrapper.element); // 模拟浏览器 RO 首帧回调 → 懒 init
+	await nextTick(); // applyOption / syncState 副作用刷新
+	return { wrapper, chart: (wrapper.vm as unknown as { chart: UseChartReturn }).chart };
+};
+
+describe('useChart 初始化', () => {
+	it('autoFit 下由 RO 首帧触发 init，setOption 收到初始空数据的完整 option', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'bar' });
+		const stub = getChartStubs()[0];
+		expect(chart.instance.value?.isInited).toBe(true);
+		expect(stub.setOption).toHaveBeenCalledTimes(1);
+		const option = stub.setOption.mock.calls[0][0];
+		expect(option.series).toEqual([]);
+		expect(option.xAxis[0].data).toEqual([]);
+		wrapper.unmount();
+	});
+
+	it('autoFit: false 时挂载即 init，无需 RO 回调', async () => {
+		const wrapper = mount(makeHost({ type: 'line', autoFit: false }));
+		await nextTick();
+		expect(getChartStubs()[0].setOption).toHaveBeenCalledTimes(1);
+		wrapper.unmount();
+	});
+
+	it('config 与 theme 透传到首次 option', async () => {
+		const { wrapper } = await mountChart({ type: 'bar', config: { legend: { top: 5 } }, theme: 'dark' });
+		const option = getChartStubs()[0].setOption.mock.calls[0][0];
+		expect(option.legend.top).toBe(5);
+		expect(option.yAxis[0].splitLine.lineStyle.color).toBe('#465664');
+		wrapper.unmount();
+	});
+});
+
+describe('useChart 数据更新', () => {
+	it('setData 整体替换数据并按数据合同重建 option', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'line' });
+		chart.setData(dataA);
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.series).toHaveLength(2);
+		expect(option.series[0]).toMatchObject({ name: '接入', data: [10, 20] });
+		expect(option.xAxis[0].data).toEqual(['1月', '2月']);
+		wrapper.unmount();
+	});
+
+	it('series 数量收缩时自动 replaceMerge（tab 切换场景）', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'line' });
+		chart.setData(dataA);
+		await nextTick();
+		chart.setData(dataB);
+		await nextTick();
+		const stub = getChartStubs()[0];
+		expect(stub.setOption).toHaveBeenLastCalledWith(expect.anything(), { replaceMerge: ['series'] });
+		wrapper.unmount();
+	});
+
+	it('setSeriesData 按序列名定位更新，其余序列不受影响', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'bar' });
+		chart.setData(dataA);
+		await nextTick();
+		chart.setSeriesData('接入', [99, 100]);
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.series[0].data).toEqual([99, 100]);
+		expect(option.series[1].data).toEqual([5, 8]);
+		wrapper.unmount();
+	});
+
+	it('setSeriesData 未找到序列时开发警告且不触发更新', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { wrapper, chart } = await mountChart({ type: 'bar' });
+		chart.setData(dataA);
+		await nextTick();
+		const callsBefore = getChartStubs()[0].setOption.mock.calls.length;
+		chart.setSeriesData('不存在', [1]);
+		await nextTick();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('不存在'));
+		expect(getChartStubs()[0].setOption.mock.calls.length).toBe(callsBefore);
+		warn.mockRestore();
+		wrapper.unmount();
+	});
+});
+
+describe('useChart.applyData 竞态控制', () => {
+	it('慢的旧响应被丢弃，最终数据为最后一次请求的结果', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'line' });
+		let resolveSlow: (value: CategoryChartData) => void = () => {};
+		let resolveFast: (value: CategoryChartData) => void = () => {};
+		const slow = chart.applyData(
+			() => new Promise<CategoryChartData>((resolve) => (resolveSlow = resolve)),
+		);
+		const fast = chart.applyData(
+			() => new Promise<CategoryChartData>((resolve) => (resolveFast = resolve)),
+		);
+		resolveFast(dataB);
+		await nextTick();
+		await fast;
+		resolveSlow(dataA);
+		await nextTick();
+		await slow;
+		expect(chart.data.value).toEqual(dataB);
+		expect(chart.loading.value).toBe(false);
+		wrapper.unmount();
+	});
+
+	it('请求期间 loading 为 true 并驱动引擎状态', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'line' });
+		let resolve: (value: CategoryChartData) => void = () => {};
+		const pending = chart.applyData(() => new Promise<CategoryChartData>((r) => (resolve = r)));
+		await nextTick();
+		expect(chart.loading.value).toBe(true);
+		expect(getChartStubs()[0].showLoading).toHaveBeenCalled();
+		resolve(dataA);
+		await pending;
+		expect(chart.loading.value).toBe(false);
+		expect(chart.data.value).toEqual(dataA);
+		wrapper.unmount();
+	});
+});
+
+describe('useChart 生命周期', () => {
+	it('卸载时自动 dispose 引擎', async () => {
+		const { wrapper } = await mountChart({ type: 'bar' });
+		const stub = getChartStubs()[0];
+		wrapper.unmount();
+		expect(stub.dispose).toHaveBeenCalledTimes(1);
+	});
+
+	it('resize() 手动触发尺寸同步', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'bar' });
+		chart.resize();
+		expect(getChartStubs()[0].resize).toHaveBeenCalledTimes(1);
+		wrapper.unmount();
+	});
+});

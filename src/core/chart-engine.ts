@@ -1,0 +1,250 @@
+/**
+ * ChartEngine：与框架无关的图表编排引擎（无 Vue 依赖，可被组件/组合式函数/原生调用共用）。
+ *
+ * 职责（全部公开方法，无私有状态外泄）：
+ * - 懒初始化：容器有尺寸才 init（解决弹性布局下宽高为 0 的竞态），init 前的 option/状态/事件自动排队；
+ * - applyOption：组件收缩检测 → replaceMerge / 普通合并（解决增删组件残留与 tab 切换脏数据）；
+ * - syncState：loading > empty > chart 三态互斥（loading 遮罩 / 空态遮罩）；
+ * - 事件订阅排队与透传；
+ * - dispose：一次性销毁 echarts 实例、遮罩与监听。
+ */
+import * as echarts from 'echarts/core';
+import type { ECharts } from 'echarts/core';
+import type { TChartOption } from '../types/chart-option';
+import type { TThemeTokens } from '../types/theme';
+import { getTheme } from '../theme/theme-registry';
+import type { TChartState } from '../utils/state-machine';
+import { resolveReplaceMerge } from '../utils/update-strategy';
+import { ensureEChartsRegistered } from './echarts-setup';
+
+/** 引擎构造参数 */
+export interface ChartEngineOptions {
+	/** 图表容器（引擎会将其修正为 relative 以承载空态遮罩） */
+	el: HTMLElement;
+	/** 主题名，默认 light */
+	theme?: string;
+	/** 空态文案，默认「暂无数据」 */
+	emptyText?: string;
+}
+
+/** 事件处理器签名（echarts 回调透传） */
+export type TChartHandler = (payload: unknown) => void;
+
+/** 空态遮罩的 class 名（样式全部内联，包不依赖外部 CSS 文件） */
+const OVERLAY_CLASS = 'chart-pro-empty';
+
+/** 依据主题 token 生成 echarts showLoading 配置 */
+const buildLoadingOption = (tokens: TThemeTokens): Record<string, unknown> => ({
+	text: '加载中',
+	color: tokens.loadingColor,
+	textColor: tokens.loadingTextColor,
+	maskColor: tokens.loadingMaskColor,
+	fontSize: 12,
+	showSpinner: true,
+	spinnerRadius: 10,
+	lineWidth: 3,
+});
+
+/** 容器是否具备非零尺寸（init 守卫：为 0 说明布局未稳定或容器隐藏，等待 ResizeObserver 下一帧） */
+const hasSize = (el: HTMLElement): boolean => el.clientWidth > 0 && el.clientHeight > 0;
+
+export class ChartEngine {
+	private readonly el: HTMLElement;
+	private themeName: string;
+	private emptyText: string;
+	private chart: ECharts | null = null;
+	private prevOption: TChartOption | null = null;
+	private pendingOption: TChartOption | null = null;
+	private state: TChartState | null = null;
+	private overlayEl: HTMLDivElement | null = null;
+	private readonly handlers = new Map<string, Set<TChartHandler>>();
+	private disposed = false;
+
+	constructor(options: ChartEngineOptions) {
+		this.el = options.el;
+		this.themeName = options.theme ?? 'light';
+		this.emptyText = options.emptyText ?? '暂无数据';
+	}
+
+	/** echarts 实例是否已创建 */
+	get isInited(): boolean {
+		return this.chart !== null;
+	}
+
+	/** 引擎是否已销毁 */
+	get isDisposed(): boolean {
+		return this.disposed;
+	}
+
+	/**
+	 * 创建 echarts 实例（幂等）：注册模块 → 修正容器定位 → init →
+	 * 应用排队中的事件、option 与状态
+	 */
+	init(): void {
+		if (this.disposed || this.chart) return;
+		ensureEChartsRegistered();
+		// el.style 只能读到内联样式，会漏掉 CSS 类里定义的定位，必须用 getComputedStyle 取最终生效值；
+		// echarts 要求容器非 static 定位，否则其内部尺寸辅助元素会撑乱外层布局
+		const position = getComputedStyle(this.el).position;
+		if (position === 'static' || position === '') {
+			this.el.style.position = 'relative';
+		}
+		this.chart = echarts.init(this.el);
+		// 注册事件处理器
+		this.handlers.forEach((set, event) => {
+			set.forEach((handler) => this.chart?.on(event, handler as never));
+		});
+		//
+		if (this.pendingOption) {
+			const option = this.pendingOption;
+			this.pendingOption = null;
+			this.applyOption(option);
+		}
+		if (this.state) {
+			const state = this.state;
+			this.state = null;
+			this.syncState(state);
+		}
+	}
+
+	/**
+	 * 应用一份完整 option：组件数组收缩时自动 replaceMerge，否则普通合并
+	 * @param option buildOption 产出的完整 option
+	 */
+	applyOption(option: TChartOption): void {
+		if (this.disposed) return;
+		if (!this.chart) {
+			this.pendingOption = option;
+			return;
+		}
+		// 合并模式决策：echarts 普通合并「只增不删」——series 变少、dataZoom 置 null 等收缩场景
+		// 下旧组件会残留（旧序列仍渲染、隐藏的 dataZoom 仍在过滤数据），因此仅在检测到组件收缩时
+		// 启用 replaceMerge 让 echarts 移除多余组件；未收缩保持普通合并，保留 legend 选中态等
+		// 内部状态并避免重建闪烁（series 已带稳定 id，replaceMerge 下同名序列也只更新不重建）
+		const replaceMerge = this.prevOption ? resolveReplaceMerge(this.prevOption, option) : undefined;
+		this.chart.setOption(option, replaceMerge ? { replaceMerge } : undefined);
+		this.prevOption = option;
+	}
+
+	/**
+	 * 同步图表状态（幂等）：loading 优先，empty 挂遮罩，chart 恢复展示
+	 * @param state resolveChartState 的判定结果
+	 */
+	syncState(state: TChartState): void {
+		if (this.disposed || state === this.state) return;
+		this.state = state;
+		if (state === 'loading') {
+			this.chart?.showLoading('default', buildLoadingOption(getTheme(this.themeName)));
+			return;
+		}
+		this.chart?.hideLoading();
+		if (state === 'empty') {
+			this.mountOverlay();
+		} else {
+			this.unmountOverlay();
+		}
+	}
+
+	/**
+	 * 更新空态文案（空态进行中即时生效）
+	 * @param text 文案
+	 */
+	setEmptyText(text: string): void {
+		this.emptyText = text;
+		if (this.overlayEl) this.overlayEl.textContent = text;
+	}
+
+	/**
+	 * 切换主题（遮罩/Loading 即时生效；图表配色由下一次 applyOption 带入）
+	 * @param theme 主题名
+	 */
+	setTheme(theme: string): void {
+		if (theme === this.themeName) return;
+		this.themeName = theme;
+		if (this.overlayEl) this.applyOverlayTheme(this.overlayEl);
+	}
+
+	/**
+	 * 处理容器尺寸变化：未 init 且容器有尺寸 → init；已 init → resize
+	 * 由 ResizeObserver 回调驱动（见 composables/use-chart-resize.ts）
+	 */
+	handleResize(): void {
+		if (this.disposed) return;
+		if (!this.chart) {
+			if (hasSize(this.el)) this.init();
+			return;
+		}
+		this.chart.resize();
+	}
+
+	/**
+	 * 订阅 echarts 事件（init 前注册会排队，init 后补绑）
+	 * @param event 事件名（如 click / legendselectchanged）
+	 * @param handler 回调
+	 */
+	on(event: string, handler: TChartHandler): void {
+		if (!this.handlers.has(event)) {
+			this.handlers.set(event, new Set());
+		}
+		this.handlers.get(event)?.add(handler);
+		this.chart?.on(event, handler as never);
+	}
+
+	/**
+	 * 取消订阅 echarts 事件
+	 * @param event 事件名
+	 * @param handler 已注册的回调
+	 */
+	off(event: string, handler: TChartHandler): void {
+		this.handlers.get(event)?.delete(handler);
+		this.chart?.off(event, handler as never);
+	}
+
+	/**
+	 * 销毁引擎：移除空态遮罩、销毁 echarts 实例、清空事件注册（幂等）
+	 */
+	dispose(): void {
+		if (this.disposed) return;
+		this.disposed = true;
+		this.unmountOverlay();
+		this.chart?.dispose();
+		this.chart = null;
+		this.handlers.clear();
+	}
+
+	/** 挂载空态遮罩（幂等，内联样式保证包不依赖外部 CSS） */
+	private mountOverlay(): void {
+		if (this.overlayEl) return;
+		const overlay = document.createElement('div');
+		overlay.className = OVERLAY_CLASS;
+		this.applyOverlayTheme(overlay);
+		overlay.textContent = this.emptyText;
+		this.el.appendChild(overlay);
+		this.overlayEl = overlay;
+	}
+
+	/** 移除空态遮罩 */
+	private unmountOverlay(): void {
+		if (!this.overlayEl) return;
+		this.overlayEl.remove();
+		this.overlayEl = null;
+	}
+
+	/** 按当前主题为遮罩应用内联样式 */
+	private applyOverlayTheme(overlay: HTMLDivElement): void {
+		const tokens = getTheme(this.themeName);
+		Object.assign(overlay.style, {
+			position: 'absolute',
+			inset: '0',
+			zIndex: '1',
+			display: 'flex',
+			alignItems: 'center',
+			justifyContent: 'center',
+			background: tokens.emptyBgColor,
+			color: tokens.emptyTextColor,
+			fontSize: '14px',
+			pointerEvents: 'none',
+		} satisfies Partial<CSSStyleDeclaration>);
+	}
+}
+

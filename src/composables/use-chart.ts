@@ -1,0 +1,152 @@
+/**
+ * useChart：命令式/复杂场景的逃生舱入口。
+ *
+ * 与 ChartPro 组件（props 单向）互补：适合需要主动控制取数节奏、
+ * 与其他命令式逻辑深度编排的场景。内部同样是单向数据流——
+ * data ref → buildOption → engine.applyOption，业务不接触 option 细节。
+ *
+ * 资源回收由作用域托管：组件卸载自动 dispose 引擎与 RO 监听。
+ */
+import { onScopeDispose, ref, shallowRef, watch, watchEffect } from 'vue';
+import type { Ref, ShallowRef } from 'vue';
+import type { CategoryChartData } from '../types/chart-data';
+import type { TChartConfig, TChartType } from '../types/chart-option';
+import { buildOption } from '../utils/build-option';
+import { resolveChartState } from '../utils/state-machine';
+import { createRequestSequencer } from '../utils/request-sequencer';
+import { ChartEngine } from '../core/chart-engine';
+import { useChartResize } from './use-chart-resize';
+
+/** useChart 选项 */
+export interface UseChartOptions {
+	/** 图表类型，默认 line */
+	type?: TChartType;
+	/** 原生 echarts 配置片段（直通合并） */
+	config?: TChartConfig;
+	/** 主题名，默认 light */
+	theme?: string;
+	/** 空态文案，默认「暂无数据」 */
+	emptyText?: string;
+	/** 是否随容器尺寸自适应（ResizeObserver），默认 true；false 时挂载即 init 且不监听尺寸 */
+	autoFit?: boolean;
+	/** 初始数据，默认空数据（图表先呈空态） */
+	initialData?: CategoryChartData;
+}
+
+/** useChart 返回值 */
+export interface UseChartReturn {
+	/** 绑定到图表容器的 ref */
+	el: Ref<HTMLElement | null>;
+	/** 图表引擎（容器就绪后非空） */
+	instance: ShallowRef<ChartEngine | null>;
+	/** 取数进行中标记（驱动 loading 态） */
+	loading: Ref<boolean>;
+	/** 当前数据（只读语义；更新请使用 setData / setSeriesData / applyData） */
+	data: Ref<CategoryChartData>;
+	/** 整体替换数据（数据合同） */
+	setData: (next: CategoryChartData) => void;
+	/** 按序列名更新单条序列数据（不依赖下标） */
+	setSeriesData: (name: string, values: Array<number | null>) => void;
+	/** 取数并应用：内置时序控制，过期响应自动丢弃 */
+	applyData: (fetcher: () => Promise<CategoryChartData>) => Promise<void>;
+	/** 手动同步尺寸（容器尺寸变化但 RO 不可感知的场景，如打印前重排） */
+	resize: () => void;
+}
+
+/**
+ * 创建图表（容器 ref 就绪后自动初始化引擎）
+ * @param options 图表选项
+ * @returns 图表控制句柄
+ */
+export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
+	const el = ref<HTMLElement | null>(null);
+	const instance = shallowRef<ChartEngine | null>(null);
+	const loading = ref(false);
+	const data = ref<CategoryChartData>(options.initialData ?? { x: [], series: [] });
+	const sequencer = createRequestSequencer();
+
+	// 容器就绪 → 创建引擎（容器约定稳定，重建场景由作用域销毁兜底）
+	watch(
+		el,
+		(dom) => {
+			if (!dom || instance.value) return;
+			const engine = new ChartEngine({ el: dom, theme: options.theme, emptyText: options.emptyText });
+			instance.value = engine;
+			if (options.autoFit === false) engine.init();
+		},
+		{ flush: 'post', immediate: true },
+	);
+
+	// autoFit：RO 首帧回调（容器有尺寸）触发懒 init，后续变化触发 resize
+	if (options.autoFit !== false) {
+		useChartResize(el, () => instance.value?.handleResize());
+	}
+
+	// 数据/配置 → 完整 option → 应用（单向，任何来源的数据变化都走同一条链路）
+	watchEffect(() => {
+		const engine = instance.value;
+		if (!engine) return;
+		engine.applyOption(
+			buildOption({
+				type: options.type ?? 'line',
+				data: data.value,
+				config: options.config,
+				theme: options.theme,
+			}),
+		);
+	});
+
+	// loading + 数据 → 三态同步（业务不编排互斥逻辑）
+	watchEffect(() => {
+		const engine = instance.value;
+		if (!engine) return;
+		engine.syncState(resolveChartState({ loading: loading.value, data: data.value }));
+	});
+
+	// 作用域销毁（组件卸载）自动回收
+	onScopeDispose(() => instance.value?.dispose());
+
+	/** 整体替换数据 */
+	const setData = (next: CategoryChartData): void => {
+		data.value = next;
+	};
+
+	/** 按序列名更新单条序列 */
+	const setSeriesData = (name: string, values: Array<number | null>): void => {
+		let found = false;
+		const series = data.value.series.map((item) => {
+			if (item.name !== name) return item;
+			found = true;
+			return { ...item, values };
+		});
+		if (!found) {
+			if (import.meta.env.DEV) {
+				console.warn(`[chartPro] setSeriesData 未找到名为 "${name}" 的序列，请检查数据中的序列名。`);
+			}
+			return;
+		}
+		data.value = { ...data.value, series };
+	};
+
+	/** 取数并应用（时序控制：仅最新请求的结果会被应用） */
+	const applyData = async (fetcher: () => Promise<CategoryChartData>): Promise<void> => {
+		const token = sequencer.begin();
+		loading.value = true;
+		try {
+			const next = await fetcher();
+			if (sequencer.isStale(token)) return;
+			data.value = next;
+		} finally {
+			if (!sequencer.isStale(token)) {
+				loading.value = false;
+			}
+		}
+	};
+
+	/** 手动同步尺寸 */
+	const resize = (): void => {
+		instance.value?.handleResize();
+	};
+
+	return { el, instance, loading, data, setData, setSeriesData, applyData, resize };
+};
