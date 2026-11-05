@@ -12,6 +12,8 @@ export interface TThemeTokens {
 	palette: string[];
 	/** legend 文字颜色 */
 	legendTextColor: string;
+	/** legend icon 描边色（与图表背景融合，柱状 icon 的白边效果由此而来） */
+	legendIconBorderColor: string;
 	/** 坐标轴刻度标签颜色 */
 	axisLabelColor: string;
 	/** 坐标轴轴线颜色 */

@@ -44,8 +44,6 @@ const sequencer = createRequestSequencer();
 const select = async (key: string) => {
 	active.value = key;
 	const token = sequencer.begin();
-	console.log(token);
-	// debugger;
 	loading.value = true;
 	const next = await fetchDimension(key);
 	if (sequencer.isStale(token)) return;

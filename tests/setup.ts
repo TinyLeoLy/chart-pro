@@ -38,6 +38,9 @@ const roRecords: ResizeObserverRecord[] = [];
 vi.mock('echarts/core', () => ({
 	use: vi.fn(),
 	init: vi.fn((dom: HTMLElement) => {
+		// 对齐真实 zrender 行为：Painter 构造会清空容器（root.innerHTML = ''），
+		// 懒 init 前挂载的空态遮罩会被移除——引擎必须在该时序下自愈（见 chart-engine init）
+		dom.innerHTML = '';
 		const stub: EChartsStub = {
 			dom,
 			setOption: vi.fn(),

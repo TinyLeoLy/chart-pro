@@ -92,6 +92,33 @@ interface CategoryChartData {
 ### config 约定（重要）
 
 - **样式/行为定制只写原生 echarts 字段**：`config: { legend: { top: 66 }, yAxis: { name: '（辆）' } }`；
+- **图例 icon 与 tooltip marker 按类型自动区分**（自旧包迁移的视觉约定，无需配置）：
+  - 折线图图例为扁长条 icon（无描边），柱状图为圆角方块 icon（带主题 `legendIconBorderColor` 描边）；
+  - tooltip 默认 formatter 中 marker 与图例形状呼应：折线序列 → 10×3 扁条、柱状序列 → 8×8 圆角方块，全部内联样式、无外部 CSS；
+  - 覆盖入口：`config: { legend: { icon: 'circle' } }` 换图例形状，`config: { tooltip: { formatter: myFormatter } }` 换 tooltip 内容（函数直通）。
+- **tooltip 内容定制**（对齐旧包 `tooltipFormatterHelper` 的全部入参）：用工厂产出 formatter 后经 config 注入：
+
+```ts
+import { createTooltipFormatter, getTheme } from 'chart-pro';
+
+const formatter = createTooltipFormatter(getTheme(theme), {
+	// 逐项定制：该行显示名 / 用色 / 单位 / 是否隐藏 marker
+	cb: (item) => ({
+		seriesName: item.seriesName === '接入' ? '接入量' : item.seriesName,
+		unit: '万元',
+		hideMarker: item.seriesName === '成本',
+	}),
+	// 文字用色：默认 true 固定取主题 token；false 时跟随 cb.color，其次序列色
+	colorImportant: false,
+	// 隐藏标题（类目名）行；默认 false
+	hideTitle: true,
+	// 隐藏全部行 marker；默认 false
+	hideMarker: false,
+});
+// <ChartPro :config="{ tooltip: { formatter } }" ... />
+```
+
+未知序列类型的 marker 回退 echarts 默认 `item.marker`；全空值数据不展示 tooltip，空值行自动过滤。
 - **显式删除组件用 `null`**：`config: { dataZoom: null }` 会以 `replaceMerge` 移除该组件（`show: false` 只是隐藏 UI、组件仍在工作）；
 - **`config.series` 会整体替换生成的序列**（逃生舱，自担数据映射责任）；
 - 组件数组数量减少时（series 3→1、yAxis 2→1 等）框架自动 `replaceMerge`，无需任何额外处理。
@@ -119,6 +146,7 @@ import { registerTheme } from '@/chartPro/src';
 registerTheme('brand', {
 	palette: ['#3370FF', /* ... */],          // 调色板：业务不传 color 时自动注入
 	legendTextColor: '#4E5969',
+	legendIconBorderColor: '#FFFFFF',         // 图例 icon 描边色（柱状方块的白边；深色主题可用 transparent）
 	axisLabelColor: '#595962',
 	axisLineColor: '#D9D9D9',
 	splitLineColor: '#E5E6EB',

@@ -90,6 +90,10 @@ export class ChartEngine {
 			this.el.style.position = 'relative';
 		}
 		this.chart = echarts.init(this.el);
+		// echarts.init 会清空容器（zrender Painter 构造 root.innerHTML = ''），
+		// 懒 init 前已挂载的空态遮罩随之被移除；此处必须清掉悬空引用，
+		// 否则下方状态重放时 mountOverlay 会被幂等守卫挡住，空态永久丢失
+		this.overlayEl = null;
 		// 注册事件处理器
 		this.handlers.forEach((set, event) => {
 			set.forEach((handler) => this.chart?.on(event, handler as never));

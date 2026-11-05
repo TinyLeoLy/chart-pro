@@ -1,6 +1,6 @@
 /** preset-atoms 纯函数测试：原子配置工厂的主题 token 接线 */
 import { describe, it, expect } from 'vitest';
-import { baseGrid, baseLegend, baseXAxis, baseYAxis, baseTooltip } from './preset-atoms';
+import { baseGrid, baseLegend, baseXAxis, baseYAxis, baseTooltip, LEGEND_ICONS } from './preset-atoms';
 import light from '../theme/light';
 import type { TThemeTokens } from '../types/theme';
 
@@ -17,9 +17,30 @@ describe('baseGrid', () => {
 
 describe('baseLegend', () => {
 	it('文字颜色取自主题 token', () => {
-		const legend = baseLegend(tokens) as { textStyle: { color: string }; top: number };
+		const legend = baseLegend(tokens, 'bar') as { textStyle: { color: string }; top: number };
 		expect(legend.textStyle.color).toBe(tokens.legendTextColor);
 		expect(legend.top).toBeGreaterThan(0);
+	});
+
+	it('折线图：icon 为扁条形状且无描边（borderWidth 0）', () => {
+		const legend = baseLegend(tokens, 'line') as {
+			icon: string;
+			itemStyle: { borderWidth: number; borderColor: string };
+		};
+		expect(legend.icon).toBe(LEGEND_ICONS.line);
+		expect(legend.itemStyle.borderWidth).toBe(0);
+		expect(legend.itemStyle.borderColor).toBe(tokens.legendIconBorderColor);
+	});
+
+	it('柱状图：icon 为圆角方块形状且带描边（borderWidth 4），两种类型 icon 不同', () => {
+		const legend = baseLegend(tokens, 'bar') as {
+			icon: string;
+			itemStyle: { borderWidth: number; borderColor: string };
+		};
+		expect(legend.icon).toBe(LEGEND_ICONS.bar);
+		expect(legend.itemStyle.borderWidth).toBe(4);
+		expect(legend.itemStyle.borderColor).toBe(tokens.legendIconBorderColor);
+		expect(LEGEND_ICONS.bar).not.toBe(LEGEND_ICONS.line);
 	});
 });
 
@@ -56,5 +77,15 @@ describe('baseTooltip', () => {
 	it('折线图使用 line 指示器', () => {
 		const tooltip = baseTooltip(tokens, 'line') as Record<string, Record<string, unknown>>;
 		expect(tooltip.axisPointer.type).toBe('line');
+	});
+
+	it('默认携带按序列类型渲染 marker 的 formatter（业务可经 config 覆盖）', () => {
+		const tooltip = baseTooltip(tokens, 'shadow') as { formatter: (params: unknown) => string };
+		expect(typeof tooltip.formatter).toBe('function');
+		const html = tooltip.formatter([
+			{ name: '周一', seriesName: '接入', seriesType: 'bar', color: '#3370FF', value: 1 },
+		])!;
+		expect(html).toContain('接入:');
+		expect(html).toContain('width:8px');
 	});
 });

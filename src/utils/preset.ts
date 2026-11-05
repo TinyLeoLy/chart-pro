@@ -20,7 +20,7 @@ const barPreset = (tokens: TThemeTokens): ChartPreset => ({
 	base: {
 		color: [...tokens.palette],
 		grid: baseGrid(),
-		legend: baseLegend(tokens),
+		legend: baseLegend(tokens, 'bar'),
 		tooltip: baseTooltip(tokens, 'shadow'),
 		xAxis: [baseXAxis(tokens)],
 		yAxis: [baseYAxis(tokens)],
@@ -36,7 +36,7 @@ const linePreset = (tokens: TThemeTokens): ChartPreset => ({
 	base: {
 		color: [...tokens.palette],
 		grid: baseGrid(),
-		legend: baseLegend(tokens),
+		legend: baseLegend(tokens, 'line'),
 		tooltip: baseTooltip(tokens, 'line'),
 		xAxis: [baseXAxis(tokens)],
 		yAxis: [baseYAxis(tokens)],

@@ -14,6 +14,7 @@
 			<BarZoomDemo :theme="theme" />
 			<StateThemeDemo :theme="theme" />
 			<UseChartDemo :theme="theme" />
+			<TooltipFormatterDemo :theme="theme" />
 		</main>
 	</div>
 </template>
@@ -24,6 +25,7 @@ import LineDimensionDemo from './demos/LineDimensionDemo.vue';
 import BarZoomDemo from './demos/BarZoomDemo.vue';
 import StateThemeDemo from './demos/StateThemeDemo.vue';
 import UseChartDemo from './demos/UseChartDemo.vue';
+import TooltipFormatterDemo from './demos/TooltipFormatterDemo.vue';
 
 const theme = ref<'light' | 'dark'>('light');
 const toggleTheme = () => {

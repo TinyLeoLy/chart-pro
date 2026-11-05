@@ -2,7 +2,18 @@
  * 预设原子配置工厂：grid / legend / xAxis / yAxis / tooltip 的默认值。
  * 所有用色一律取自主题 token——本包内不出现硬编码色值（「同一配色」目标的落点）。
  */
+import type { TChartType } from '../types/chart-option';
 import type { TThemeTokens } from '../types/theme';
+import { createTooltipFormatter } from './tooltip-formatter';
+
+/**
+ * 图例 icon（按图表类型区分，自旧包 line.option/bar.option 原样迁移）：
+ * 折线 → 扁长条，柱状 → 圆角方块；形状非用色，不属主题 token 管辖。
+ */
+export const LEGEND_ICONS: Record<TChartType, string> = {
+	line: 'path://M4093.281805 1012.007963a11.992037 11.992037 0 0 1-11.992036 11.992037H11.992037a11.992037 11.992037 0 0 1-11.992037-11.992037V11.992037a11.992037 11.992037 0 0 1 11.992037-11.992037h4069.297732a11.992037 11.992037 0 0 1 11.992036 11.992037z',
+	bar: 'path://M85.333333 85.333333m53.333334 0l746.666666 0q53.333333 0 53.333334 53.333334l0 746.666666q0 53.333333-53.333334 53.333334l-746.666666 0q-53.333333 0-53.333334-53.333334l0-746.666666q0-53.333333 53.333334-53.333334Z',
+};
 
 /**
  * 网格默认值：containLabel 让类目名/刻度自动计入布局，业务只需关心留白
@@ -16,14 +27,20 @@ export const baseGrid = (): Record<string, unknown> => ({
 });
 
 /**
- * 图例默认值
+ * 图例默认值：icon 与描边按图表类型区分（折线 → 扁条无描边，柱状 → 圆角方块带描边）
  * @param tokens 主题 token
+ * @param type 图表类型
  */
-export const baseLegend = (tokens: TThemeTokens): Record<string, unknown> => ({
+export const baseLegend = (tokens: TThemeTokens, type: TChartType): Record<string, unknown> => ({
 	top: 8,
 	right: 16,
 	itemGap: 16,
 	itemWidth: 12,
+	icon: LEGEND_ICONS[type],
+	itemStyle: {
+		borderWidth: type === 'line' ? 0 : 4,
+		borderColor: tokens.legendIconBorderColor,
+	},
 	textStyle: { color: tokens.legendTextColor },
 });
 
@@ -59,6 +76,8 @@ export const baseYAxis = (tokens: TThemeTokens): Record<string, unknown> => ({
 export const baseTooltip = (tokens: TThemeTokens, pointer: 'shadow' | 'line'): Record<string, unknown> => ({
 	trigger: 'axis',
 	axisPointer: { type: pointer },
+	// 默认 formatter：marker 按序列类型渲染（与图例 icon 形状呼应），config.tooltip.formatter 可覆盖
+	formatter: createTooltipFormatter(tokens),
 	backgroundColor: tokens.tooltipBgColor,
 	borderColor: tokens.tooltipBorderColor,
 	textStyle: { color: tokens.tooltipTextColor },

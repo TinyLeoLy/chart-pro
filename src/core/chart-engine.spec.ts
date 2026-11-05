@@ -133,6 +133,18 @@ describe('ChartEngine.syncState', () => {
 		expect(el.querySelector('.chart-pro-empty')).not.toBeNull();
 	});
 
+	it('回归：懒 init 前已处于 empty 态时，echarts.init 清空容器后遮罩自动重挂（useChart 初始空数据场景）', () => {
+		const { engine, el } = createEngine();
+		engine.syncState('empty');
+		// init 前遮罩已挂载（useChart 的 watchEffect 先于 RO 触发的懒 init 执行）
+		expect(el.querySelector('.chart-pro-empty')).not.toBeNull();
+		// mock 的 echarts.init 会清空容器（对齐 zrender 真实行为），遮罩节点被移除
+		engine.handleResize();
+		// 引擎须重放状态并重新挂载遮罩，而不是被 overlayEl 悬空引用挡住
+		expect(el.querySelector('.chart-pro-empty')).not.toBeNull();
+		expect(el.querySelector('.chart-pro-empty')?.textContent).toBe('暂无数据');
+	});
+
 	it('setEmptyText 在空态下即时更新遮罩文案', () => {
 		const { engine, el } = createEngine();
 		engine.handleResize();

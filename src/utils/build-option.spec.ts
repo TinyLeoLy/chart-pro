@@ -28,6 +28,16 @@ describe('buildOption', () => {
 		expect(option.color).toBeDefined();
 	});
 
+	it('图例 icon 与 tooltip formatter 按类型装配（bar/line 各得其所）', () => {
+		const barOption = buildOption({ type: 'bar', data });
+		const lineOption = buildOption({ type: 'line', data });
+		expect(barOption.legend.itemStyle.borderWidth).toBe(4);
+		expect(lineOption.legend.itemStyle.borderWidth).toBe(0);
+		expect(barOption.legend.icon).not.toBe(lineOption.legend.icon);
+		expect(typeof barOption.tooltip.formatter).toBe('function');
+		expect(typeof lineOption.tooltip.formatter).toBe('function');
+	});
+
 	it('未传 theme 时默认 light 主题', () => {
 		const option = buildOption({ type: 'bar', data });
 		expect(option.series[0].type).toBe('bar');

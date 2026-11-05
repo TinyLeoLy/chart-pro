@@ -15,6 +15,12 @@ export { ChartEngine } from './core/chart-engine';
 export { getTheme, registerTheme } from './theme';
 export { createRequestSequencer } from './utils/request-sequencer';
 export type { RequestSequencer } from './utils/request-sequencer';
+export { createTooltipFormatter, seriesMarker } from './utils/tooltip-formatter';
+export type {
+	TooltipItem,
+	TooltipItemOverride,
+	TooltipFormatterOptions,
+} from './utils/tooltip-formatter';
 export { CHART_EVENTS } from './types/chart-option';
 export type {
 	ChartData,
