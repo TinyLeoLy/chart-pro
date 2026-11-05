@@ -38,8 +38,8 @@ interface Props {
 	loading?: boolean;
 	/** 空态文案 */
 	emptyText?: string;
-	/** 空态是否显示插图（视觉对齐旧包）；构造时确定，挂载后不可变 */
-	emptyImage?: boolean;
+	/** 空态插图：true 内置插画（默认）；string 为自定义图片 URL；false 不显示。响应式更新（setEmptyImage） */
+	emptyImage?: boolean | string;
 	/** 是否随容器自适应尺寸；false 时挂载即渲染且不监听容器变化 */
 	autoFit?: boolean;
 }
@@ -110,6 +110,7 @@ watchEffect(() => {
 	const instance = engine.value;
 	if (!instance || !props.data) return;
 	instance.setEmptyText(props.emptyText);
+	instance.setEmptyImage(props.emptyImage);
 	instance.syncState(resolveChartState({ loading: props.loading, data: props.data }));
 });
 

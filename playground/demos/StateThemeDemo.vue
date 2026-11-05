@@ -12,6 +12,9 @@
 			<button class="demo-btn" :class="{ active: empty }" @click="empty = !empty">
 				空数据：{{ empty ? '开' : '关' }}
 			</button>
+			<button v-if="empty" class="demo-btn" :class="{ active: customImage }" @click="customImage = !customImage">
+				空态图：{{ customImage ? '自定义' : '内置' }}
+			</button>
 			<label class="demo-tag">
 				容器宽度
 				<input v-model.number="width" type="range" min="30" max="100" />
@@ -25,6 +28,7 @@
 					:data="empty ? emptyData : normalData"
 					:loading="loading"
 					empty-text="该维度暂无数据"
+					:empty-image="emptyImage"
 					:theme="theme"
 				/>
 			</div>
@@ -33,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { ChartPro } from '../../src/index';
 import type { CategoryChartData } from '../../src/index';
 import { genCategories, genSeries } from '../mock-data';
@@ -43,11 +47,27 @@ defineProps<{ theme: string }>();
 const loading = ref(false);
 const empty = ref(false);
 const width = ref(100);
+const customImage = ref(false);
 const normalData: CategoryChartData = {
 	x: genCategories(7),
 	series: [genSeries('接入量', 7, 50), genSeries('发布量', 7, 30)],
 };
 const emptyData: CategoryChartData = { x: [], series: [] };
+
+/** 自定义空态图演示：data URI SVG（无外网依赖）；实际业务传任意可访问的图片 URL 即可 */
+const CUSTOM_EMPTY_IMAGE =
+	"data:image/svg+xml;utf8," +
+	encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="134" viewBox="0 0 220 134">
+			<rect x="30" y="20" width="160" height="94" rx="14" fill="none" stroke="#3370FF" stroke-width="3" stroke-dasharray="8 6"/>
+			<circle cx="110" cy="52" r="16" fill="#3370FF" opacity="0.25"/>
+			<path d="M94 52l10 10 20-20" stroke="#3370FF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+			<rect x="62" y="84" width="96" height="8" rx="4" fill="#3370FF" opacity="0.35"/>
+		</svg>`,
+	);
+
+/** emptyImage 双语义演示：true → 内置插画；string → 业务自定义 URL */
+const emptyImage = computed<boolean | string>(() => (customImage.value ? CUSTOM_EMPTY_IMAGE : true));
 </script>
 
 <style scoped>

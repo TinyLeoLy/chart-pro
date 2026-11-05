@@ -26,8 +26,11 @@ export interface ChartEngineOptions {
 	theme?: string;
 	/** 空态文案，默认「暂无数据」 */
 	emptyText?: string;
-	/** 空态是否显示插图（自旧包迁移的视觉约定），默认 true；构造时确定，挂载后不可变 */
-	emptyImage?: boolean;
+	/**
+	 * 空态插图：true（默认）用内置插画；string 为业务自定义图片 URL（img.src 直通，支持 http/data URI/相对路径）；
+	 * false 不显示插图。运行期可用 setEmptyImage 动态更新。
+	 */
+	emptyImage?: boolean | string;
 }
 
 /** 事件处理器签名（echarts 回调透传） */
@@ -59,7 +62,7 @@ export class ChartEngine {
 	private readonly el: HTMLElement;
 	private themeName: string;
 	private emptyText: string;
-	private readonly emptyImage: boolean;
+	private emptyImage: boolean | string;
 	private chart: ECharts | null = null;
 	private prevOption: TChartOption | null = null;
 	private pendingOption: TChartOption | null = null;
@@ -169,6 +172,28 @@ export class ChartEngine {
 	}
 
 	/**
+	 * 更新空态插图（空态进行中即时生效；同步已挂载遮罩的图片节点，保持「图上文下」顺序）
+	 * @param image true 内置插画；string 自定义 URL；false 移除插图
+	 */
+	setEmptyImage(image: boolean | string): void {
+		if (image === this.emptyImage) return;
+		this.emptyImage = image;
+		if (!this.overlayEl) return;
+		const existing = this.overlayEl.querySelector(`.${OVERLAY_IMAGE_CLASS}`);
+		if (!image) {
+			existing?.remove();
+			return;
+		}
+		const src = typeof image === 'string' ? image : emptyImage;
+		if (existing) {
+			(existing as HTMLImageElement).src = src;
+			return;
+		}
+		// 原本无插图（emptyImage: false）：按「图上文下」顺序把插图插回文字之前
+		this.overlayEl.insertBefore(this.buildOverlayImage(), this.overlayEl.querySelector(`.${OVERLAY_TEXT_CLASS}`));
+	}
+
+	/**
 	 * 切换主题（遮罩/Loading 即时生效；图表配色由下一次 applyOption 带入）
 	 * @param theme 主题名
 	 */
@@ -226,25 +251,28 @@ export class ChartEngine {
 		this.handlers.clear();
 	}
 
+	/** 构建空态插图节点（string 为业务自定义图片 URL；boolean 为内置插画），尺寸对齐旧包 .chart-tip-img */
+	private buildOverlayImage(): HTMLImageElement {
+		const img = document.createElement('img');
+		img.className = OVERLAY_IMAGE_CLASS;
+		img.src = typeof this.emptyImage === 'string' ? this.emptyImage : emptyImage;
+		img.alt = '';
+		// 对齐旧包 .chart-tip-img：宽 50% 上限 220px（原插画 400×244）
+		Object.assign(img.style, {
+			width: '50%',
+			maxWidth: '220px',
+			display: 'block',
+		} satisfies Partial<CSSStyleDeclaration>);
+		return img;
+	}
+
 	/** 挂载空态遮罩（幂等，内联样式保证包不依赖外部 CSS）：插图 + 文字（视觉对齐旧包） */
 	private mountOverlay(): void {
 		if (this.overlayEl) return;
 		const overlay = document.createElement('div');
 		overlay.className = OVERLAY_CLASS;
 		this.applyOverlayTheme(overlay);
-		if (this.emptyImage) {
-			const img = document.createElement('img');
-			img.className = OVERLAY_IMAGE_CLASS;
-			img.src = emptyImage;
-			img.alt = '';
-			// 对齐旧包 .chart-tip-img：宽 50% 上限 220px（原插画 400×244）
-			Object.assign(img.style, {
-				width: '50%',
-				maxWidth: '220px',
-				display: 'block',
-			} satisfies Partial<CSSStyleDeclaration>);
-			overlay.appendChild(img);
-		}
+		if (this.emptyImage) overlay.appendChild(this.buildOverlayImage());
 		const text = document.createElement('span');
 		text.className = OVERLAY_TEXT_CLASS;
 		text.textContent = this.emptyText;

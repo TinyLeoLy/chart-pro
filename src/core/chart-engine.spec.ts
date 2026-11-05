@@ -167,6 +167,36 @@ describe('ChartEngine.syncState', () => {
 		expect(el.querySelector('.chart-pro-empty__text')?.textContent).toBe('暂无数据');
 	});
 
+	it('emptyImage 为字符串时使用业务自定义图片 URL', () => {
+		const el = document.createElement('div');
+		document.body.appendChild(el);
+		const engine = new ChartEngine({ el, emptyImage: '/assets/my-empty.svg' });
+		engine.syncState('empty');
+		const img = el.querySelector('img.chart-pro-empty__img') as HTMLImageElement;
+		expect(img).not.toBeNull();
+		expect(img.src).toContain('/assets/my-empty.svg');
+		expect(img.style.maxWidth).toBe('220px'); // 尺寸约束与内置图一致
+	});
+
+	it('setEmptyImage 动态切换：换图即换 src；false 移除；再恢复时插回文字之前', () => {
+		const el = document.createElement('div');
+		document.body.appendChild(el);
+		const engine = new ChartEngine({ el });
+		engine.syncState('empty');
+		const overlay = () => el.querySelector('.chart-pro-empty') as HTMLElement;
+		// 换自定义图：节点复用，src 更新
+		engine.setEmptyImage('/assets/next.svg');
+		expect((overlay().querySelector('img') as HTMLImageElement).src).toContain('/assets/next.svg');
+		// false：移除插图，文字保留
+		engine.setEmptyImage(false);
+		expect(overlay().querySelector('img')).toBeNull();
+		// true：恢复内置插画，且位于文字之前（图上文下）
+		engine.setEmptyImage(true);
+		const restored = overlay().querySelector('img.chart-pro-empty__img') as HTMLImageElement;
+		expect(restored).not.toBeNull();
+		expect(overlay().firstElementChild).toBe(restored);
+	});
+
 	it('setEmptyText 只更新文字节点，插图保留', () => {
 		const { engine, el } = createEngine();
 		engine.handleResize();

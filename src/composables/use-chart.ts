@@ -27,8 +27,8 @@ export interface UseChartOptions {
 	theme?: string;
 	/** 空态文案，默认「暂无数据」 */
 	emptyText?: string;
-	/** 空态是否显示插图，默认 true；构造时确定，挂载后不可变 */
-	emptyImage?: boolean;
+	/** 空态插图：true 内置插画（默认）；string 为自定义图片 URL；false 不显示。运行期可用 setEmptyImage 动态更新 */
+	emptyImage?: boolean | string;
 	/** 是否随容器尺寸自适应（ResizeObserver），默认 true；false 时挂载即 init 且不监听尺寸 */
 	autoFit?: boolean;
 	/** 初始数据，默认空数据（图表先呈空态） */
@@ -53,6 +53,8 @@ export interface UseChartReturn {
 	applyData: (fetcher: () => Promise<CategoryChartData>) => Promise<void>;
 	/** 切换主题：遮罩/Loading 即时生效，图表配色随 option 重建带入（对齐 ChartPro 的 theme props 联动） */
 	setTheme: (name: string) => void;
+	/** 更新空态插图：true 内置插画；string 自定义 URL；false 不显示（空态进行中即时生效） */
+	setEmptyImage: (image: boolean | string) => void;
 	/** 手动同步尺寸（容器尺寸变化但 RO 不可感知的场景，如打印前重排） */
 	resize: () => void;
 }
@@ -169,5 +171,10 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		instance.value?.setTheme(name);
 	};
 
-	return { el, instance, loading, data, setData, setSeriesData, applyData, setTheme, resize };
+	/** 更新空态插图（转调引擎，空态进行中即时生效） */
+	const setEmptyImage = (image: boolean | string): void => {
+		instance.value?.setEmptyImage(image);
+	};
+
+	return { el, instance, loading, data, setData, setSeriesData, applyData, setTheme, setEmptyImage, resize };
 };
