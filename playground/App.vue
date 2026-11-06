@@ -12,6 +12,8 @@
 		<main class="page-body">
 			<LineDimensionDemo :theme="theme" />
 			<BarZoomDemo :theme="theme" />
+			<SeriesOptionsDemo :theme="theme" />
+			<RawModeDemo :theme="theme" />
 			<StateThemeDemo :theme="theme" />
 			<UseChartDemo :theme="theme" />
 			<TooltipFormatterDemo :theme="theme" />
@@ -23,6 +25,8 @@
 import { ref } from 'vue';
 import LineDimensionDemo from './demos/LineDimensionDemo.vue';
 import BarZoomDemo from './demos/BarZoomDemo.vue';
+import SeriesOptionsDemo from './demos/SeriesOptionsDemo.vue';
+import RawModeDemo from './demos/RawModeDemo.vue';
 import StateThemeDemo from './demos/StateThemeDemo.vue';
 import UseChartDemo from './demos/UseChartDemo.vue';
 import TooltipFormatterDemo from './demos/TooltipFormatterDemo.vue';

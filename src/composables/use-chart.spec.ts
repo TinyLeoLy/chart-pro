@@ -197,3 +197,70 @@ describe('useChart 生命周期', () => {
 		wrapper.unmount();
 	});
 });
+
+describe('useChart · seriesOptions（序列级原生配置）', () => {
+	it('按名注入序列级字段，setData 重建时保持生效', async () => {
+		const { wrapper, chart } = await mountChart({
+			type: 'line',
+			seriesOptions: { 接入: { yAxisIndex: 1 } },
+		});
+		chart.setData(dataA);
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		const target = option.series.find((item: { name: string }) => item.name === '接入');
+		expect(target).toMatchObject({ yAxisIndex: 1, id: 'cp-接入' });
+		// 未注入的序列不受影响
+		expect(option.series.find((item: { name: string }) => item.name === '发布').yAxisIndex).toBeUndefined();
+		wrapper.unmount();
+	});
+
+	it('未匹配的序列名开发期警告且不改变序列数量', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { wrapper, chart } = await mountChart({ type: 'bar', seriesOptions: { 不存在: { stack: 'x' } } });
+		chart.setData(dataA);
+		await nextTick();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('不存在'));
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.series).toHaveLength(2);
+		warn.mockRestore();
+		wrapper.unmount();
+	});
+});
+
+describe('useChart · raw 模式（专家接管）', () => {
+	const rawConfig = {
+		dataset: { source: [['月份', '销量'], ['1月', 120]] },
+		series: [{ type: 'bar', encode: { x: 0, y: 1 } }],
+		xAxis: { type: 'category' },
+	};
+
+	it('config 即 option 本体：dataset/encode 原样进入，无合同生成的 id', async () => {
+		const { wrapper } = await mountChart({ type: 'bar', mode: 'raw', config: rawConfig });
+		const option = getChartStubs()[0].setOption.mock.calls[0][0];
+		expect(option.dataset).toEqual(rawConfig.dataset);
+		expect(option.series).toEqual(rawConfig.series);
+		expect(option.series[0].id).toBeUndefined(); // 非合同生成
+		expect(option.grid).toBeDefined(); // 预设打底
+		wrapper.unmount();
+	});
+
+	it('未传 initialData 时空合同数据不作空态判定（loading 之外固定 chart 态）', async () => {
+		const { wrapper } = await mountChart({ type: 'bar', mode: 'raw', config: rawConfig });
+		expect(getChartStubs()[0].setOption).toHaveBeenCalledTimes(1);
+		// 内部 data 为空默认值，但 raw 模式不触发空态遮罩
+		expect(document.querySelector('.chart-pro-empty')).toBeNull();
+		wrapper.unmount();
+	});
+
+	it('applyData 在 raw 模式下开发警告并直接返回', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { wrapper, chart } = await mountChart({ type: 'bar', mode: 'raw', config: rawConfig });
+		const callsBefore = getChartStubs()[0].setOption.mock.calls.length;
+		await chart.applyData(async () => dataA);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('raw 模式'));
+		expect(chart.data.value).toEqual({ x: [], series: [] }); // 数据未被写入
+		expect(getChartStubs()[0].setOption.mock.calls.length).toBe(callsBefore);
+		warn.mockRestore();
+		wrapper.unmount();
+	});
+});

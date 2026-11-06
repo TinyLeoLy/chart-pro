@@ -143,11 +143,13 @@ describe('ChartPro 事件与实例', () => {
 });
 
 describe('ChartPro 边界警告（仅开发期）', () => {
-	it('缺少必填 data prop 时触发 Vue 必填警告', () => {
+	it('contract 模式缺失 data 时触发边界警告，组件不崩溃也不渲染', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		// 故意缺失必填 prop：props 断言为 never 以绕过编译期检查，验证运行时警告
-		mount(ChartPro, { props: { type: 'bar' } as never });
-		expect(warn.mock.calls.some((call) => String(call[0]).includes('Missing required prop'))).toBe(true);
+		const wrapper = mount(ChartPro, { props: { type: 'bar' } });
+		expect(warn.mock.calls.some((call) => String(call[0]).includes('必须传入 data'))).toBe(true);
+		// autoFit 懒初始化：无 RO 回调则无引擎；option/三态链路安全早退
+		expect(getChartStubs()).toHaveLength(0);
+		wrapper.unmount();
 		warn.mockRestore();
 	});
 
@@ -178,6 +180,79 @@ describe('ChartPro 自适应开关', () => {
 		await nextTick();
 		await nextTick();
 		expect(getChartStubs()[0].setOption).toHaveBeenCalledTimes(1);
+		wrapper.unmount();
+	});
+});
+
+describe('ChartPro · seriesOptions（序列级原生配置）', () => {
+	it('按名注入到生成的序列：变更触发重渲染', async () => {
+		const wrapper = await mountChart();
+		const stub = getChartStubs()[0];
+		await wrapper.setProps({ seriesOptions: { 接入: { stack: 'total', yAxisIndex: 1 } } });
+		const option = stub.setOption.mock.calls.at(-1)?.[0]!;
+		const target = option.series.find((item: { name: string }) => item.name === '接入');
+		expect(target).toMatchObject({ stack: 'total', yAxisIndex: 1, id: 'cp-接入' });
+		// 序列数量未变：不触发 replaceMerge（普通合并，保留内部状态）
+		expect(stub.setOption).toHaveBeenLastCalledWith(expect.anything(), undefined);
+		wrapper.unmount();
+	});
+
+	it('未匹配的序列名开发期警告且不影响渲染', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const wrapper = await mountChart({ seriesOptions: { 不存在: { stack: 'x' } } });
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('不存在'));
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0]!;
+		expect(option.series).toHaveLength(2);
+		warn.mockRestore();
+		wrapper.unmount();
+	});
+});
+
+describe('ChartPro · raw 模式（专家接管）', () => {
+	const rawConfig = {
+		dataset: { source: [['月份', '销量'], ['1月', 120]] },
+		series: [{ type: 'bar', encode: { x: 0, y: 1 } }],
+		xAxis: { type: 'category' },
+	};
+
+	/** 挂载 raw 模式组件（无 data） */
+	const mountRaw = async (props: Record<string, unknown> = {}) => {
+		const wrapper = mount(ChartPro, { props: { type: 'bar', mode: 'raw', config: rawConfig, ...props } });
+		await nextTick();
+		fireResize(wrapper.element);
+		await nextTick();
+		return wrapper;
+	};
+
+	it('无 data 可正常渲染：config 即 option 本体，预设打底', async () => {
+		const wrapper = await mountRaw();
+		const option = getChartStubs()[0].setOption.mock.calls[0][0];
+		expect(option.dataset).toEqual(rawConfig.dataset);
+		expect(option.series).toEqual(rawConfig.series);
+		expect(option.grid).toBeDefined();
+		wrapper.unmount();
+	});
+
+	it('loading 仍生效；卸载仍 dispose', async () => {
+		const wrapper = await mountRaw();
+		const stub = getChartStubs()[0];
+		await wrapper.setProps({ loading: true });
+		expect(stub.showLoading).toHaveBeenCalled();
+		wrapper.unmount();
+		expect(stub.dispose).toHaveBeenCalledTimes(1);
+	});
+
+	it('传入空 data 时空态遮罩照常判定', async () => {
+		const wrapper = await mountRaw({ data: { x: [], series: [] } });
+		expect(wrapper.find('.chart-pro-empty').exists()).toBe(true);
+		wrapper.unmount();
+	});
+
+	it('contract 模式的数据合同校验在 raw 模式下跳过', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const wrapper = await mountRaw();
+		expect(warn).not.toHaveBeenCalled();
+		warn.mockRestore();
 		wrapper.unmount();
 	});
 });

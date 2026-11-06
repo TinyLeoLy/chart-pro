@@ -25,22 +25,36 @@ describe('baseLegend', () => {
 	it('折线图：icon 为扁条形状且无描边（borderWidth 0）', () => {
 		const legend = baseLegend(tokens, 'line') as {
 			icon: string;
+			itemWidth: number;
 			itemStyle: { borderWidth: number; borderColor: string };
 		};
 		expect(legend.icon).toBe(LEGEND_ICONS.line);
+		expect(legend.itemWidth).toBe(12);
 		expect(legend.itemStyle.borderWidth).toBe(0);
 		expect(legend.itemStyle.borderColor).toBe(tokens.legendIconBorderColor);
 	});
 
-	it('柱状图：icon 为圆角方块形状且带描边（borderWidth 4），两种类型 icon 不同', () => {
+	it('柱状图：icon 为圆角方块且更紧凑（itemWidth 9 / borderWidth 2），两种类型 icon 不同', () => {
 		const legend = baseLegend(tokens, 'bar') as {
 			icon: string;
+			itemWidth: number;
 			itemStyle: { borderWidth: number; borderColor: string };
 		};
 		expect(legend.icon).toBe(LEGEND_ICONS.bar);
-		expect(legend.itemStyle.borderWidth).toBe(4);
+		expect(legend.itemWidth).toBe(9);
+		expect(legend.itemStyle.borderWidth).toBe(2);
 		expect(legend.itemStyle.borderColor).toBe(tokens.legendIconBorderColor);
 		expect(LEGEND_ICONS.bar).not.toBe(LEGEND_ICONS.line);
+	});
+
+	it('文字垂直补偿：formatter + rich 上内边距使字形与 icon 几何中心对齐，颜色继承外层（保留未选中置灰）', () => {
+		const legend = baseLegend(tokens, 'bar') as {
+			formatter: (name: string) => string;
+			textStyle: { color: string; rich: { legendText: { padding: Array<number>; color?: string } } };
+		};
+		expect(legend.formatter('销量')).toBe('{legendText|销量}');
+		expect(legend.textStyle.rich.legendText.padding).toEqual([2, 0, 0, 0]);
+		expect(legend.textStyle.rich.legendText.color).toBeUndefined(); // 未选中置灰依赖外层 fill 继承
 	});
 });
 

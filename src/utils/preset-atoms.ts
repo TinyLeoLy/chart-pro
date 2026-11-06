@@ -27,7 +27,12 @@ export const baseGrid = (): Record<string, unknown> => ({
 });
 
 /**
- * 图例默认值：icon 与描边按图表类型区分（折线 → 扁条无描边，柱状 → 圆角方块带描边）
+ * 图例默认值：icon 与描边按图表类型区分
+ * （折线 → 扁条无描边，itemWidth 12；柱状 → 圆角方块更紧凑 itemWidth 9 / 描边 2，
+ *  视觉高度与文字字高齐平，避免过冲读成「没对齐」）
+ * 文字垂直补偿：canvas 渲染 CJK 字形的视觉中心略高于行盒数学中心（字体下伸部预留），
+ * 富文本上内边距 2px 使字形下移 1px，与 icon 的几何中心对齐；
+ * rich 内不写 color，未选中置灰继承外层 fill（inactiveColor 语义保留）
  * @param tokens 主题 token
  * @param type 图表类型
  */
@@ -35,13 +40,17 @@ export const baseLegend = (tokens: TThemeTokens, type: TChartType): Record<strin
 	top: 8,
 	right: 16,
 	itemGap: 16,
-	itemWidth: 12,
+	itemWidth: type === 'bar' ? 9 : 12,
 	icon: LEGEND_ICONS[type],
 	itemStyle: {
-		borderWidth: type === 'line' ? 0 : 4,
+		borderWidth: type === 'line' ? 0 : 2,
 		borderColor: tokens.legendIconBorderColor,
 	},
-	textStyle: { color: tokens.legendTextColor },
+	textStyle: {
+		color: tokens.legendTextColor,
+		rich: { legendText: { padding: [2, 0, 0, 0] } },
+	},
+	formatter: (name: string) => `{legendText|${name}}`,
 });
 
 /**

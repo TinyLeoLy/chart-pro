@@ -83,4 +83,35 @@ describe('ChartPro 集成流', () => {
 		expect(option.series[0].barMaxWidth).toBeUndefined();
 		wrapper.unmount();
 	});
+
+	it('seriesOptions 注入走完整链路：按名合并且不触发 replaceMerge', async () => {
+		const wrapper = await mountChart();
+		const stub = getChartStubs()[0];
+		await wrapper.setProps({ seriesOptions: { 单价: { yAxisIndex: 1 } } });
+		const option = stub.setOption.mock.calls.at(-1)?.[0];
+		const target = option.series.find((item: { name: string }) => item.name === '单价');
+		expect(target).toMatchObject({ yAxisIndex: 1, id: 'cp-单价' });
+		// 序列数量未变：普通合并（保留 legend 选中态等内部状态）
+		expect(stub.setOption).toHaveBeenLastCalledWith(expect.anything(), undefined);
+		// 数据切换时 seriesOptions 仍然生效（与数据链路正交）
+		await wrapper.setProps({ data: singleData });
+		const nextOption = stub.setOption.mock.calls.at(-1)?.[0];
+		expect(nextOption.series[0].name).toBe('营业额'); // '单价' 已不在数据中
+		wrapper.unmount();
+	});
+
+	it('raw 模式集成：dataset/encode 接管渲染，卸载回收不变', async () => {
+		const rawConfig = {
+			dataset: { source: [['月份', '销量'], ['1月', 120], ['2月', 200]] },
+			series: [{ type: 'bar', encode: { x: 0, y: 1 } }],
+			xAxis: { type: 'category' },
+		};
+		const wrapper = await mountChart({ mode: 'raw', data: undefined, config: rawConfig } as Record<string, unknown>);
+		const stub = getChartStubs()[0];
+		const option = stub.setOption.mock.calls[0][0];
+		expect(option.dataset).toEqual(rawConfig.dataset);
+		expect(option.series).toEqual(rawConfig.series);
+		wrapper.unmount();
+		expect(stub.dispose).toHaveBeenCalledTimes(1);
+	});
 });

@@ -6,6 +6,7 @@
 import * as echarts from 'echarts/core';
 import { BarChart, LineChart } from 'echarts/charts';
 import {
+	DatasetComponent,
 	DataZoomComponent,
 	GridComponent,
 	LegendComponent,
@@ -13,6 +14,7 @@ import {
 	MarkPointComponent,
 	TitleComponent,
 	TooltipComponent,
+	VisualMapComponent,
 } from 'echarts/components';
 import { LabelLayout, UniversalTransition } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
@@ -37,6 +39,9 @@ export const ensureEChartsRegistered = (): void => {
 		TitleComponent,
 		MarkPointComponent,
 		MarkLineComponent,
+		// raw 模式开放了 dataset/encode 渲染路径，visualMap 亦是合法的接管配置项
+		DatasetComponent,
+		VisualMapComponent,
 		// 能力与渲染器
 		LabelLayout,
 		UniversalTransition,

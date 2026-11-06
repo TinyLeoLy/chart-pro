@@ -2,8 +2,9 @@
 ChartPro：声明式图表组件（推荐入口，覆盖绝大多数业务场景）。
 
 设计要点（与 docs/architecture.md 对应）：
-- 单向数据流：props(data/config/theme/loading) → buildOption → engine，业务永远不需要接触 option 内部；
-- 配置直通：config 即原生 echarts option 片段，无自有配置语言；
+- 单向数据流：props(data/seriesOptions/config/theme/loading) → buildOption → engine，业务永远不需要接触 option 内部；
+- 配置通道四档封顶（D8）：数据合同管数据、seriesOptions 管序列级原生字段、config 管整图原生字段、
+  mode='raw' 管完全接管（dataset/encode/transform 场景）——合同之上全是原生 echarts 字段，零翻译；
 - 三态自动化：loading > empty > chart 由 resolveChartState 判定，业务不做互斥编排；
 - 自适应：autoFit 时由 ResizeObserver 驱动懒 init 与 resize（弹性布局竞态自愈）；
 - 事件透传：CHART_EVENTS 统一订阅并原样 emit；ready 事件暴露引擎作为逃生舱；
@@ -16,7 +17,13 @@ ChartPro：声明式图表组件（推荐入口，覆盖绝大多数业务场景
 <script setup lang="ts">
 import { onScopeDispose, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { CategoryChartData } from '../types/chart-data';
-import type { TChartConfig, TChartEventName, TChartType } from '../types/chart-option';
+import type {
+	TChartConfig,
+	TChartEventName,
+	TChartMode,
+	TChartType,
+	TSeriesOptions,
+} from '../types/chart-option';
 import { CHART_EVENTS } from '../types/chart-option';
 import { buildOption } from '../utils/build-option';
 import { resolveChartState } from '../utils/state-machine';
@@ -24,14 +31,18 @@ import { validateCategoryChartData } from '../utils/validate-chart-data';
 import { ChartEngine } from '../core/chart-engine';
 import { useChartResize } from '../composables/use-chart-resize';
 
-/** 组件 props 定义（data/type 必填，其余均有默认值） */
+/** 组件 props 定义（type 必填；contract 模式下 data 必填，其余均有默认值） */
 interface Props {
 	/** 图表类型 */
 	type: TChartType;
-	/** 数据合同（必填；序列 name 需唯一） */
-	data: CategoryChartData;
+	/** 数据合同；contract 模式必填（序列 name 需唯一），raw 模式可选（传入仅用于空态判定） */
+	data?: CategoryChartData;
 	/** 原生 echarts 配置片段，直通合并 */
 	config?: TChartConfig;
+	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体 */
+	mode?: TChartMode;
+	/** 按序列名注入的原生 echarts 序列配置（仅 contract 模式生效；键为 data.series[].name） */
+	seriesOptions?: TSeriesOptions;
 	/** 主题名 */
 	theme?: string;
 	/** 取数进行中标记（驱动 loading 遮罩） */
@@ -46,6 +57,8 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
 	config: () => ({}),
+	mode: 'contract',
+	seriesOptions: () => ({}),
 	theme: 'light',
 	loading: false,
 	emptyText: '暂无数据',
@@ -61,9 +74,14 @@ const emit = defineEmits<{
 const rootEl = ref<HTMLElement | null>(null);
 const engine = shallowRef<ChartEngine | null>(null);
 
-// 系统边界校验（仅开发期）：数据合同不合法时给出可定位的警告，而不是静默渲染错误图表
+// 系统边界校验（仅开发期）：contract 模式校验数据合同，给出可定位的警告；
+// raw 模式下 data 可选且不经合同，跳过校验
 watchEffect(() => {
-	if (!import.meta.env.DEV) return;
+	if (!import.meta.env.DEV || props.mode === 'raw') return;
+	if (!props.data) {
+		console.warn('[chartPro] contract 模式必须传入 data props（数据合同 { x, series }）。');
+		return;
+	}
 	const result = validateCategoryChartData(props.data);
 	if (!result.valid) {
 		console.warn(`[chartPro] data props 校验失败：${result.reason}`);
@@ -94,23 +112,37 @@ if (props.autoFit) {
 	useChartResize(rootEl, () => engine.value?.handleResize());
 }
 
-// 数据/配置/主题 → 完整 option → 应用（theme 切换无需重建实例：配色随 option 更新）
+// 数据/序列配置/配置/主题 → 完整 option → 应用（theme 切换无需重建实例：配色随 option 更新）
 watchEffect(() => {
 	const instance = engine.value;
-	// 边界：必填 data 缺失时 Vue 已发出必填警告，跳过渲染避免崩溃应用整树
-	if (!instance || !props.data) return;
+	// 边界：contract 模式缺 data 时上方校验已警告，跳过渲染避免崩溃应用整树
+	if (!instance || (props.mode === 'contract' && !props.data)) return;
 	instance.setTheme(props.theme);
 	instance.applyOption(
-		buildOption({ type: props.type, data: props.data, config: props.config, theme: props.theme }),
+		buildOption({
+			type: props.type,
+			data: props.data,
+			config: props.config,
+			theme: props.theme,
+			mode: props.mode,
+			seriesOptions: props.seriesOptions,
+		}),
 	);
 });
 
 // loading + 数据 → 三态同步（互斥逻辑收敛在引擎内）
 watchEffect(() => {
 	const instance = engine.value;
-	if (!instance || !props.data) return;
+	if (!instance) return;
 	instance.setEmptyText(props.emptyText);
 	instance.setEmptyImage(props.emptyImage);
+	// raw 模式 data 可选：未传时无空态判定依据，loading 之外固定 chart 态（空态由业务自理）
+	if (props.mode === 'raw' && !props.data) {
+		instance.syncState(props.loading ? 'loading' : 'chart');
+		return;
+	}
+	// contract 模式缺 data：无判定依据（上方校验已警告），保持当前态等待 data
+	if (!props.data) return;
 	instance.syncState(resolveChartState({ loading: props.loading, data: props.data }));
 });
 

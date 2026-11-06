@@ -35,3 +35,18 @@ export const CHART_EVENTS = [
 
 /** 可透传的 echarts 事件名 */
 export type TChartEventName = (typeof CHART_EVENTS)[number];
+
+/**
+ * 图表运行模式（配置通道四档封顶，见 docs/architecture.md D8）：
+ * - 'contract'（默认）：数据合同驱动，seriesOptions/config 提供原生定制；
+ * - 'raw'：专家接管——跳过数据合同生成，config 即 option 本体
+ *   （dataset / encode / transform / renderItem 场景），预设与主题仍打底。
+ */
+export type TChartMode = 'contract' | 'raw';
+
+/**
+ * 按序列名索引的原生序列配置：键为 data.series[].name（与 series 稳定 id 同源），
+ * 值为 echarts 序列级原生字段（stack / yAxisIndex / type / itemStyle 回调…），
+ * 逐序列对象级合并进生成的序列；id/name 由合同管理，注入值中的同名字段被剥离。
+ */
+export type TSeriesOptions = Record<string, TChartConfig>;

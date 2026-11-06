@@ -10,7 +10,12 @@
 import { onScopeDispose, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 import type { CategoryChartData } from '../types/chart-data';
-import type { TChartConfig, TChartType } from '../types/chart-option';
+import type {
+	TChartConfig,
+	TChartMode,
+	TChartType,
+	TSeriesOptions,
+} from '../types/chart-option';
 import { buildOption } from '../utils/build-option';
 import { resolveChartState } from '../utils/state-machine';
 import { createRequestSequencer } from '../utils/request-sequencer';
@@ -23,6 +28,10 @@ export interface UseChartOptions {
 	type?: TChartType;
 	/** 原生 echarts 配置片段（直通合并） */
 	config?: TChartConfig;
+	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体（dataset/encode 场景） */
+	mode?: TChartMode;
+	/** 按序列名注入的原生序列配置（创建期静态注入，仅 contract 模式生效；键为 initialData/setData 中的序列名） */
+	seriesOptions?: TSeriesOptions;
 	/** 主题名，默认 light */
 	theme?: string;
 	/** 空态文案，默认「暂无数据」 */
@@ -95,7 +104,8 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		useChartResize(el, () => instance.value?.handleResize());
 	}
 
-	// 数据/配置/主题 → 完整 option → 应用（单向，任何来源的数据变化都走同一条链路）
+	// 数据/序列配置/配置/主题 → 完整 option → 应用（单向，任何来源的数据变化都走同一条链路；
+	// mode/seriesOptions 与 config/theme 一致为创建期静态注入，非响应式）
 	watchEffect(() => {
 		const engine = instance.value;
 		if (!engine) return;
@@ -105,14 +115,22 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 				data: data.value,
 				config: options.config,
 				theme: themeName.value,
+				mode: options.mode,
+				seriesOptions: options.seriesOptions,
 			}),
 		);
 	});
 
 	// loading + 数据 → 三态同步（业务不编排互斥逻辑）
+	// raw 模式且未显式传 initialData 时：合同数据（内部空默认值）不作为空态判定依据，
+	// loading 之外固定 chart 态，空态由业务自理
 	watchEffect(() => {
 		const engine = instance.value;
 		if (!engine) return;
+		if (options.mode === 'raw' && options.initialData === undefined) {
+			engine.syncState(loading.value ? 'loading' : 'chart');
+			return;
+		}
 		engine.syncState(resolveChartState({ loading: loading.value, data: data.value }));
 	});
 
@@ -143,6 +161,13 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 
 	/** 取数并应用（时序控制：仅最新请求的结果会被应用） */
 	const applyData = async (fetcher: () => Promise<CategoryChartData>): Promise<void> => {
+		if (options.mode === 'raw') {
+			// raw 模式下数据不经过合同（config 即 option 本体），取数与 option 由业务自理
+			if (import.meta.env.DEV) {
+				console.warn('[chartPro] raw 模式下 applyData 无效：数据不经过合同，请自行管理取数与 option 更新。');
+			}
+			return;
+		}
 		const token = sequencer.begin();
 		loading.value = true;
 		try {

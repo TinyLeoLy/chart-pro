@@ -33,6 +33,8 @@ export type {
 	TChartConfig,
 	TChartOption,
 	TChartEventName,
+	TChartMode,
+	TSeriesOptions,
 	TThemeName,
 	TThemeTokens,
 } from './types';

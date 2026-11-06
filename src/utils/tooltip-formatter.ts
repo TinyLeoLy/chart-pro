@@ -19,8 +19,14 @@ export interface TooltipItem {
 	seriesType: string;
 	/** 序列色（决定 marker 用色） */
 	color: string;
-	/** 当前项数值 */
-	value: number | string | null | undefined;
+	/**
+	 * 当前项数值。两种形态：
+	 * - series.data 模式（contract）：标量；
+	 * - dataset + encode 模式（raw）：echarts 给的是整行数据，由 encode.y 解析出标量。
+	 */
+	value: number | string | null | undefined | Array<number | string | null>;
+	/** 序列的 encode 维度映射（dataset 模式下用于从整行数据中解析数值维度） */
+	encode?: { y?: Array<number> };
 	/** echarts 默认 marker（item 触发或未来新增序列类型时回退使用） */
 	marker?: string;
 }
@@ -78,6 +84,19 @@ const resolveMarker = (item: TooltipItem): string => {
 };
 
 /**
+ * 解析数据项的展示值：dataset/encode 模式下 echarts 给的 value 是整行数据，
+ * 按 encode.y 指向的维度取标量；无 encode 信息的数组原样返回（不误伤自定义多值场景）
+ * @param item 数据项
+ */
+const resolveValue = (item: TooltipItem): number | string | null | undefined => {
+	const { value, encode } = item;
+	if (!Array.isArray(value)) return value;
+	const yIndex = encode?.y?.[0];
+	if (typeof yIndex !== 'number') return value.join(',');
+	return value[yIndex] ?? null;
+};
+
+/**
  * tooltip formatter 工厂
  * @param tokens 主题 token（标题/文字用色）
  * @param options 可选定制项：cb 逐项覆盖 / colorImportant / hideTitle / hideMarker
@@ -87,7 +106,10 @@ export const createTooltipFormatter =
 	(tokens: TThemeTokens, options: TooltipFormatterOptions = {}) =>
 	(params: unknown): string | undefined => {
 		const { cb, colorImportant = true, hideTitle = false, hideMarker = false } = options;
-		const items = Array.isArray(params) ? (params as TooltipItem[]) : [params as TooltipItem];
+		// 统一解析展示值（dataset/encode 整行 → 标量），cb 与空值判定都基于解析结果
+		const items = (Array.isArray(params) ? (params as TooltipItem[]) : [params as TooltipItem]).map(
+			(item) => ({ ...item, value: resolveValue(item) }),
+		);
 		// 全部数据项为空值（null/undefined）时不展示 tooltip（对齐旧包语义）
 		if (items.every((item) => item.value === null || item.value === undefined)) return undefined;
 

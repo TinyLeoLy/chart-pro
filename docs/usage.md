@@ -67,8 +67,10 @@ interface CategoryChartData {
 | 参数 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | type | `'bar' \| 'line'` | 必填 | 图表类型 |
-| data | `CategoryChartData` | 必填 | 数据合同；整体替换赋值即可触发重渲染 |
+| data | `CategoryChartData` | contract 模式必填 | 数据合同；整体替换赋值即可触发重渲染；raw 模式可选（传入仅用于空态判定） |
 | config | `TChartConfig` | `{}` | **原生 echarts option 片段，直通合并、不翻译**；字段与 echarts 完全一致，优先级最高 |
+| mode | `'contract' \| 'raw'` | `'contract'` | `contract`=数据合同驱动（默认）；`raw`=专家接管：跳过数据生成，config 即 option 本体（dataset / encode / transform 场景），预设与主题仍打底 |
+| series-options | `TSeriesOptions` | `{}` | **按序列名注入原生 echarts 序列字段**，逐序列合并进生成的序列：`{ 销量: { stack: 'total', yAxisIndex: 1 } }`；id/name 仍由合同管理；数据项级样式可用 `itemStyle` 回调（`dataIndex` 可用）。`config.series` 整体替换时其注入被覆盖（同时出现为误用，开发期警告） |
 | theme | `string` | `'light'` | 主题名，内置 `light` / `dark`，可 `registerTheme` 扩展；切换无需重建实例 |
 | loading | `boolean` | `false` | 取数中标记；`true` 时优先展示 loading 遮罩 |
 | empty-text | `string` | `'暂无数据'` | 空态文案 |
@@ -123,8 +125,19 @@ const formatter = createTooltipFormatter(getTheme(theme), {
 
 未知序列类型的 marker 回退 echarts 默认 `item.marker`；全空值数据不展示 tooltip，空值行自动过滤。
 - **显式删除组件用 `null`**：`config: { dataZoom: null }` 会以 `replaceMerge` 移除该组件（`show: false` 只是隐藏 UI、组件仍在工作）；
-- **`config.series` 会整体替换生成的序列**（逃生舱，自担数据映射责任）；
+- **`config.series` 会整体替换生成的序列**（逃生舱，自担数据映射责任）；与 `series-options` 同时出现属误用，整体替换获胜并伴随开发期警告；
 - 组件数组数量减少时（series 3→1、yAxis 2→1 等）框架自动 `replaceMerge`，无需任何额外处理。
+
+### 配置通道一览（四档封顶）
+
+按需升级、撞到哪层学哪层；合同之上全是原生 echarts 字段，零翻译：
+
+| 通道 | 管什么 | 寻址方式 | 对应 echarts 概念 |
+| --- | --- | --- | --- |
+| `data` | 数据是什么 | 数据合同 | series[].data / xAxis.data |
+| `series-options` | 每条序列怎么画 | 按序列名 | `series[i]`（i 会变，名字不会） |
+| `config` | 整图怎么配 | 顶层字段 | option 顶层 |
+| `mode="raw"` | 完全接管 | — | 就是在写 echarts |
 
 ## useChart（逃生舱）
 
@@ -192,6 +205,49 @@ const config = computed(() =>
 	count.value > 12 ? { dataZoom: [{ type: 'slider', height: 16, bottom: 2 }] } : { dataZoom: null },
 );
 ```
+
+### 序列级定制（seriesOptions）
+
+堆叠、双 y 轴、柱线混合、数据项级高亮——按序列名注入原生字段，逐序列合并进生成的序列：
+
+```ts
+const seriesOptions = {
+	营业额: { stack: 'total', yAxisIndex: 1 },   // 堆叠 + 上右轴
+	销量: { type: 'line' },                       // 覆盖模板类型（柱线混合）
+	// 数据项级样式：itemStyle 回调按 dataIndex 定位，无需把数据改成对象
+	成本: { itemStyle: { color: ({ dataIndex }) => (dataIndex === 3 ? 'red' : undefined) } },
+};
+```
+
+```vue
+<ChartPro type="bar" :data="data" :series-options="seriesOptions" />
+```
+
+- 注入字段叠加在模板默认之上（对象递归合并）；`id` / `name` 仍由合同管理，注入值中的同名字段被剥离；
+- 未匹配的序列名开发期警告并忽略，不影响其他序列、不改变序列数量（收缩检测不受影响）；
+- `useChart` 对应 `seriesOptions` 选项（创建期静态注入）。
+
+### dataset / encode（raw 模式）
+
+需要 dataset、transform 管道或自定义维度映射时切到专家档——config 即 option 本体，预设与主题仍打底：
+
+```vue
+<ChartPro
+	type="line"
+	mode="raw"
+	:config="{
+		dataset: { source: [['月份', '收入'], ['1月', 120], ['2月', 200]] },
+		xAxis: { type: 'category' },
+		series: [{ type: 'line', encode: { x: 0, y: 1 } }],
+	}"
+/>
+```
+
+- raw 模式下 `data` 可选：传入（如 `{ x: [], series: [] }`）仍可驱动空态判定；未传时空态由业务自理；
+- 预设 tooltip formatter 对 dataset 模式天然兼容：`params.value` 为整行数据时按 `encode.y` 解析出该序列的标量值展示（业务侧自定义 formatter 同理，需自行按 encode 取维度）；
+- raw 模式下 `config.xAxis` / `config.yAxis` 的对象简写与 contract 模式同语义（按位置合并进预设）——`yAxis: {}` 这类空简写不会摧毁预设的虚线分隔线等默认值，`yAxis: null` 仍为显式删除；
+- raw 模式下 `config.xAxis` / `config.yAxis` 的对象简写与 contract 模式同语义（按位置合并进预设）——`yAxis: {}` 这类空简写不会摧毁预设的虚线分隔线等默认值，`yAxis: null` 仍为显式删除；
+- `useChart` 对应 `mode: 'raw'` 选项；此模式下 `applyData` 无效（数据不经过合同），开发期警告。
 
 ### 隐藏 tab 中的图表
 

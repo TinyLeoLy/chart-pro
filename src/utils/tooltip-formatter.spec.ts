@@ -149,3 +149,59 @@ describe('createTooltipFormatter · colorImportant / hideTitle / hideMarker', ()
 		expect(html).toContain(`color:${tokens.tooltipTextColor}`);
 	});
 });
+
+describe('createTooltipFormatter · dataset/encode（raw 模式整行 value 解析）', () => {
+	// dataset 模式下 echarts 给的 value 是整行数据，encode.y 指向该序列的数值维度
+	const rowValue = ['2月', 200, 140];
+	const rowItem = (overrides: Partial<TooltipItem>): TooltipItem =>
+		({
+			name: '2月',
+			seriesName: '收入',
+			seriesType: 'line',
+			color: '#3370FF',
+			value: rowValue,
+			encode: { y: [1] },
+			...overrides,
+		}) as TooltipItem;
+
+	it('value 为整行数组时按 encode.y 取各自维度的标量，不拼接整行', () => {
+		const formatter = createTooltipFormatter(tokens);
+		const income = rowItem({ seriesName: '收入' });
+		const outcome = rowItem({
+			seriesName: '支出',
+			color: '#53CDCD',
+			encode: { y: [2] },
+		});
+		const html = formatter([income, outcome])!;
+		expect(html).toContain('收入:');
+		expect(html).toContain('支出:');
+		expect(html).toContain('>200<'); // 收入行：维度 1
+		expect(html).toContain('>140<'); // 支出行：维度 2
+		expect(html).not.toContain('2月,200,140'); // 不再把整行拼成显示值
+	});
+
+	it('cb 拿到的是解析后的标量值', () => {
+		const seen: Array<TooltipItem['value']> = [];
+		const formatter = createTooltipFormatter(tokens, { cb: (item) => (seen.push(item.value), {}) });
+		formatter([rowItem({})])!;
+		expect(seen).toEqual([200]);
+	});
+
+	it('encode.y 维度为 null 时该行过滤，全空不展示 tooltip', () => {
+		const formatter = createTooltipFormatter(tokens);
+		const emptyRow = rowItem({ value: ['3月', null, null], encode: { y: [1] } });
+		expect(formatter([emptyRow])).toBeUndefined();
+		const partial = formatter([
+			rowItem({ seriesName: '收入' }),
+			rowItem({ seriesName: '支出', color: '#53CDCD', value: ['3月', null, null], encode: { y: [2] } }),
+		])!;
+		expect(partial).toContain('收入:');
+		expect(partial).not.toContain('支出:');
+	});
+
+	it('数组值且无 encode 信息时保持原样（不误伤自定义多值场景）', () => {
+		const formatter = createTooltipFormatter(tokens);
+		const html = formatter([rowItem({ encode: undefined })])!;
+		expect(html).toContain('2月,200,140');
+	});
+});

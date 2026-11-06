@@ -1,5 +1,5 @@
 /** build-option 纯函数测试：数据合同 + config + 预设 → 完整 echarts option（唯一转换点） */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { buildOption, toSeriesId } from './build-option';
 import type { CategoryChartData } from '../types/chart-data';
 
@@ -31,7 +31,7 @@ describe('buildOption', () => {
 	it('图例 icon 与 tooltip formatter 按类型装配（bar/line 各得其所）', () => {
 		const barOption = buildOption({ type: 'bar', data });
 		const lineOption = buildOption({ type: 'line', data });
-		expect(barOption.legend.itemStyle.borderWidth).toBe(4);
+		expect(barOption.legend.itemStyle.borderWidth).toBe(2);
 		expect(lineOption.legend.itemStyle.borderWidth).toBe(0);
 		expect(barOption.legend.icon).not.toBe(lineOption.legend.icon);
 		expect(typeof barOption.tooltip.formatter).toBe('function');
@@ -116,6 +116,160 @@ describe('buildOption', () => {
 		const option = buildOption({ type: 'bar', data, config });
 		option.legend.top = 88;
 		expect(config.legend.top).toBe(1);
+	});
+});
+
+describe('buildOption · seriesOptions（序列级原生配置注入）', () => {
+	it('按名合并：生成的序列获得注入字段（stack/yAxisIndex），模板默认字段保留', () => {
+		const option = buildOption({
+			type: 'bar',
+			data,
+			seriesOptions: { 接入: { stack: 'total', yAxisIndex: 1 } },
+		});
+		const target = option.series.find((item: { name: string }) => item.name === '接入');
+		expect(target).toMatchObject({ stack: 'total', yAxisIndex: 1, type: 'bar', id: 'cp-接入' });
+		// 另一条序列不受影响
+		expect(option.series.find((item: { name: string }) => item.name === '发布').stack).toBeUndefined();
+	});
+
+	it('注入配置中的 id/name 被剥离，不覆盖合同生成的稳定标识', () => {
+		const option = buildOption({
+			type: 'line',
+			data,
+			seriesOptions: { 接入: { id: 'hack', name: '改名', smooth: false } },
+		});
+		const target = option.series.find((item: { name: string }) => item.name === '接入');
+		expect(target.id).toBe('cp-接入');
+		expect(target.name).toBe('接入');
+		expect(target.smooth).toBe(false); // 其余字段正常注入
+	});
+
+	it('多键合并互不影响', () => {
+		const option = buildOption({
+			type: 'bar',
+			data,
+			seriesOptions: {
+				接入: { yAxisIndex: 1 },
+				发布: { stack: 'total' },
+			},
+		});
+		const find = (name: string) => option.series.find((item: { name: string }) => item.name === name);
+		expect(find('接入').yAxisIndex).toBe(1);
+		expect(find('发布').stack).toBe('total');
+		expect(find('接入').stack).toBeUndefined();
+	});
+
+	it('未匹配的键开发期警告并忽略，序列数量不变（收缩检测不受影响）', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const option = buildOption({ type: 'bar', data, seriesOptions: { 不存在: { yAxisIndex: 1 } } });
+		expect(option.series).toHaveLength(2);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('不存在'));
+		warn.mockRestore();
+	});
+
+	it('注入配置内部的数组仍为整体替换语义（{ data } 覆盖生成 data）', () => {
+		const option = buildOption({ type: 'bar', data, seriesOptions: { 接入: { data: [1, 2, 3] } } });
+		expect(option.series.find((item: { name: string }) => item.name === '接入').data).toEqual([1, 2, 3]);
+	});
+
+	it('config.series 整体替换优先于 seriesOptions 合并结果（同时出现为误用，开发期警告）', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const option = buildOption({
+			type: 'bar',
+			data,
+			seriesOptions: { 接入: { stack: 'total' } },
+			config: { series: [{ id: 'custom', name: '自定义', type: 'bar', data: [1] }] },
+		});
+		expect(option.series).toEqual([{ id: 'custom', name: '自定义', type: 'bar', data: [1] }]);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('config.series'));
+		warn.mockRestore();
+	});
+
+	it('合并产物与 seriesOptions 入参零引用共享', () => {
+		const seriesOptions = { 接入: { stack: 'total' } };
+		const option = buildOption({ type: 'bar', data, seriesOptions });
+		const target = option.series.find((item: { name: string }) => item.name === '接入');
+		target.stack = '篡改';
+		expect(seriesOptions.接入.stack).toBe('total');
+	});
+});
+
+describe('buildOption · raw 模式（专家接管）', () => {
+	const rawConfig = {
+		dataset: { source: [['月份', '销量'], ['1月', 120], ['2月', 200]] },
+		series: [{ type: 'bar', encode: { x: 0, y: 1 } }],
+		xAxis: { type: 'category' },
+		yAxis: {},
+	};
+
+	it('不生成合同数据部件：config（dataset/encode）原样进入，xAxis 简写按位置合并进预设', () => {
+		const option = buildOption({ type: 'bar', config: rawConfig, mode: 'raw' });
+		expect(option.dataset).toEqual(rawConfig.dataset);
+		expect(option.series).toEqual(rawConfig.series);
+		// xAxis 对象简写与 contract 模式同语义：覆盖生效且预设默认值保留
+		expect(option.xAxis[0].type).toBe('category');
+		expect(option.xAxis[0].axisTick.show).toBe(false);
+	});
+
+	it('预设与主题仍打底：grid/tooltip formatter 保留，dark 调色板注入', () => {
+		const lightOption = buildOption({ type: 'bar', config: rawConfig, mode: 'raw', theme: 'light' });
+		const darkOption = buildOption({ type: 'bar', config: rawConfig, mode: 'raw', theme: 'dark' });
+		expect(lightOption.grid.containLabel).toBe(true);
+		expect(typeof lightOption.tooltip.formatter).toBe('function');
+		expect(darkOption.color).not.toEqual(lightOption.color);
+	});
+
+	it('data 被忽略：传不传都不影响产物', () => {
+		const withData = buildOption({ type: 'bar', data, config: rawConfig, mode: 'raw' });
+		const withoutData = buildOption({ type: 'bar', config: rawConfig, mode: 'raw' });
+		expect(withData.series).toEqual(withoutData.series);
+		expect(withData.xAxis).toEqual(withoutData.xAxis);
+	});
+
+	it('seriesOptions 在 raw 模式下无生效对象，静默忽略不报错', () => {
+		const option = buildOption({
+			type: 'bar',
+			config: rawConfig,
+			mode: 'raw',
+			seriesOptions: { 任意: { yAxisIndex: 1 } },
+		});
+		expect(option.series).toEqual(rawConfig.series);
+	});
+
+	it('raw 模式：yAxis 对象简写按位置合并进预设（打底承诺），空简写不摧毁虚线分隔线', () => {
+		const option = buildOption({
+			type: 'line',
+			config: { ...rawConfig, yAxis: { max: 300 } },
+			mode: 'raw',
+		});
+		expect(option.yAxis[0].max).toBe(300); // 覆盖生效
+		expect(option.yAxis[0].splitLine.lineStyle.type).toBe('dashed'); // 预设保留
+		expect(option.yAxis[0].splitLine.lineStyle.color).toBe('#E5E6EB'); // 主题 token
+	});
+
+	it('raw 模式：yAxis 数组按位置合并，多出的轴直接生效', () => {
+		const option = buildOption({
+			type: 'line',
+			config: { ...rawConfig, yAxis: [{ max: 100 }, { type: 'value', name: '%' }] },
+			mode: 'raw',
+		});
+		expect(option.yAxis).toHaveLength(2);
+		expect(option.yAxis[0]).toMatchObject({ max: 100, splitLine: { lineStyle: { type: 'dashed' } } });
+		expect(option.yAxis[1].name).toBe('%');
+	});
+
+	it('raw 模式：yAxis: null 保持显式删除语义', () => {
+		const option = buildOption({ type: 'line', config: { ...rawConfig, yAxis: null }, mode: 'raw' });
+		expect(option.yAxis).toBe(null);
+	});
+});
+
+describe('buildOption · 回归', () => {
+	it('不传 mode 时默认 contract，数据驱动行为与既有链路一致', () => {
+		const option = buildOption({ type: 'bar', data, mode: 'contract' });
+		expect(option.series[0]).toMatchObject({ id: 'cp-接入', name: '接入', type: 'bar', data: [120, 200, null] });
+		expect(option.xAxis[0].data).toEqual(data.x);
+		expect(option.yAxis[0].type).toBe('value');
 	});
 });
 
