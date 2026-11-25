@@ -4,7 +4,7 @@
  * 避免包 import 即产生副作用，方便宿主项目自行控制注册范围。
  */
 import * as echarts from 'echarts/core';
-import { BarChart, LineChart } from 'echarts/charts';
+import { BarChart, HeatmapChart, LineChart, PieChart, RadarChart, TreemapChart } from 'echarts/charts';
 import {
 	DatasetComponent,
 	DataZoomComponent,
@@ -12,6 +12,7 @@ import {
 	LegendComponent,
 	MarkLineComponent,
 	MarkPointComponent,
+	RadarComponent,
 	TitleComponent,
 	TooltipComponent,
 	VisualMapComponent,
@@ -31,6 +32,10 @@ export const ensureEChartsRegistered = (): void => {
 		// 图表
 		BarChart,
 		LineChart,
+		PieChart,
+		RadarChart,
+		HeatmapChart,
+		TreemapChart,
 		// 组件
 		GridComponent,
 		TooltipComponent,
@@ -39,6 +44,7 @@ export const ensureEChartsRegistered = (): void => {
 		TitleComponent,
 		MarkPointComponent,
 		MarkLineComponent,
+		RadarComponent,
 		// raw 模式开放了 dataset/encode 渲染路径，visualMap 亦是合法的接管配置项
 		DatasetComponent,
 		VisualMapComponent,

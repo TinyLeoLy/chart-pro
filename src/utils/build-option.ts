@@ -8,7 +8,14 @@
  * - config：管"整图怎么配"——原生 option 片段直通；
  * - mode='raw'：管"完全接管"——跳过数据生成，config 即 option 本体（预设/主题仍打底）。
  */
-import type { CategoryChartData } from '../types/chart-data';
+import type {
+	CategoryChartData,
+	ChartData,
+	HeatmapData,
+	PieData,
+	RadarData,
+	TreemapData,
+} from '../types/chart-data';
 import type {
 	TChartConfig,
 	TChartMode,
@@ -16,16 +23,19 @@ import type {
 	TChartType,
 	TSeriesOptions,
 } from '../types/chart-option';
+import type { TThemeTokens } from '../types/theme';
 import { getTheme } from '../theme/theme-registry';
+import { createTooltipFormatter } from './tooltip-formatter';
 import { deepAssign, deepClone } from './deep-assign';
 import { getPreset } from './preset';
+import type { ChartPreset } from './preset';
 
 /** buildOption 入参 */
 export interface BuildOptionParams {
 	/** 图表类型 */
 	type: TChartType;
 	/** 数据合同；raw 模式忽略（组件/组合式层仅将其用于空态判定） */
-	data?: CategoryChartData;
+	data?: ChartData;
 	/** 原生 echarts 配置片段，直通合并，优先级最高 */
 	config?: TChartConfig;
 	/** 主题名，默认 light */
@@ -122,6 +132,103 @@ const mergeSeriesOptions = (
 	return generatedSeries;
 };
 
+/** 数据部件：series 必有，另含类型专属组件字段（xAxis/radar 等） */
+type DataPart = { series: Array<Record<string, unknown>> } & Record<string, unknown>;
+
+/**
+ * 数据部件映射注册表：各类型合同 → echarts 数据部件（series + 类型专属组件字段）。
+ * 新增图表类型 = 在 types 注册合同形状 + preset 注册预设 + 此处注册映射，机械层零改动。
+ */
+const DATA_MAPPERS: Record<
+	TChartType,
+	(
+		data: ChartData,
+		preset: ChartPreset,
+		tokens: TThemeTokens,
+		seriesOptions?: TSeriesOptions,
+	) => DataPart
+> = {
+	/** 类目型（柱/折线）：x 类目 + values 序列 */
+	bar: (data, preset) => {
+		const d = data as CategoryChartData;
+		return { xAxis: [{ data: d.x }], series: categorySeries(d.series, preset.seriesTemplate) };
+	},
+	line: (data, preset) => {
+		const d = data as CategoryChartData;
+		return { xAxis: [{ data: d.x }], series: categorySeries(d.series, preset.seriesTemplate) };
+	},
+	/** 饼图：扇区集合直通 */
+	pie: (data, preset) => {
+		const d = data as PieData;
+		return { series: namedDataSeries(d.series, preset.seriesTemplate) };
+	},
+	/**
+	 * 雷达：indicator 注入 radar 组件；合同序列合并为「单序列 + 多命名数据项」——
+	 * echarts 雷达的规范形态：逐数据项分配调色板颜色、进图例；多序列各一数据项会让全部多边形同色。
+	 * tooltip 注入统一工厂 + indicators 行名上下文（雷达的 params.dimensionNames 不透传维度名，
+	 * 无法走 params 劫持路线），按指标展开为「指标名: 数值」多行；业务自定义 formatter 经 config
+	 * 合并在后、优先级更高。
+	 * seriesOptions 按数据项名注入数据项级字段（如 itemStyle）。
+	 */
+	radar: (data, preset, tokens, seriesOptions) => {
+		const d = data as RadarData;
+		const indicators = deepClone(d.indicators) as Array<{ name: string }>;
+		const dataItems = d.series.map((item) => {
+			const base: Record<string, unknown> = { value: [...item.values], name: item.name };
+			const patch = seriesOptions?.[item.name];
+			if (patch) {
+				// 数据项的 value/name 由合同决定，剥离注入值中的同名字段
+				const { id: _i, name: _n, ...rest } = patch;
+				Object.assign(base, deepAssign(base, rest));
+			}
+			return base;
+		});
+		return {
+			radar: { indicator: indicators },
+			series: [{ ...preset.seriesTemplate, data: dataItems }],
+			tooltip: { formatter: createTooltipFormatter(tokens, { indicators: d.indicators }) },
+		};
+	},
+	/** 热力图：x/y 双类目 + 三元组序列 */
+	heatmap: (data, preset) => {
+		const d = data as HeatmapData;
+		return {
+			xAxis: [{ data: d.x }],
+			yAxis: [{ data: d.y }],
+			series: namedDataSeries(d.series, preset.seriesTemplate),
+		};
+	},
+	/** 矩形树图：层级数据直通 */
+	treemap: (data, preset) => {
+		const d = data as TreemapData;
+		return { series: namedDataSeries(d.series, preset.seriesTemplate) };
+	},
+};
+
+/** 类目/雷达型序列装配：模板打底 + id/name/data 由数据决定 */
+const categorySeries = (
+	series: Array<{ name: string; values: Array<number | null> }>,
+	template: Record<string, unknown>,
+): Array<Record<string, unknown>> =>
+	series.map((item) => ({
+		...template,
+		id: toSeriesId(item.name),
+		name: item.name,
+		data: [...item.values],
+	}));
+
+/** 命名数据型序列装配（pie 扇区 / treemap 树 / heatmap 三元组）：data 整体拷贝直通 */
+const namedDataSeries = (
+	series: Array<{ name: string; data: Array<unknown> }>,
+	template: Record<string, unknown>,
+): Array<Record<string, unknown>> =>
+	series.map((item) => ({
+		...template,
+		id: toSeriesId(item.name),
+		name: item.name,
+		data: deepClone(item.data),
+	}));
+
 /**
  * 构建完整 option：预设补全 → 数据映射 → seriesOptions 注入 → config 覆盖（xAxis/yAxis 按位置合并）
  * @param params 构建参数
@@ -149,19 +256,16 @@ export const buildOption = (params: BuildOptionParams): TChartOption => {
 	}
 
 	// 数据合同 → echarts 数据部件：模板字段打底，id/name/data 由数据决定（contract 模式必填，
-	// 组件/组合式层已按模式守卫，此处信任内部类型）
-	const dataPart = {
-		xAxis: [{ data: data!.x }],
-		series: mergeSeriesOptions(
-			data!.series.map((item) => ({
-				...preset.seriesTemplate,
-				id: toSeriesId(item.name),
-				name: item.name,
-				data: [...item.values],
-			})),
-			seriesOptions,
-		),
+	// 组件/组合式层已按模式守卫，此处信任内部类型与类型分发）
+	const dataPart = DATA_MAPPERS[type](data as ChartData, preset, tokens, seriesOptions);
+	const withSeriesOptions = {
+		...dataPart,
+		series: mergeSeriesOptions(dataPart.series, seriesOptions),
 	};
 
-	return deepAssign<TChartOption>(deepClone(preset.base), dataPart, mergeComponentArrays(preset.base, config ?? {}));
+	return deepAssign<TChartOption>(
+		deepClone(preset.base),
+		withSeriesOptions,
+		mergeComponentArrays(preset.base, config ?? {}),
+	);
 };

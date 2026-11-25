@@ -34,6 +34,28 @@ interface ResizeObserverRecord {
 const chartStubs: EChartsStub[] = [];
 const roRecords: ResizeObserverRecord[] = [];
 
+/** 渐变对象桩：记录构造参数（x/y/x2/y2 或 x/y/r + 色标），供渐变工具测试断言 */
+class LinearGradientStub {
+	type = 'linear';
+	constructor(
+		public x: number,
+		public y: number,
+		public x2: number,
+		public y2: number,
+		public colorStops: Array<{ offset: number; color: string }>,
+	) {}
+}
+
+class RadialGradientStub {
+	type = 'radial';
+	constructor(
+		public x: number,
+		public y: number,
+		public r: number,
+		public colorStops: Array<{ offset: number; color: string }>,
+	) {}
+}
+
 // ---- echarts/core 模块级 mock ----
 vi.mock('echarts/core', () => ({
 	use: vi.fn(),
@@ -54,6 +76,10 @@ vi.mock('echarts/core', () => ({
 		chartStubs.push(stub);
 		return stub;
 	}),
+	graphic: {
+		LinearGradient: LinearGradientStub,
+		RadialGradient: RadialGradientStub,
+	},
 }));
 
 /** 可手动触发的 ResizeObserver stub：仅记录 observe 目标，不自动回调 */

@@ -1,6 +1,7 @@
 /** tooltip-formatter 纯函数测试：marker 按序列类型区分 + 旧包 tooltipFormatterHelper 全部入参语义 */
 import { describe, it, expect } from 'vitest';
 import { createTooltipFormatter, seriesMarker } from './tooltip-formatter';
+import type { TooltipFormatterOptions } from './tooltip-formatter';
 import light from '../theme/light';
 import type { TThemeTokens } from '../types/theme';
 import type { TooltipItem } from './tooltip-formatter';
@@ -32,6 +33,14 @@ describe('seriesMarker', () => {
 		expect(html).toContain('height:8px');
 		expect(html).toContain('border-radius:1px');
 		expect(html).toContain('background-color:#F7BA1E');
+	});
+
+	it('radar 序列渲染 8×8 圆点 marker（与图例 circle 约定一致）', () => {
+		const html = seriesMarker('radar', '#3370FF');
+		expect(html).toContain('width:8px');
+		expect(html).toContain('height:8px');
+		expect(html).toContain('border-radius:50%');
+		expect(html).toContain('background-color:#3370FF');
 	});
 
 	it('非字符串色值不注入 style（防呆，不拼出非法 CSS）', () => {
@@ -142,6 +151,14 @@ describe('createTooltipFormatter · colorImportant / hideTitle / hideMarker', ()
 		expect(html).toContain('default-marker');
 	});
 
+	it('未知序列类型且无默认 marker 时渲染空串（无 marker 兜底）', () => {
+		const formatter = createTooltipFormatter(tokens);
+		const html = formatter([{ ...baseItem, seriesType: 'gauge' }])!;
+		expect(html).toContain('接入:');
+		expect(html).not.toContain('width:8px');
+		expect(html).not.toContain('default-marker');
+	});
+
 	it('cb 返回 null/undefined 时按无覆盖处理', () => {
 		const formatter = createTooltipFormatter(tokens, { cb: () => undefined! });
 		const html = formatter([baseItem])!;
@@ -199,9 +216,146 @@ describe('createTooltipFormatter · dataset/encode（raw 模式整行 value 解�
 		expect(partial).not.toContain('支出:');
 	});
 
+	it('encode.y 越界时该行过滤（维度取值回退 null）', () => {
+		const formatter = createTooltipFormatter(tokens);
+		const html = formatter([rowItem({ encode: { y: [5] } })])!;
+		expect(html).toBeUndefined();
+	});
+
 	it('数组值且无 encode 信息时保持原样（不误伤自定义多值场景）', () => {
 		const formatter = createTooltipFormatter(tokens);
 		const html = formatter([rowItem({ encode: undefined })])!;
 		expect(html).toContain('2月,200,140');
+	});
+});
+
+describe('createTooltipFormatter · 雷达展开（options.indicators 行名上下文）', () => {
+	const radarFormatter = (options: Partial<TooltipFormatterOptions> = {}) =>
+		createTooltipFormatter(tokens, { indicators: [{ name: '销售' }, { name: '管理' }], ...options });
+
+	const radarParams = (overrides: Partial<TooltipItem> = {}): TooltipItem => ({
+		name: 'A 门店',
+		seriesName: 'series0',
+		seriesType: 'radar',
+		color: '#3370FF',
+		value: [85, 70],
+		...overrides,
+	});
+
+	// 标量值形态（柱/折线等非雷达序列）的数据项
+	const scalarItem = (overrides: Partial<TooltipItem>): TooltipItem =>
+		({ ...baseItem, seriesType: 'line', color: '#53CDCD', ...overrides }) as TooltipItem;
+
+	const plainFormatter = createTooltipFormatter(tokens);
+
+	it('雷达：整组维度值按 indicators 展开为「指标名: 数值」多行，标题为数据项名', () => {
+		const html = radarFormatter()([radarParams()])!;
+		expect(html).toContain('A 门店'); // 标题 = 数据项名（合同序列名）
+		expect(html).toContain('销售:');
+		expect(html).toContain('>85<');
+		expect(html).toContain('管理:');
+		expect(html).toContain('>70<');
+		expect(html).not.toContain('series0'); // 未命名序列的兜底名不外泄
+	});
+
+	it('每行携带序列色圆点 marker', () => {
+		const html = radarFormatter()([radarParams()])!;
+		expect(html.match(/border-radius:50%/g)).toHaveLength(2);
+		expect(html).toContain('background-color:#3370FF');
+	});
+
+	it('indicators 覆盖不足时回退「维度 N」命名', () => {
+		const formatter = createTooltipFormatter(tokens, { indicators: [{ name: '销售' }] });
+		const html = formatter([radarParams()])!;
+		expect(html).toContain('销售:');
+		expect(html).toContain('维度 2:');
+		expect(html).toContain('>70<');
+	});
+
+	it('标量值类型（bar/line）传 indicators 不触发展开（inert，行名保持序列名）', () => {
+		const html = radarFormatter()([
+			scalarItem({ seriesName: '接入', value: 120 }),
+			scalarItem({ seriesName: '发布', value: 90 }),
+		])!;
+		expect(html).toContain('接入:'); // 行名 = 序列名，不被 indicators 改写
+		expect(html).toContain('发布:');
+		expect(html).not.toContain('销售:');
+	});
+
+	it('数组值无 indicators 上下文时保持拼接展示', () => {
+		const html = plainFormatter([radarParams()])!;
+		expect(html).toContain('85,70');
+	});
+
+	it('多序列场景逐序列展开：各自调用各自标题与序列色（item 触发每次命中一条序列）', () => {
+		const htmlA = radarFormatter()([radarParams()])!;
+		const htmlB = radarFormatter()([
+			radarParams({ name: 'B 门店', color: '#53CDCD', value: [70, 88] }),
+		])!;
+		expect(htmlA).toContain('A 门店');
+		expect(htmlA).toContain('background-color:#3370FF');
+		expect(htmlB).toContain('B 门店');
+		expect(htmlB).toContain('>88<');
+		expect(htmlB).toContain('background-color:#53CDCD');
+	});
+
+	it('cb 对展开后的雷达行生效（item.name = 指标名）', () => {
+		const formatter = radarFormatter({
+			cb: (item) => (item.name === '销售' ? { unit: '%' } : {}),
+		});
+		const html = formatter([radarParams()])!;
+		expect(html).toContain('85%');
+		expect(html).not.toContain('70%');
+	});
+});
+
+describe('createTooltipFormatter · 空值维度与回退兜底', () => {
+	const rowItem = (overrides: Partial<TooltipItem>): TooltipItem =>
+		({
+			name: '2月',
+			seriesName: '收入',
+			seriesType: 'line',
+			color: '#3370FF',
+			value: ['2月', 200, 140],
+			encode: { y: [1] },
+			...overrides,
+		}) as TooltipItem;
+
+	const radarFormatter = (overrides: Partial<TooltipFormatterOptions> = {}) =>
+		createTooltipFormatter(tokens, {
+			indicators: [{ name: '销售' }, { name: '管理' }],
+			...overrides,
+		});
+
+	const radarParams = (overrides: Partial<TooltipItem> = {}): TooltipItem => ({
+		name: 'A 门店',
+		seriesName: '',
+		seriesType: 'radar',
+		color: '#3370FF',
+		value: [85, 70],
+		...overrides,
+	});
+
+	it('雷达：维度值内的 null 行被过滤', () => {
+		const html = radarFormatter()([
+			radarParams({ value: [85, null] }),
+		])!;
+		expect(html).toContain('销售:');
+		expect(html).toContain('>85<');
+		expect(html).not.toContain('管理:');
+	});
+
+	it('heatmap：三元组值为 null 时该行过滤（取末位回退 null）', () => {
+		const formatter = createTooltipFormatter(tokens);
+		const html = formatter([
+			{ name: '周一', seriesName: '热度', seriesType: 'heatmap', color: '#3370FF', value: [0, 1, null] },
+		])!;
+		expect(html).toBeUndefined();
+	});
+
+	it('dataset：encode.y 越界时维度取值回退 null，该行过滤', () => {
+		const formatter = createTooltipFormatter(tokens);
+		const html = formatter([rowItem({ encode: { y: [5] } })])!;
+		expect(html).toBeUndefined();
 	});
 });

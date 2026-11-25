@@ -5,8 +5,8 @@
  * 由 buildOption 与预设做一次性合并后原样交给 echarts（配置直通，不翻译）。
  */
 
-/** 当前支持的图表类型；后续新增类型在此扩展 */
-export type TChartType = 'bar' | 'line';
+/** 当前支持的图表类型；后续新增类型在此扩展（柱线混合无需独立类型：bar/line + seriesOptions 覆盖序列类型） */
+export type TChartType = 'bar' | 'line' | 'pie' | 'radar' | 'heatmap' | 'treemap';
 
 /** 原生 echarts option 片段：业务定制样式的唯一入口，字段与 echarts 完全一致 */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,6 +43,12 @@ export type TChartEventName = (typeof CHART_EVENTS)[number];
  *   （dataset / encode / transform / renderItem 场景），预设与主题仍打底。
  */
 export type TChartMode = 'contract' | 'raw';
+
+/** 渐变色标：渐变位置（0~1）与该处颜色 */
+export interface GradientColorStop {
+	offset: number;
+	color: string;
+}
 
 /**
  * 按序列名索引的原生序列配置：键为 data.series[].name（与 series 稳定 id 同源），

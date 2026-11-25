@@ -17,7 +17,9 @@ export default defineConfig({
 		setupFiles: ['tests/setup.ts'],
 		include: ['src/**/*.spec.ts', 'tests/unit/**/*.spec.ts'],
 		coverage: {
-			provider: 'v8',
+			// istanbul 插桩：直接对源码插桩，归因精确（v8 provider 的 sourcemap 重映射
+			// 对部分文件会出现「函数已进入、语句体未覆盖」的伪影）
+			provider: 'istanbul',
 			include: ['src/utils/**', 'src/composables/**', 'src/components/**'],
 			exclude: ['src/**/index.ts', 'src/**/*.d.ts', 'src/**/*.spec.ts'],
 			thresholds: {

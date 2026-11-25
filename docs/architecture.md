@@ -62,7 +62,10 @@
 
 ## 已知边界
 
-- 图表类型当前为 `bar` / `line`；扩展路径：`preset.ts` 加工厂 + `PRESET_FACTORIES` 注册 + `TChartType` 扩展，其余链路不动；
-- 数据合同当前为类目型；饼图/热力图等需在 `types/chart-data.ts` 扩展新合同并让 buildOption 分流；
+- 图表类型：bar / line / pie / radar / heatmap / treemap。扩展路径已注册表化：`types/chart-data.ts` 合同形状 + `preset.ts` 预设工厂 + `build-option.ts` DATA_MAPPERS 数据映射 + `validate-chart-data.ts` 校验分发，机械层（合并/收缩/三态/seriesOptions/raw）零改动；
+- **柱线混合无独立类型**：bar/line + seriesOptions 按名覆盖序列 `type` 即可（架构吸收了旧包的 complex）；
+- `setSeriesData` 仅支持类目/雷达型（数据载体为 values）；pie / treemap / heatmap 的载体是 data，请整体 `setData`（误用有开发期警告）；
+- 雷达 tooltip 按指标展开为「指标名: 数值」多行：指标名经 series.dimensions 随数据透传至 params.dimensionNames，统一 formatter（createTooltipFormatter）无感知读取并展开——无雷达专用工厂；行名缺失回退「维度 N」，业务经 config.tooltip.formatter 可整体覆盖；
+- 热力图 visualMap 预设 0-100 区间，数据范围不同的业务经 config 覆盖 min/max；
 - 容器假定随组件生命周期稳定（v-if 重建容器请重建组件）；
 - series 名重复仅开发期警告（稳定 id 依赖唯一名）。

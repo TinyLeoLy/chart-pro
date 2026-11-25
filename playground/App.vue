@@ -13,7 +13,13 @@
 			<LineDimensionDemo :theme="theme" />
 			<BarZoomDemo :theme="theme" />
 			<SeriesOptionsDemo :theme="theme" />
+			<GradientDemo :theme="theme" />
 			<RawModeDemo :theme="theme" />
+			<PieDemo :theme="theme" />
+			<DonutSummaryDemo :theme="theme" />
+			<RadarDemo :theme="theme" />
+			<HeatmapDemo :theme="theme" />
+			<TreemapDemo :theme="theme" />
 			<StateThemeDemo :theme="theme" />
 			<UseChartDemo :theme="theme" />
 			<TooltipFormatterDemo :theme="theme" />
@@ -26,7 +32,13 @@ import { ref } from 'vue';
 import LineDimensionDemo from './demos/LineDimensionDemo.vue';
 import BarZoomDemo from './demos/BarZoomDemo.vue';
 import SeriesOptionsDemo from './demos/SeriesOptionsDemo.vue';
+import GradientDemo from './demos/GradientDemo.vue';
 import RawModeDemo from './demos/RawModeDemo.vue';
+import PieDemo from './demos/PieDemo.vue';
+import DonutSummaryDemo from './demos/DonutSummaryDemo.vue';
+import RadarDemo from './demos/RadarDemo.vue';
+import HeatmapDemo from './demos/HeatmapDemo.vue';
+import TreemapDemo from './demos/TreemapDemo.vue';
 import StateThemeDemo from './demos/StateThemeDemo.vue';
 import UseChartDemo from './demos/UseChartDemo.vue';
 import TooltipFormatterDemo from './demos/TooltipFormatterDemo.vue';

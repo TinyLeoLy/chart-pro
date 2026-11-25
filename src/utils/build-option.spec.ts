@@ -1,7 +1,13 @@
 /** build-option 纯函数测试：数据合同 + config + 预设 → 完整 echarts option（唯一转换点） */
 import { describe, it, expect, vi } from 'vitest';
 import { buildOption, toSeriesId } from './build-option';
-import type { CategoryChartData } from '../types/chart-data';
+import type {
+	CategoryChartData,
+	HeatmapData,
+	PieData,
+	RadarData,
+	TreemapData,
+} from '../types/chart-data';
 
 const data: CategoryChartData = {
 	x: ['周一', '周二', '周三'],
@@ -31,7 +37,7 @@ describe('buildOption', () => {
 	it('图例 icon 与 tooltip formatter 按类型装配（bar/line 各得其所）', () => {
 		const barOption = buildOption({ type: 'bar', data });
 		const lineOption = buildOption({ type: 'line', data });
-		expect(barOption.legend.itemStyle.borderWidth).toBe(2);
+		expect(barOption.legend.itemStyle.borderWidth).toBe(0);
 		expect(lineOption.legend.itemStyle.borderWidth).toBe(0);
 		expect(barOption.legend.icon).not.toBe(lineOption.legend.icon);
 		expect(typeof barOption.tooltip.formatter).toBe('function');
@@ -273,8 +279,168 @@ describe('buildOption · 回归', () => {
 	});
 });
 
+describe('buildOption · 多类型数据映射（pie/radar/heatmap/treemap）', () => {
+	const pieData: PieData = {
+		series: [
+			{ name: '访问来源', data: [{ name: '直接访问', value: 310 }, { name: '邮件营销', value: 274 }] },
+		],
+	};
+
+	it('pie：扇区直通 + 模板字段与稳定 id，无轴无网格', () => {
+		const option = buildOption({ type: 'pie', data: pieData });
+		expect(option.series[0]).toMatchObject({
+			id: 'cp-访问来源',
+			name: '访问来源',
+			type: 'pie',
+			radius: '62%',
+			data: pieData.series[0].data,
+		});
+		expect(option.xAxis).toBeUndefined();
+		expect(option.grid).toBeUndefined();
+		expect(option.tooltip.trigger).toBe('item');
+	});
+
+	it('radar：indicator 注入 radar 组件，合同序列合并为单序列多命名数据项', () => {
+		const radarData: RadarData = {
+			indicators: [{ name: '销售', max: 100 }, { name: '管理', max: 100 }],
+			series: [
+				{ name: '预算分配', values: [60, 70] },
+				{ name: '实际开销', values: [50, 40] },
+			],
+		};
+		const option = buildOption({ type: 'radar', data: radarData });
+		expect(option.radar).toEqual({ indicator: radarData.indicators });
+		expect(option.series).toHaveLength(1);
+		// echarts 雷达规范形态：数据项 { value: 维度数组, name: 序列名 }——扁平值/多序列各一数据项都会同色
+		expect(option.series[0]).toMatchObject({
+			type: 'radar',
+			data: [
+				{ value: [60, 70], name: '预算分配' },
+				{ value: [50, 40], name: '实际开销' },
+			],
+		});
+	});
+
+	it('radar：tooltip 按指标展开为「指标名: 数值」多行（indicators 经 mapper 注入），业务 formatter 可覆盖', () => {
+		const radarData: RadarData = {
+			indicators: [{ name: '销售' }, { name: '管理' }],
+			series: [{ name: '预算分配', values: [60, 70] }],
+		};
+		const option = buildOption({ type: 'radar', data: radarData });
+		// 模拟 echarts 运行时：params 携带数据项与整组维度值（雷达 params.dimensionNames 不透传，
+		// 行名由 mapper 注入的 indicators 上下文提供）
+		const html = (option.tooltip.formatter as (p: unknown) => string)({
+			name: '预算分配',
+			seriesName: 'series0',
+			seriesType: 'radar',
+			color: '#3370FF',
+			value: [60, 70],
+		})!;
+		expect(html).toContain('预算分配'); // 标题为数据项名（= 合同序列名）
+		expect(html).toContain('销售:');
+		expect(html).toContain('>60<');
+		expect(html).toContain('管理:');
+		expect(html).toContain('>70<');
+
+		// 业务自定义 formatter 优先（config 最后合并）
+		const custom = buildOption({
+			type: 'radar',
+			data: radarData,
+			config: { tooltip: { formatter: () => 'custom' } },
+		});
+		expect((custom.tooltip.formatter as (p: unknown) => string)([])).toBe('custom');
+	});
+
+	it('radar：seriesOptions 按数据项名注入数据项级字段（如 itemStyle）', () => {
+		const radarData: RadarData = {
+			indicators: [{ name: '销售' }, { name: '管理' }],
+			series: [
+				{ name: '预算分配', values: [60, 70] },
+				{ name: '实际开销', values: [50, 40] },
+			],
+		};
+		const option = buildOption({
+			type: 'radar',
+			data: radarData,
+			seriesOptions: { 预算分配: { areaStyle: { opacity: 0.2 } } },
+		});
+		const items = (option.series[0] as { data: Array<Record<string, unknown>> }).data;
+		expect(items[0].areaStyle).toEqual({ opacity: 0.2 });
+		expect(items[1].areaStyle).toBeUndefined();
+		expect(items[0].name).toBe('预算分配');
+	});
+
+	it('heatmap：x/y 类目注入双轴 + 三元组直通 + visualMap 打底', () => {
+		const hmData: HeatmapData = {
+			x: ['1日', '2日'],
+			y: ['上午'],
+			series: [{ name: '热度', data: [[0, 0, 88], [1, 0, 66]] }],
+		};
+		const option = buildOption({ type: 'heatmap', data: hmData });
+		expect(option.xAxis[0].data).toEqual(['1日', '2日']);
+		expect(option.yAxis[0].data).toEqual(['上午']);
+		expect(option.series[0]).toMatchObject({ id: 'cp-热度', type: 'heatmap', data: [[0, 0, 88], [1, 0, 66]] });
+		expect(option.visualMap).toBeDefined();
+	});
+
+	it('treemap：层级数据直通', () => {
+		const tmData: TreemapData = {
+			series: [{ name: '库存', data: [{ name: 'A', value: 10, children: [{ name: 'A1', value: 6 }] }] }],
+		};
+		const option = buildOption({ type: 'treemap', data: tmData });
+		expect(option.series[0]).toMatchObject({ id: 'cp-库存', type: 'treemap' });
+		expect(option.series[0].data[0].children).toHaveLength(1);
+	});
+
+	it('seriesOptions 在新类型上按名生效（pie 环形化）', () => {
+		const option = buildOption({
+			type: 'pie',
+			data: pieData,
+			seriesOptions: { 访问来源: { radius: ['40%', '62%'] } },
+		});
+		expect(option.series[0].radius).toEqual(['40%', '62%']);
+	});
+
+	it('raw 模式对新类型同样跳过数据生成', () => {
+		const option = buildOption({
+			type: 'pie',
+			data: pieData,
+			mode: 'raw',
+			config: { series: [{ type: 'pie', data: [{ name: 'x', value: 1 }] }] },
+		});
+		expect(option.series).toEqual([{ type: 'pie', data: [{ name: 'x', value: 1 }] }]);
+	});
+});
+
 describe('toSeriesId', () => {
 	it('以序列名生成稳定 id（tab 切换时同名序列按 id 匹配、不重建）', () => {
 		expect(toSeriesId('营业额')).toBe('cp-营业额');
+	});
+});
+
+describe('mergeComponentArray · 位置级 null patch', () => {
+	it('yAxis 数组中位置 0 为 null：保留预设，位置 1 新轴生效', () => {
+		const option = buildOption({
+			type: 'bar',
+			data,
+			config: { yAxis: [null, { type: 'value', name: '右轴' }] },
+		});
+		expect(option.yAxis).toHaveLength(2);
+		// 位置 0：null patch 保留预设默认值
+		expect(option.yAxis[0].splitLine.lineStyle.type).toBe('dashed');
+		// 位置 1：新轴生效
+		expect(option.yAxis[1].name).toBe('右轴');
+	});
+});
+
+describe('mergeComponentArray · 位置级 null patch（预设无对应项时跳过）', () => {
+	it('yAxis 覆盖数组比预设长且 patch 为 null：该位置跳过，长度不增长', () => {
+		const option = buildOption({
+			type: 'bar',
+			data,
+			config: { yAxis: [{ name: '左轴' }, null] },
+		});
+		expect(option.yAxis).toHaveLength(1);
+		expect(option.yAxis[0].name).toBe('左轴');
 	});
 });

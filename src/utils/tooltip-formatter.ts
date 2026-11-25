@@ -53,6 +53,12 @@ export interface TooltipFormatterOptions {
 	hideTitle?: boolean;
 	/** 隐藏全部行的 marker；默认 false */
 	hideMarker?: boolean;
+	/**
+	 * 数组值形态的行名上下文（雷达：指标名）。
+	 * value 为数组时按其展开为「行名: 数值」多行（行缺失回退「维度 N」）；
+	 * 标量值类型（柱/折线等）不触发展开——inert，行名保持序列名。
+	 */
+	indicators?: Array<{ name: string }>;
 }
 
 /** 颜色注入 span 的防呆处理：非字符串色值回退为不注入，避免拼出非法 style */
@@ -60,7 +66,7 @@ const safeColor = (color: unknown): string => (typeof color === 'string' ? color
 
 /**
  * 按序列类型生成 marker HTML（内联样式）；业务自定义内容时可独立复用
- * @param seriesType 序列类型：line → 10×3 扁条；bar → 8×8 圆角方块；其余返回空串
+ * @param seriesType 序列类型：line → 10×3 扁条；bar → 8×8 圆角方块；radar → 8×8 圆点（与图例 circle 约定一致）；其余返回空串
  * @param color 序列色
  */
 export const seriesMarker = (seriesType: string, color: unknown): string => {
@@ -70,6 +76,9 @@ export const seriesMarker = (seriesType: string, color: unknown): string => {
 	}
 	if (seriesType === 'bar') {
 		return `<div style="display:inline-block;width:8px;height:8px;border-radius:1px;background-color:${backgroundColor}"></div>`;
+	}
+	if (seriesType === 'radar') {
+		return `<div style="display:inline-block;width:8px;height:8px;border-radius:50%;background-color:${backgroundColor}"></div>`;
 	}
 	return '';
 };
@@ -84,34 +93,40 @@ const resolveMarker = (item: TooltipItem): string => {
 };
 
 /**
- * 解析数据项的展示值：dataset/encode 模式下 echarts 给的 value 是整行数据，
- * 按 encode.y 指向的维度取标量；无 encode 信息的数组原样返回（不误伤自定义多值场景）
- * @param item 数据项
- */
-const resolveValue = (item: TooltipItem): number | string | null | undefined => {
-	const { value, encode } = item;
-	if (!Array.isArray(value)) return value;
-	const yIndex = encode?.y?.[0];
-	if (typeof yIndex !== 'number') return value.join(',');
-	return value[yIndex] ?? null;
-};
-
-/**
- * tooltip formatter 工厂
+ * tooltip formatter 工厂（唯一 tooltip 定制入口，所有图表类型共用）
  * @param tokens 主题 token（标题/文字用色）
- * @param options 可选定制项：cb 逐项覆盖 / colorImportant / hideTitle / hideMarker
+ * @param options 可选定制项：cb 逐项覆盖 / colorImportant / hideTitle / hideMarker / indicators 行名上下文
  * @returns echarts tooltip.formatter 回调
  */
 export const createTooltipFormatter =
 	(tokens: TThemeTokens, options: TooltipFormatterOptions = {}) =>
 	(params: unknown): string | undefined => {
-		const { cb, colorImportant = true, hideTitle = false, hideMarker = false } = options;
-		// 统一解析展示值（dataset/encode 整行 → 标量），cb 与空值判定都基于解析结果
-		const items = (Array.isArray(params) ? (params as TooltipItem[]) : [params as TooltipItem]).map(
-			(item) => ({ ...item, value: resolveValue(item) }),
-		);
+		const { cb, colorImportant = true, hideTitle = false, hideMarker = false, indicators } = options;
+		const rawItems = Array.isArray(params) ? (params as TooltipItem[]) : [params as TooltipItem];
+		const items = rawItems.flatMap((raw) => {
+			const value = raw.value;
+			if (!Array.isArray(value)) return [{ ...raw }];
+			// 行名上下文（雷达：indicators 即指标名）→ 按行名展开为「指标名: 数值」多行，行缺失回退「维度 N」
+			if (indicators && indicators.length > 0) {
+				return value.map((cell, index) => ({
+					...raw,
+					name: indicators[index]?.name ?? `维度 ${index + 1}`,
+					seriesName: indicators[index]?.name ?? `维度 ${index + 1}`,
+					value: cell ?? null,
+				}));
+			}
+			// 热力图：[x 下标, y 下标, 值] 三元组，末位为值
+			if (raw.seriesType === 'heatmap') return [{ ...raw, value: value[value.length - 1] ?? null }];
+			// dataset/encode：encode.y 维度标量
+			const yIndex = raw.encode?.y?.[0];
+			if (typeof yIndex === 'number') return [{ ...raw, value: value[yIndex] ?? null }];
+			// 无解析规则：join 兜底（不误伤自定义多值）
+			return [{ ...raw, value: value.join(',') }];
+		});
 		// 全部数据项为空值（null/undefined）时不展示 tooltip（对齐旧包语义）
 		if (items.every((item) => item.value === null || item.value === undefined)) return undefined;
+		// 标题取首个原始数据项的 name（雷达展开后 items[0].name 已是首个指标名，不能用作标题）
+		const titleName = rawItems[0].name;
 
 		const rows = items
 			.filter((item) => item.value !== null && item.value !== undefined)
@@ -128,6 +143,6 @@ export const createTooltipFormatter =
 					`</div>`
 				);
 			});
-		const title = hideTitle ? '' : `<div style="font-size:12px;">${items[0].name}</div>`;
+		const title = hideTitle ? '' : `<div style="font-size:12px;">${titleName}</div>`;
 		return `${title}${rows.join('')}`;
 	};

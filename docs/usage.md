@@ -44,7 +44,17 @@ const fetch = async () => {
 
 ## 数据合同（ChartData）
 
-业务与图表库之间唯一的数据接口，与后端格式解耦：
+业务与图表库之间唯一的数据接口，与后端格式解耦。**每种图表类型一个形状**：
+
+| type | 合同形状 | 说明 |
+| --- | --- | --- |
+| bar / line | `CategoryChartData { x, series: [{ name, values }] }` | 类目型；**柱线混合无需独立类型**——用 seriesOptions 按名覆盖序列 `type` |
+| pie | `PieData { series: [{ name, data: [{ name, value }] }] }` | 扇区集合即一条序列的 data；多条序列可做嵌套环 |
+| radar | `RadarData { indicators: [{ name, max? }], series: [{ name, values }] }` | indicators 定义维度，values 与指标一一对应 |
+| heatmap | `HeatmapData { x, y, series: [{ name, data: [[x 下标, y 下标, 值]] }] }` | x/y 双类目 + 三元组；visualMap 梯度取自主题调色板（min/max 默认 0-100，可经 config 覆盖） |
+| treemap | `TreemapData { series: [{ name, data: 层级节点 }] }` | 层级数据本身即最小形态，直通 echarts 树结构 |
+
+类目型合同的完整定义：
 
 ```ts
 interface CategoryChartData {
@@ -56,7 +66,7 @@ interface CategoryChartData {
 }
 ```
 
-- 空（`x`/`series` 为空、或所有序列 `values` 长度为 0）→ 自动进入空态，`values` 全 null 不算空（断点是合法值）；
+- 空（`series` 为空、辅助维度（x/y/indicators）为空、或所有序列数据数组长度为 0）→ 自动进入空态，`values` 全 null 不算空（断点是合法值）；
 - 空态展示「插图 + 文案」遮罩（视觉对齐旧包 `chart-area-empty`），配色取主题 token `emptyBgColor` / `emptyTextColor`；插图可换（`empty-image` 传自定义 URL）或不显示（传 `false`），`useChart` 对应 `emptyImage` 选项；
 - 序列名重复会在开发期收到警告（重复名将破坏 series 稳定 id 匹配）。
 
@@ -66,7 +76,7 @@ interface CategoryChartData {
 
 | 参数 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| type | `'bar' \| 'line'` | 必填 | 图表类型 |
+| type | `'bar' \| 'line' \| 'pie' \| 'radar' \| 'heatmap' \| 'treemap'` | 必填 | 图表类型；柱线混合用 bar/line + seriesOptions |
 | data | `CategoryChartData` | contract 模式必填 | 数据合同；整体替换赋值即可触发重渲染；raw 模式可选（传入仅用于空态判定） |
 | config | `TChartConfig` | `{}` | **原生 echarts option 片段，直通合并、不翻译**；字段与 echarts 完全一致，优先级最高 |
 | mode | `'contract' \| 'raw'` | `'contract'` | `contract`=数据合同驱动（默认）；`raw`=专家接管：跳过数据生成，config 即 option 本体（dataset / encode / transform 场景），预设与主题仍打底 |
@@ -98,7 +108,7 @@ interface CategoryChartData {
 - **样式/行为定制只写原生 echarts 字段**：`config: { legend: { top: 66 }, yAxis: { name: '（辆）' } }`；
 - **`config.xAxis` / `config.yAxis` 按位置与预设合并**：对象简写（`yAxis: { name: '（万）' }`）或数组均可，只覆盖给出的字段、其余预设默认值保留，多出的轴直接生效；`yAxis: null` 仍为显式删除组件；
 - **图例 icon 与 tooltip marker 按类型自动区分**（自旧包迁移的视觉约定，无需配置）：
-  - 折线图图例为扁长条 icon（无描边），柱状图为圆角方块 icon（带主题 `legendIconBorderColor` 描边）；
+  - 折线图图例为扁长条 icon，柱状图为圆角方块 icon（均不描边——柱状原白描边会使视觉尺寸随主题跳变，已移除；`legendIconBorderColor` token 保留但暂不参与渲染）；
   - tooltip 默认 formatter 中 marker 与图例形状呼应：折线序列 → 10×3 扁条、柱状序列 → 8×8 圆角方块，全部内联样式、无外部 CSS；
   - 覆盖入口：`config: { legend: { icon: 'circle' } }` 换图例形状，`config: { tooltip: { formatter: myFormatter } }` 换 tooltip 内容（函数直通）。
 - **tooltip 内容定制**（对齐旧包 `tooltipFormatterHelper` 的全部入参）：用工厂产出 formatter 后经 config 注入：
@@ -124,6 +134,14 @@ const formatter = createTooltipFormatter(getTheme(theme), {
 ```
 
 未知序列类型的 marker 回退 echarts 默认 `item.marker`；全空值数据不展示 tooltip，空值行自动过滤。
+- **雷达（数组值形态）**：默认 tooltip 自动按指标展开为「指标名: 数值」多行。自定义雷达 tooltip 时 `createTooltipFormatter` 必须传 `indicators`（行名上下文，取自数据合同的 indicators），缺失时维度数组会退化为逗号拼接展示：
+
+```ts
+createTooltipFormatter(getTheme(theme), {
+	indicators: radarData.indicators,   // ★ 行名上下文，必传
+	cb: (item) => (item.name === '客服' ? { hideMarker: true } : { unit: ' 分' }),
+});
+```
 - **显式删除组件用 `null`**：`config: { dataZoom: null }` 会以 `replaceMerge` 移除该组件（`show: false` 只是隐藏 UI、组件仍在工作）；
 - **`config.series` 会整体替换生成的序列**（逃生舱，自担数据映射责任）；与 `series-options` 同时出现属误用，整体替换获胜并伴随开发期警告；
 - 组件数组数量减少时（series 3→1、yAxis 2→1 等）框架自动 `replaceMerge`，无需任何额外处理。
@@ -164,7 +182,7 @@ import { registerTheme } from '@/chartPro/src';
 registerTheme('brand', {
 	palette: ['#3370FF', /* ... */],          // 调色板：业务不传 color 时自动注入
 	legendTextColor: '#4E5969',
-	legendIconBorderColor: '#FFFFFF',         // 图例 icon 描边色（柱状方块的白边；深色主题可用 transparent）
+	legendIconBorderColor: '#FFFFFF',         // 图例 icon 描边色（当前预设未启用描边，token 保留以维持 schema 稳定）
 	axisLabelColor: '#595962',
 	axisLineColor: '#D9D9D9',
 	splitLineColor: '#E5E6EB',
@@ -202,7 +220,14 @@ const switchTab = async (key: string) => {
 
 ```ts
 const config = computed(() =>
-	count.value > 12 ? { dataZoom: [{ type: 'slider', height: 16, bottom: 2 }] } : { dataZoom: null },
+	count.value > 12
+		? {
+				// 显示滑块时同步给网格让位（grid.bottom = 刻度文字区 + 滑块区），
+				// 否则滑块会压在 x 轴文字上并被容器底边裁切
+				grid: { bottom: 50 },
+				dataZoom: [{ type: 'slider', height: 18, bottom: 10 }],
+			}
+		: { dataZoom: null },
 );
 ```
 
@@ -225,6 +250,9 @@ const seriesOptions = {
 
 - 注入字段叠加在模板默认之上（对象递归合并）；`id` / `name` 仍由合同管理，注入值中的同名字段被剥离；
 - 未匹配的序列名开发期警告并忽略，不影响其他序列、不改变序列数量（收缩检测不受影响）；
+- **合并语义——「撤回定制」必须显式覆盖**：echarts 合并不删除已注入字段，开关型定制（如高亮开/关）关闭时应把字段**显式恢复为基线值**（如 `itemStyle: { color: 基色 }`），而不是删掉 patch——删掉 patch 等于「本轮没提」，旧样式原样保留；
+- **序列色建议显式声明**：显式设置 `itemStyle.color` 的序列**不消耗调色板槽位**，会让后续继承色的序列错位取 `palette[0]` 而撞色——混用「显式色 + 继承色」时，建议全部显式声明（颜色可从 `getTheme(theme).palette` 取，保持主题一致）；
+- **渐变**：`linearGradient` / `radialGradient` 工具生成 echarts 原生渐变对象，可赋给任意颜色字段（`itemStyle.color`、`areaStyle.color`、`config.color` 等）；
 - `useChart` 对应 `seriesOptions` 选项（创建期静态注入）。
 
 ### dataset / encode（raw 模式）

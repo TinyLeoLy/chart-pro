@@ -9,7 +9,7 @@
  */
 import { onScopeDispose, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
-import type { CategoryChartData } from '../types/chart-data';
+import type { ChartData } from '../types/chart-data';
 import type {
 	TChartConfig,
 	TChartMode,
@@ -41,7 +41,7 @@ export interface UseChartOptions {
 	/** 是否随容器尺寸自适应（ResizeObserver），默认 true；false 时挂载即 init 且不监听尺寸 */
 	autoFit?: boolean;
 	/** 初始数据，默认空数据（图表先呈空态） */
-	initialData?: CategoryChartData;
+	initialData?: ChartData;
 }
 
 /** useChart 返回值 */
@@ -53,13 +53,13 @@ export interface UseChartReturn {
 	/** 取数进行中标记（驱动 loading 态） */
 	loading: Ref<boolean>;
 	/** 当前数据（只读语义；更新请使用 setData / setSeriesData / applyData） */
-	data: Ref<CategoryChartData>;
+	data: Ref<ChartData>;
 	/** 整体替换数据（数据合同） */
-	setData: (next: CategoryChartData) => void;
-	/** 按序列名更新单条序列数据（不依赖下标） */
+	setData: (next: ChartData) => void;
+	/** 按序列名更新单条序列的 values（类目/雷达型；其他类型请整体 setData） */
 	setSeriesData: (name: string, values: Array<number | null>) => void;
 	/** 取数并应用：内置时序控制，过期响应自动丢弃 */
-	applyData: (fetcher: () => Promise<CategoryChartData>) => Promise<void>;
+	applyData: (fetcher: () => Promise<ChartData>) => Promise<void>;
 	/** 切换主题：遮罩/Loading 即时生效，图表配色随 option 重建带入（对齐 ChartPro 的 theme props 联动） */
 	setTheme: (name: string) => void;
 	/** 更新空态插图：true 内置插画；string 自定义 URL；false 不显示（空态进行中即时生效） */
@@ -77,7 +77,7 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 	const el = ref<HTMLElement | null>(null);
 	const instance = shallowRef<ChartEngine | null>(null);
 	const loading = ref(false);
-	const data = ref<CategoryChartData>(options.initialData ?? { x: [], series: [] });
+	const data = ref<ChartData>(options.initialData ?? { x: [], series: [] });
 	// 主题名保存在 ref 中：setTheme 更新它以触发下方 applyOption 副作用重建（配色随 option 带入）
 	const themeName = ref(options.theme ?? 'light');
 	const sequencer = createRequestSequencer();
@@ -138,29 +138,38 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 	onScopeDispose(() => instance.value?.dispose());
 
 	/** 整体替换数据 */
-	const setData = (next: CategoryChartData): void => {
+	const setData = (next: ChartData): void => {
 		data.value = next;
 	};
 
-	/** 按序列名更新单条序列 */
+	/** 按序列名更新单条序列的 values（仅类目/雷达型；其他类型数据载体为 data，请整体 setData） */
 	const setSeriesData = (name: string, values: Array<number | null>): void => {
-		let found = false;
-		const series = data.value.series.map((item) => {
-			if (item.name !== name) return item;
-			found = true;
-			return { ...item, values };
-		});
-		if (!found) {
+		const target = data.value.series.find((item) => item.name === name);
+		if (!target) {
 			if (import.meta.env.DEV) {
 				console.warn(`[chartPro] setSeriesData 未找到名为 "${name}" 的序列，请检查数据中的序列名。`);
 			}
 			return;
 		}
-		data.value = { ...data.value, series };
+		if (!('values' in target)) {
+			if (import.meta.env.DEV) {
+				console.warn(
+					`[chartPro] 序列 "${name}" 的数据载体为 data（非 values），setSeriesData 不适用，请使用 setData 整体更新。`,
+				);
+			}
+			return;
+		}
+		// 守卫已确认命中序列带 values 字段（类目/雷达型）；联合展开回写 TS 无法按成员归位，此处断言安全
+		data.value = {
+			...data.value,
+			series: data.value.series.map((item) =>
+				item.name === name && 'values' in item ? { ...item, values } : item,
+			),
+		} as ChartData;
 	};
 
 	/** 取数并应用（时序控制：仅最新请求的结果会被应用） */
-	const applyData = async (fetcher: () => Promise<CategoryChartData>): Promise<void> => {
+	const applyData = async (fetcher: () => Promise<ChartData>): Promise<void> => {
 		if (options.mode === 'raw') {
 			// raw 模式下数据不经过合同（config 即 option 本体），取数与 option 由业务自理
 			if (import.meta.env.DEV) {

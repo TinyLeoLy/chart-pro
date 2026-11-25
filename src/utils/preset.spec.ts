@@ -40,7 +40,7 @@ describe('getPreset', () => {
 		};
 		expect(barLegend.icon).toBe(LEGEND_ICONS.bar);
 		expect(lineLegend.icon).toBe(LEGEND_ICONS.line);
-		expect(barLegend.itemStyle.borderWidth).toBe(2);
+		expect(barLegend.itemStyle.borderWidth).toBe(0);
 		expect(lineLegend.itemStyle.borderWidth).toBe(0);
 	});
 

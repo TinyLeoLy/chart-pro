@@ -7,12 +7,23 @@ import type { TThemeTokens } from '../types/theme';
 import { createTooltipFormatter } from './tooltip-formatter';
 
 /**
- * 图例 icon（按图表类型区分，自旧包 line.option/bar.option 原样迁移）：
- * 折线 → 扁长条，柱状 → 圆角方块；形状非用色，不属主题 token 管辖。
+ * 图例 icon（按图表类型区分）：折线 → 扁长条，柱状 → 圆角方块，饼图/雷达 → 圆点，热力图/矩形树图 → 圆角方块。
+ * 形状非用色，不属主题 token 管辖。
+ *
+ * path 类 icon 使用归一化小坐标（尺寸与 itemWidth 等比，宽高比 4:1 / 1:1），
+ * 且依赖 legend.symbolKeepAspect 默认 true 的等比居中布局（center：适配 itemHeight 后垂直居中）。
+ * 不迁移旧包的大坐标 path（4093×1024）：大坐标 arc 段经非等比缩放烘培后，
+ * canvas 重建路径时圆弧坍缩（实测 icon 高度塌缩为 0.035px，不可见；SVG 渲染器正常，属跨渲染器不一致）。
  */
 export const LEGEND_ICONS: Record<TChartType, string> = {
-	line: 'path://M4093.281805 1012.007963a11.992037 11.992037 0 0 1-11.992036 11.992037H11.992037a11.992037 11.992037 0 0 1-11.992037-11.992037V11.992037a11.992037 11.992037 0 0 1 11.992037-11.992037h4069.297732a11.992037 11.992037 0 0 1 11.992036 11.992037z',
-	bar: 'path://M85.333333 85.333333m53.333334 0l746.666666 0q53.333333 0 53.333334 53.333334l0 746.666666q0 53.333333-53.333334 53.333334l-746.666666 0q-53.333333 0-53.333334-53.333334l0-746.666666q0-53.333333 53.333334-53.333334Z',
+	// 12×3 圆角扁条（itemWidth 12 时等比布局恰为 12×3，垂直居中）
+	line: 'path://M1 0H11Q12 0 12 1V2Q12 3 11 3H1Q0 3 0 2V1Q0 0 1 0Z',
+	// 9×9 圆角方块（itemWidth 9 时恰为 9×9）
+	bar: 'path://M1 0H8Q9 0 9 1V8Q9 9 8 9H1Q0 9 0 8V1Q0 0 1 0Z',
+	pie: 'circle',
+	radar: 'circle',
+	heatmap: 'roundRect',
+	treemap: 'roundRect',
 };
 
 /**
@@ -27,9 +38,8 @@ export const baseGrid = (): Record<string, unknown> => ({
 });
 
 /**
- * 图例默认值：icon 与描边按图表类型区分
- * （折线 → 扁条无描边，itemWidth 12；柱状 → 圆角方块更紧凑 itemWidth 9 / 描边 2，
- *  视觉高度与文字字高齐平，避免过冲读成「没对齐」）
+ * 图例默认值：icon 形状按图表类型区分（折线 → 扁条 itemWidth 12；柱状 → 圆角方块 itemWidth 9）。
+ * 柱状不描边：light 的白圈在白底卡片不可见而 dark 无圈，带圈会让视觉尺寸随主题在 11px/9px 间跳变。
  * 文字垂直补偿：canvas 渲染 CJK 字形的视觉中心略高于行盒数学中心（字体下伸部预留），
  * 富文本上内边距 2px 使字形下移 1px，与 icon 的几何中心对齐；
  * rich 内不写 color，未选中置灰继承外层 fill（inactiveColor 语义保留）
@@ -43,7 +53,7 @@ export const baseLegend = (tokens: TThemeTokens, type: TChartType): Record<strin
 	itemWidth: type === 'bar' ? 9 : 12,
 	icon: LEGEND_ICONS[type],
 	itemStyle: {
-		borderWidth: type === 'line' ? 0 : 2,
+		borderWidth: 0,
 		borderColor: tokens.legendIconBorderColor,
 	},
 	textStyle: {
@@ -86,6 +96,19 @@ export const baseTooltip = (tokens: TThemeTokens, pointer: 'shadow' | 'line'): R
 	trigger: 'axis',
 	axisPointer: { type: pointer },
 	// 默认 formatter：marker 按序列类型渲染（与图例 icon 形状呼应），config.tooltip.formatter 可覆盖
+	formatter: createTooltipFormatter(tokens),
+	backgroundColor: tokens.tooltipBgColor,
+	borderColor: tokens.tooltipBorderColor,
+	textStyle: { color: tokens.tooltipTextColor },
+});
+
+/**
+ * item 触发的 tooltip 默认值（饼图/雷达等无轴场景，无指示器）
+ * @param tokens 主题 token
+ */
+export const baseItemTooltip = (tokens: TThemeTokens): Record<string, unknown> => ({
+	trigger: 'item',
+	// formatter 与 axis 版共用：marker 按序列类型渲染，dataset/encode 整行值自动解析维度
 	formatter: createTooltipFormatter(tokens),
 	backgroundColor: tokens.tooltipBgColor,
 	borderColor: tokens.tooltipBorderColor,

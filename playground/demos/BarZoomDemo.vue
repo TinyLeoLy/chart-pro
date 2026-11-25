@@ -37,6 +37,13 @@ const data = computed(() => ({
 	series: [genSeries('事件数量', count.value, 40)],
 }));
 const config = computed(() =>
-	hasZoom.value ? { dataZoom: [{ type: 'slider', height: 16, bottom: 2 }] } : { dataZoom: null },
+	// 显示缩放条时同步给网格让位（grid.bottom = 刻度文字区 + 滑块区），
+	// 否则滑块会压在 x 轴文字上并被容器底边裁切
+	hasZoom.value
+		? {
+				grid: { bottom: 50 },
+				dataZoom: [{ type: 'slider', height: 18, bottom: 20 }],
+			}
+		: { dataZoom: null },
 );
 </script>

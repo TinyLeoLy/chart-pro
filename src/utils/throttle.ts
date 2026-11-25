@@ -18,9 +18,10 @@ export const throttle = <T extends (...args: any[]) => void>(fn: T, wait: number
 	const invoke = (): void => {
 		lastInvokeTime = Date.now();
 		timer = null;
-		const args = pendingArgs;
+		// timer 仅在 pendingArgs 就绪后登记、invoke 消费后即清空，此处必非空（信任内部时序）
+		const args = pendingArgs!;
 		pendingArgs = null;
-		if (args) fn(...args);
+		fn(...args);
 	};
 
 	const throttled = (...args: Parameters<T>): void => {

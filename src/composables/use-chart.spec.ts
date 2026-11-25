@@ -264,3 +264,31 @@ describe('useChart · raw 模式（专家接管）', () => {
 		wrapper.unmount();
 	});
 });
+
+describe('useChart · setSeriesData 边界与 setEmptyImage', () => {
+	it('数据载体非 values（pie 型）时开发警告并整体保持不变', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { wrapper, chart } = await mountChart({ type: 'pie' });
+		const pieData: CategoryChartData = {
+			series: [{ name: '访问来源', data: [{ name: '直接访问', value: 310 }] }],
+		} as unknown as CategoryChartData;
+		chart.setData(pieData);
+		await nextTick();
+		const callsBefore = getChartStubs()[0].setOption.mock.calls.length;
+		chart.setSeriesData('访问来源', [1, 2]);
+		await nextTick();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('请使用 setData'));
+		expect(getChartStubs()[0].setOption.mock.calls.length).toBe(callsBefore);
+		warn.mockRestore();
+		wrapper.unmount();
+	});
+
+	it('setEmptyImage 转调引擎（透传 true/string/false）', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'bar' });
+		const engine = chart.instance.value!;
+		const spy = vi.spyOn(engine, 'setEmptyImage');
+		chart.setEmptyImage('/img/x.png');
+		expect(spy).toHaveBeenCalledWith('/img/x.png');
+		wrapper.unmount();
+	});
+});

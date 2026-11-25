@@ -5,6 +5,13 @@ export type {
 	ChartSeriesItem,
 	LineData,
 	BarData,
+	PieData,
+	PieSlice,
+	RadarData,
+	RadarIndicator,
+	HeatmapData,
+	TreemapData,
+	TreemapNode,
 } from './chart-data';
 export type {
 	TChartType,
@@ -13,6 +20,7 @@ export type {
 	TChartEventName,
 	TChartMode,
 	TSeriesOptions,
+	GradientColorStop,
 } from './chart-option';
 export { CHART_EVENTS } from './chart-option';
 export type { TThemeName, TThemeTokens } from './theme';

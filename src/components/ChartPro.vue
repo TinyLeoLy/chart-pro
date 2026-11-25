@@ -16,7 +16,7 @@ ChartPro：声明式图表组件（推荐入口，覆盖绝大多数业务场景
 
 <script setup lang="ts">
 import { onScopeDispose, ref, shallowRef, watch, watchEffect } from 'vue';
-import type { CategoryChartData } from '../types/chart-data';
+import type { ChartData } from '../types/chart-data';
 import type {
 	TChartConfig,
 	TChartEventName,
@@ -27,7 +27,7 @@ import type {
 import { CHART_EVENTS } from '../types/chart-option';
 import { buildOption } from '../utils/build-option';
 import { resolveChartState } from '../utils/state-machine';
-import { validateCategoryChartData } from '../utils/validate-chart-data';
+import { validateChartData } from '../utils/validate-chart-data';
 import { ChartEngine } from '../core/chart-engine';
 import { useChartResize } from '../composables/use-chart-resize';
 
@@ -35,8 +35,8 @@ import { useChartResize } from '../composables/use-chart-resize';
 interface Props {
 	/** 图表类型 */
 	type: TChartType;
-	/** 数据合同；contract 模式必填（序列 name 需唯一），raw 模式可选（传入仅用于空态判定） */
-	data?: CategoryChartData;
+	/** 数据合同（形状随 type 而异）；contract 模式必填（序列 name 需唯一），raw 模式可选（传入仅用于空态判定） */
+	data?: ChartData;
 	/** 原生 echarts 配置片段，直通合并 */
 	config?: TChartConfig;
 	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体 */
@@ -74,15 +74,15 @@ const emit = defineEmits<{
 const rootEl = ref<HTMLElement | null>(null);
 const engine = shallowRef<ChartEngine | null>(null);
 
-// 系统边界校验（仅开发期）：contract 模式校验数据合同，给出可定位的警告；
+// 系统边界校验（仅开发期）：contract 模式按图表类型校验数据合同，给出可定位的警告；
 // raw 模式下 data 可选且不经合同，跳过校验
 watchEffect(() => {
 	if (!import.meta.env.DEV || props.mode === 'raw') return;
 	if (!props.data) {
-		console.warn('[chartPro] contract 模式必须传入 data props（数据合同 { x, series }）。');
+		console.warn('[chartPro] contract 模式必须传入 data props（对应类型的数据合同）。');
 		return;
 	}
-	const result = validateCategoryChartData(props.data);
+	const result = validateChartData(props.data, props.type);
 	if (!result.valid) {
 		console.warn(`[chartPro] data props 校验失败：${result.reason}`);
 	}

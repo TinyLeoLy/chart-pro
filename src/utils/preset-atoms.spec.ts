@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { baseGrid, baseLegend, baseXAxis, baseYAxis, baseTooltip, LEGEND_ICONS } from './preset-atoms';
 import light from '../theme/light';
+import dark from '../theme/dark';
 import type { TThemeTokens } from '../types/theme';
 
 const tokens: TThemeTokens = light;
@@ -34,7 +35,7 @@ describe('baseLegend', () => {
 		expect(legend.itemStyle.borderColor).toBe(tokens.legendIconBorderColor);
 	});
 
-	it('柱状图：icon 为圆角方块且更紧凑（itemWidth 9 / borderWidth 2），两种类型 icon 不同', () => {
+	it('柱状图：icon 为圆角方块且不描边（尺寸跨主题一致），两种类型 icon 不同', () => {
 		const legend = baseLegend(tokens, 'bar') as {
 			icon: string;
 			itemWidth: number;
@@ -42,9 +43,12 @@ describe('baseLegend', () => {
 		};
 		expect(legend.icon).toBe(LEGEND_ICONS.bar);
 		expect(legend.itemWidth).toBe(9);
-		expect(legend.itemStyle.borderWidth).toBe(2);
-		expect(legend.itemStyle.borderColor).toBe(tokens.legendIconBorderColor);
+		// 描边为 0：light 的白圈在白底不可见、dark 无圈，带圈渲染会让视觉尺寸随主题在 11px/9px 间跳变
+		expect(legend.itemStyle.borderWidth).toBe(0);
 		expect(LEGEND_ICONS.bar).not.toBe(LEGEND_ICONS.line);
+		// 主题不变性：任意主题下 icon 盒子尺寸一致
+		const darkLegend = baseLegend(dark, 'bar') as { itemWidth: number };
+		expect(darkLegend.itemWidth).toBe(legend.itemWidth);
 	});
 
 	it('文字垂直补偿：formatter + rich 上内边距使字形与 icon 几何中心对齐，颜色继承外层（保留未选中置灰）', () => {

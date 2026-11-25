@@ -1,10 +1,11 @@
 /**
  * 图表类型预设工厂：每种类型一份「完整默认 option + series 模板」。
  * 新增图表类型时：新增工厂函数并注册进 PRESET_FACTORIES 即可，其余链路（构建/更新/组件）无需改动。
+ * （柱线混合无需独立类型：bar/line + seriesOptions 按名覆盖序列类型。）
  */
 import type { TChartOption, TChartType } from '../types/chart-option';
 import type { TThemeTokens } from '../types/theme';
-import { baseGrid, baseLegend, baseTooltip, baseXAxis, baseYAxis } from './preset-atoms';
+import { baseGrid, baseItemTooltip, baseLegend, baseTooltip, baseXAxis, baseYAxis } from './preset-atoms';
 
 /** 预设产物：base 为除 series 数据外的完整默认 option；seriesTemplate 为每条序列的默认模板 */
 export interface ChartPreset {
@@ -44,10 +45,75 @@ const linePreset = (tokens: TThemeTokens): ChartPreset => ({
 	seriesTemplate: { type: 'line', smooth: true, symbol: 'circle', symbolSize: 6, showSymbol: true },
 });
 
+/**
+ * 饼图预设：无轴无网格，item 触发 tooltip；radius 留出 legend 与标题空间
+ * @param tokens 主题 token
+ */
+const piePreset = (tokens: TThemeTokens): ChartPreset => ({
+	base: {
+		color: [...tokens.palette],
+		legend: baseLegend(tokens, 'pie'),
+		tooltip: baseItemTooltip(tokens),
+	},
+	seriesTemplate: { type: 'pie', radius: '62%', center: ['50%', '52%'] },
+});
+
+/**
+ * 雷达图预设：radar 组件的 indicator 由数据合同注入
+ * @param tokens 主题 token
+ */
+const radarPreset = (tokens: TThemeTokens): ChartPreset => ({
+	base: {
+		color: [...tokens.palette],
+		legend: baseLegend(tokens, 'radar'),
+		tooltip: baseItemTooltip(tokens),
+		radar: {},
+	},
+	seriesTemplate: { type: 'radar' },
+});
+
+/**
+ * 热力图预设：visualMap 连续映射提供颜色梯度（min/max 业务可经 config 覆盖）
+ * @param tokens 主题 token
+ */
+const heatmapPreset = (tokens: TThemeTokens): ChartPreset => ({
+	base: {
+		color: [...tokens.palette],
+		grid: baseGrid(),
+		tooltip: baseItemTooltip(tokens),
+		xAxis: [baseXAxis(tokens)],
+		yAxis: [baseYAxis(tokens)],
+		visualMap: {
+			show: false,
+			min: 0,
+			max: 100,
+			type: 'continuous',
+			inRange: { color: [tokens.palette[1], tokens.palette[0]] },
+		},
+	},
+	seriesTemplate: { type: 'heatmap' },
+});
+
+/**
+ * 矩形树图预设：层级数据直通，留出面包屑与边距
+ * @param tokens 主题 token
+ */
+const treemapPreset = (tokens: TThemeTokens): ChartPreset => ({
+	base: {
+		color: [...tokens.palette],
+		tooltip: baseItemTooltip(tokens),
+	},
+	seriesTemplate: { type: 'treemap', top: 8, left: 8, right: 8, bottom: 8 },
+});
+
 /** 类型 → 预设工厂映射；新增图表类型在此注册 */
 const PRESET_FACTORIES: Record<TChartType, (tokens: TThemeTokens) => ChartPreset> = {
 	bar: barPreset,
 	line: linePreset,
+	pie: piePreset,
+	radar: radarPreset,
+	heatmap: heatmapPreset,
+	treemap: treemapPreset,
 };
 
 /**

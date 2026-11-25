@@ -15,7 +15,7 @@
 | 配色散落、dark 主题失效 | 主题 schema（调色板 + 组件色），预设全部从 token 取色 | `theme/` |
 | watcher / 监听泄漏 | 作用域托管，卸载自动 dispose | 组件与 composables |
 
-另保留旧包的视觉约定（自 `src/chart` 迁移）：**图例 icon 与 tooltip marker 按图表类型区分**——折线为扁长条（无描边）、柱状为圆角方块（描边色取主题 token `legendIconBorderColor`）；tooltip 默认 formatter 按序列类型渲染同形状 marker，样式全部内联，覆盖入口为 `config.tooltip.formatter`（见 `preset-atoms.ts` / `tooltip-formatter.ts`）。
+另保留旧包的视觉约定（自 `src/chart` 迁移，有修订）：**图例 icon 与 tooltip marker 按图表类型区分**——折线为扁长条、柱状为圆角方块（均不描边：柱状原白描边在白底卡片不可见而深色主题无圈，会使视觉尺寸随主题跳变 11px/9px，故移除）；tooltip 默认 formatter 按序列类型渲染同形状 marker，样式全部内联，覆盖入口为 `config.tooltip.formatter`（见 `preset-atoms.ts` / `tooltip-formatter.ts`）。
 
 ## 目录结构
 

@@ -22,11 +22,11 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { ChartPro } from '../../src/index';
+import { ChartPro, getTheme } from '../../src/index';
 import type { CategoryChartData, TSeriesOptions } from '../../src/index';
 import { genCategories, genSeries } from '../mock-data';
 
-defineProps<{ theme: string }>();
+const props = defineProps<{ theme: string }>();
 
 const highlight = ref(false);
 const data: CategoryChartData = {
@@ -36,21 +36,24 @@ const data: CategoryChartData = {
 const salesValues = data.series[0].values as number[];
 const peakIndex = salesValues.indexOf(Math.max(...salesValues));
 
-// 按序列名注入原生 echarts 序列字段：类型覆盖 + 右轴；峰值高亮用 itemStyle 回调（dataIndex 可用）
-const seriesOptions = computed<TSeriesOptions>(() => {
-	const base: TSeriesOptions = {
-		利润率: { type: 'line', yAxisIndex: 1, smooth: true },
-	};
-	if (highlight.value) {
-		// 演示从简：基色写死调色板首色，实际项目建议从主题 token 取
-		base.销售额 = {
-			itemStyle: {
-				color: ({ dataIndex }: { dataIndex: number }) => (dataIndex === peakIndex ? '#F7BA1E' : '#3370FF'),
-			},
-		};
-	}
-	return base;
-});
+// 序列色显式取自主题调色板（不依赖 echarts 的调色板分配顺序——
+// 显式 itemStyle.color 的序列不消耗调色板槽位，会让后续继承色序列错位取 palette[0] 撞色）
+const palette = computed(() => getTheme(props.theme).palette);
+
+// 按序列名注入原生 echarts 序列字段：类型覆盖 + 右轴；峰值高亮用 itemStyle 回调（dataIndex 可用）。
+// ★ seriesOptions 是合并语义：关闭高亮不能靠「删掉 patch」——echarts 合并不删除已注入字段，
+//   必须显式恢复基色（开关型样式定制的通用写法：开 = 回调，关 = 常量基色）。
+const seriesOptions = computed<TSeriesOptions>(() => ({
+	利润率: { type: 'line', yAxisIndex: 1, smooth: true, color: palette.value[1] },
+	销售额: {
+		itemStyle: {
+			color: highlight.value
+				? ({ dataIndex }: { dataIndex: number }) =>
+						dataIndex === peakIndex ? '#F7BA1E' : palette.value[0]
+				: palette.value[0],
+		},
+	},
+}));
 
 	// 双 y 轴：config 顶层直通（yAxis 数组按位置合并进预设，多出的第二轴直接生效）；
 	// 次轴惯例隐藏分隔线（左轴虚线为唯一网格线，避免实线叠画）；
