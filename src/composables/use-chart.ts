@@ -20,6 +20,7 @@ import { buildOption } from '../utils/build-option';
 import { resolveChartState } from '../utils/state-machine';
 import { createRequestSequencer } from '../utils/request-sequencer';
 import { ChartEngine } from '../core/chart-engine';
+import type { TLoadingOption } from '../core/chart-engine';
 import { useChartResize } from './use-chart-resize';
 
 /** useChart 选项 */
@@ -40,6 +41,8 @@ export interface UseChartOptions {
 	emptyImage?: boolean | string;
 	/** 是否随容器尺寸自适应（ResizeObserver），默认 true；false 时挂载即 init 且不监听尺寸 */
 	autoFit?: boolean;
+	/** loading 遮罩自定义项（文案/字号/spinner 尺寸与配色），在主题默认值之上覆盖；运行期可用 setLoadingOption 动态更新 */
+	loading?: TLoadingOption;
 	/** 初始数据，默认空数据（图表先呈空态） */
 	initialData?: ChartData;
 }
@@ -64,6 +67,8 @@ export interface UseChartReturn {
 	setTheme: (name: string) => void;
 	/** 更新空态插图：true 内置插画；string 自定义 URL；false 不显示（空态进行中即时生效） */
 	setEmptyImage: (image: boolean | string) => void;
+	/** 更新 loading 遮罩配置（文案/字号/spinner），loading 进行中即时生效 */
+	setLoadingOption: (option: TLoadingOption) => void;
 	/** 手动同步尺寸（容器尺寸变化但 RO 不可感知的场景，如打印前重排） */
 	resize: () => void;
 }
@@ -92,6 +97,7 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 				theme: options.theme,
 				emptyText: options.emptyText,
 				emptyImage: options.emptyImage,
+				loading: options.loading,
 			});
 			instance.value = engine;
 			if (options.autoFit === false) engine.init();
@@ -210,5 +216,10 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		instance.value?.setEmptyImage(image);
 	};
 
-	return { el, instance, loading, data, setData, setSeriesData, applyData, setTheme, setEmptyImage, resize };
+	/** 更新 loading 遮罩配置（转调引擎，loading 进行中即时生效） */
+	const setLoadingOption = (option: TLoadingOption): void => {
+		instance.value?.setLoadingOption(option);
+	};
+
+	return { el, instance, loading, data, setData, setSeriesData, applyData, setTheme, setEmptyImage, setLoadingOption, resize };
 };

@@ -31,6 +31,31 @@ export interface ChartEngineOptions {
 	 * false 不显示插图。运行期可用 setEmptyImage 动态更新。
 	 */
 	emptyImage?: boolean | string;
+	/**
+	 * loading 遮罩自定义项：字段与 echarts showLoading 配置同名，在主题默认值之上覆盖。
+	 * 运行期可用 setLoadingOption 动态更新
+	 */
+	loading?: TLoadingOption;
+}
+
+/**
+ * loading 遮罩可配置项（未指定的字段沿用主题 token 默认值：文案「加载中」、字号 12、spinner 半径 10、线宽 3）
+ */
+export interface TLoadingOption {
+	/** 文案 */
+	text?: string;
+	/** spinner 颜色 */
+	color?: string;
+	/** 文字颜色 */
+	textColor?: string;
+	/** 遮罩背景色 */
+	maskColor?: string;
+	/** 字号 */
+	fontSize?: number;
+	/** spinner 半径 */
+	spinnerRadius?: number;
+	/** spinner 线宽 */
+	lineWidth?: number;
 }
 
 /** 事件处理器签名（echarts 回调透传） */
@@ -43,8 +68,8 @@ const OVERLAY_IMAGE_CLASS = 'chart-pro-empty__img';
 /** 空态文字的 class 名 */
 const OVERLAY_TEXT_CLASS = 'chart-pro-empty__text';
 
-/** 依据主题 token 生成 echarts showLoading 配置 */
-const buildLoadingOption = (tokens: TThemeTokens): Record<string, unknown> => ({
+/** 依据主题 token + 业务自定义项生成 echarts showLoading 配置（浅覆盖：字段均为扁平值） */
+const buildLoadingOption = (tokens: TThemeTokens, custom: TLoadingOption): Record<string, unknown> => ({
 	text: '加载中',
 	color: tokens.loadingColor,
 	textColor: tokens.loadingTextColor,
@@ -53,6 +78,7 @@ const buildLoadingOption = (tokens: TThemeTokens): Record<string, unknown> => ({
 	showSpinner: true,
 	spinnerRadius: 10,
 	lineWidth: 3,
+	...custom,
 });
 
 /** 容器是否具备非零尺寸（init 守卫：为 0 说明布局未稳定或容器隐藏，等待 ResizeObserver 下一帧） */
@@ -63,6 +89,7 @@ export class ChartEngine {
 	private themeName: string;
 	private emptyText: string;
 	private emptyImage: boolean | string;
+	private loadingOption: TLoadingOption = {};
 	private chart: ECharts | null = null;
 	private prevOption: TChartOption | null = null;
 	private pendingOption: TChartOption | null = null;
@@ -76,6 +103,18 @@ export class ChartEngine {
 		this.themeName = options.theme ?? 'light';
 		this.emptyText = options.emptyText ?? '暂无数据';
 		this.emptyImage = options.emptyImage ?? true;
+		this.loadingOption = { ...options.loading };
+	}
+
+	/**
+	 * 更新 loading 遮罩配置（整体替换，未传的字段回落主题默认值）；loading 进行中即时生效
+	 * @param option loading 自定义项
+	 */
+	setLoadingOption(option: TLoadingOption): void {
+		this.loadingOption = { ...option };
+		if (this.chart && this.state === 'loading') {
+			this.chart.showLoading('default', buildLoadingOption(getTheme(this.themeName), this.loadingOption));
+		}
 	}
 
 	/** echarts 实例是否已创建 */
@@ -150,7 +189,7 @@ export class ChartEngine {
 		if (this.disposed || state === this.state) return;
 		this.state = state;
 		if (state === 'loading') {
-			this.chart?.showLoading('default', buildLoadingOption(getTheme(this.themeName)));
+			this.chart?.showLoading('default', buildLoadingOption(getTheme(this.themeName), this.loadingOption));
 			return;
 		}
 		this.chart?.hideLoading();

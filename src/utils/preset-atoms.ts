@@ -89,6 +89,11 @@ export const baseYAxis = (tokens: TThemeTokens): Record<string, unknown> => ({
 });
 
 /**
+ * tooltip 浮层的 class 名：与旧包保持一致，业务针对 `.charpro-tooltip` 写的样式覆盖（如 scss）继续生效
+ */
+export const TOOLTIP_CLASS_NAME = 'charpro-tooltip';
+
+/**
  * axis 触发的 tooltip 默认值
  * @param tokens 主题 token
  * @param pointer 指示器类型：柱状图用 shadow，折线图用 line
@@ -101,6 +106,7 @@ export const baseTooltip = (tokens: TThemeTokens, pointer: 'shadow' | 'line'): R
 	backgroundColor: tokens.tooltipBgColor,
 	borderColor: tokens.tooltipBorderColor,
 	textStyle: { color: tokens.tooltipTextColor },
+	className: TOOLTIP_CLASS_NAME,
 });
 
 /**
@@ -114,4 +120,5 @@ export const baseItemTooltip = (tokens: TThemeTokens): Record<string, unknown> =
 	backgroundColor: tokens.tooltipBgColor,
 	borderColor: tokens.tooltipBorderColor,
 	textStyle: { color: tokens.tooltipTextColor },
+	className: TOOLTIP_CLASS_NAME,
 });

@@ -93,6 +93,9 @@ describe('buildOption', () => {
 		expect(option.yAxis[0]).toMatchObject({ name: '左轴', type: 'value' });
 		expect(option.yAxis[0].splitLine.lineStyle.type).toBe('dashed');
 		expect(option.yAxis[1]).toMatchObject({ name: '右轴', type: 'value' });
+		// 右轴（预设之外的位置）继承首轴预设样式，不回落 echarts 默认主题（旧包语义）
+		expect(option.yAxis[1].axisLabel.color).toBe('#595962');
+		expect(option.yAxis[1].splitLine.lineStyle.type).toBe('dashed');
 	});
 
 	it('config.yAxis: null 保持显式删除语义（replaceMerge 移除组件）', () => {
@@ -447,6 +450,34 @@ describe('buildOption · 数据部件的轴样式回归', () => {
 		expect(option.xAxis[0]).toMatchObject({ type: 'category', data: ['1日'] });
 		expect(option.yAxis[0]).toMatchObject({ type: 'category', data: ['上午'] });
 		expect(option.yAxis[0].axisLabel.color).toBe('#595962');
+	});
+
+	it('heatmap：右轴继承的是未被数据层污染的预设首项，不带入首轴的类目 data', () => {
+		const option = buildOption({
+			type: 'heatmap',
+			data: { x: ['1日'], y: ['上午'], series: [{ name: '热度', data: [[0, 0, 88]] }] },
+			config: { yAxis: [null, { type: 'category', name: '右轴' }] },
+		});
+		expect(option.yAxis[1].name).toBe('右轴');
+		expect(option.yAxis[1].data).toBeUndefined();
+	});
+
+	it('tooltip 浮层带 class 名 charpro-tooltip（业务针对该 class 的样式覆盖钩子，与旧包一致）', () => {
+		const pieData: PieData = { series: [{ name: '访问来源', data: [{ name: '直接访问', value: 310 }] }] };
+		const radarData: RadarData = { indicators: [{ name: '销售', max: 100 }], series: [{ name: '预算', values: [60] }] };
+		const samples = { bar: data, line: data, pie: pieData, radar: radarData } as const;
+		for (const type of ['bar', 'line', 'pie', 'radar'] as const) {
+			expect(buildOption({ type, data: samples[type] }).tooltip.className).toBe('charpro-tooltip');
+		}
+	});
+
+	it('pie：色板为 palette + 8 个扩展色，共 18 色且前 10 色与主题 palette 一致', () => {
+		const option = buildOption({
+			type: 'pie',
+			data: { series: [{ name: '访问来源', data: [{ name: '直接访问', value: 310 }] }] },
+		});
+		expect(option.color).toHaveLength(18);
+		expect(option.color.slice(0, 10)).toEqual(['#3370FF', '#53CDCD', '#F7BA1E', '#9580FF', '#3491FA', '#F075CD', '#FCA65F', '#FF8066', '#21E5A3', '#66CCFF']);
 	});
 });
 

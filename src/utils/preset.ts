@@ -46,13 +46,20 @@ const linePreset = (tokens: TThemeTokens): ChartPreset => ({
 });
 
 /**
+ * 饼图扩展色板：主题 palette 只有 10 色，扇区超过 10 个时会循环重色。
+ * 旧包饼图使用 18 色（前 10 色与 palette 相同），此处补齐其后 8 色；与主题无关（明暗主题下均可辨识）。
+ */
+const PIE_EXT_PALETTE = ['#74E5BF', '#54E2E2', '#6BDA89', '#645FED', '#EA93F5', '#6AD5F2', '#F6BD79', '#FA8381'];
+
+/**
  * 饼图预设：无轴无网格，item 触发 tooltip；radius 留出 legend 与标题空间
  * 标签与引导线颜色取主题 token：echarts 默认继承扇区色，深色主题下会与坐标轴标签色不一致
  * @param tokens 主题 token
  */
 const piePreset = (tokens: TThemeTokens): ChartPreset => ({
 	base: {
-		color: [...tokens.palette],
+		// palette + 扩展色板：扇区多于 palette 长度时不再循环重色
+		color: [...tokens.palette, ...PIE_EXT_PALETTE],
 		legend: baseLegend(tokens, 'pie'),
 		tooltip: baseItemTooltip(tokens),
 	},

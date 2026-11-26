@@ -70,19 +70,28 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
 /**
  * 组件数组按位置合并：预设项打底、config 项覆盖，config 多出的项直接生效
  * （echarts 单轴简写 yAxis: { name } 与多轴数组 yAxis: [{...}, {...}] 统一走此语义）
+ * @param presetItems 预设数组（或上一层归并结果）
+ * @param override 覆盖项（对象简写按位置 0 处理）
+ * @param inheritSource 预设之外的位置以此为打底（旧包语义：yAxis 的右轴继承首轴预设，
+ * 否则右轴无分隔线/标签色，回落 echarts 默认样式）；不传则 config 多出的项原样生效
  */
-const mergeComponentArray = (presetItems: Array<unknown>, override: unknown): Array<unknown> => {
+const mergeComponentArray = (
+	presetItems: Array<unknown>,
+	override: unknown,
+	inheritSource?: unknown,
+): Array<unknown> => {
 	const overrides = Array.isArray(override) ? override : [override];
 	const length = Math.max(presetItems.length, overrides.length);
 	const result: Array<unknown> = [];
 	for (let i = 0; i < length; i++) {
-		const base = presetItems[i];
+		let base = presetItems[i];
 		const patch = overrides[i];
 		if (patch === null || patch === undefined) {
 			// 该位置无覆盖：保留预设项
 			if (base !== undefined) result.push(base);
 			continue;
 		}
+		if (base === undefined && isPlainObject(inheritSource)) base = inheritSource;
 		result.push(isPlainObject(base) && isPlainObject(patch) ? deepAssign(base, patch) : deepClone(patch ?? base));
 	}
 	return result;
@@ -105,6 +114,8 @@ const mergeComponentArrays = (
 	for (const key of COMPONENT_ARRAY_KEYS) {
 		const presetItems = presetBase[key];
 		if (!Array.isArray(presetItems)) continue;
+		// 继承源始终取未被数据层污染的预设首项（如热力图 y 轴带类目 data，不应带入右轴）
+		const inheritSource = key === 'yAxis' ? presetItems[0] : undefined;
 		let items: Array<unknown> | null = presetItems;
 		let merged = false;
 		for (const layer of layers) {
@@ -116,7 +127,7 @@ const mergeComponentArrays = (
 				items = null;
 				break;
 			}
-			items = mergeComponentArray(items, override);
+			items = mergeComponentArray(items, override, inheritSource);
 			merged = true;
 		}
 		if (merged) result[key] = items;

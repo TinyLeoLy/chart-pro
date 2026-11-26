@@ -106,6 +106,30 @@ describe('ChartEngine.syncState', () => {
 		expect(stub.showLoading.mock.calls[0][1]).toMatchObject({ text: '加载中' });
 	});
 
+	it('setLoadingOption：自定义项覆盖主题默认值，未传字段回落默认', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		engine.setLoadingOption({ text: '正在拉取…', fontSize: 16, lineWidth: 5 });
+		engine.syncState('loading');
+		expect(getChartStubs()[0].showLoading.mock.calls[0][1]).toMatchObject({
+			text: '正在拉取…',
+			fontSize: 16,
+			lineWidth: 5,
+			spinnerRadius: 10,
+			color: '#3370FF',
+		});
+	});
+
+	it('loading 进行中更新配置即时重绘遮罩', () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		engine.syncState('loading');
+		engine.setLoadingOption({ text: '稍后' });
+		const stub = getChartStubs()[0];
+		expect(stub.showLoading).toHaveBeenCalledTimes(2);
+		expect(stub.showLoading.mock.calls[1][1]).toMatchObject({ text: '稍后' });
+	});
+
 	it('相同状态重复同步被忽略（幂等，不闪烁）', () => {
 		const { engine } = createEngine();
 		engine.handleResize();

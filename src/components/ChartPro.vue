@@ -29,6 +29,7 @@ import { buildOption } from '../utils/build-option';
 import { resolveChartState } from '../utils/state-machine';
 import { validateChartData } from '../utils/validate-chart-data';
 import { ChartEngine } from '../core/chart-engine';
+import type { TLoadingOption } from '../core/chart-engine';
 import { useChartResize } from '../composables/use-chart-resize';
 
 /** 组件 props 定义（type 必填；contract 模式下 data 必填，其余均有默认值） */
@@ -47,6 +48,8 @@ interface Props {
 	theme?: string;
 	/** 取数进行中标记（驱动 loading 遮罩） */
 	loading?: boolean;
+	/** loading 遮罩自定义项（文案/字号/spinner 尺寸与配色），在主题默认值之上覆盖；响应式更新 */
+	loadingOption?: TLoadingOption;
 	/** 空态文案 */
 	emptyText?: string;
 	/** 空态插图：true 内置插画（默认）；string 为自定义图片 URL；false 不显示。响应式更新（setEmptyImage） */
@@ -61,6 +64,7 @@ const props = withDefaults(defineProps<Props>(), {
 	seriesOptions: () => ({}),
 	theme: 'light',
 	loading: false,
+	loadingOption: () => ({}),
 	emptyText: '暂无数据',
 	emptyImage: true,
 	autoFit: true,
@@ -98,6 +102,7 @@ watch(
 			theme: props.theme,
 			emptyText: props.emptyText,
 			emptyImage: props.emptyImage,
+			loading: props.loadingOption,
 		});
 		CHART_EVENTS.forEach((event) => instance.on(event, (payload) => emit(event, payload)));
 		if (!props.autoFit) instance.init();
@@ -136,6 +141,8 @@ watchEffect(() => {
 	if (!instance) return;
 	instance.setEmptyText(props.emptyText);
 	instance.setEmptyImage(props.emptyImage);
+	// loading 配置变化时同步给引擎（loading 进行中引擎内即时重绘遮罩）
+	instance.setLoadingOption(props.loadingOption);
 	// raw 模式 data 可选：未传时无空态判定依据，loading 之外固定 chart 态（空态由业务自理）
 	if (props.mode === 'raw' && !props.data) {
 		instance.syncState(props.loading ? 'loading' : 'chart');
