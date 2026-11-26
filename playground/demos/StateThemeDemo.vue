@@ -12,6 +12,9 @@
 			<button class="demo-btn" :class="{ active: empty }" @click="empty = !empty">
 				空数据：{{ empty ? '开' : '关' }}
 			</button>
+			<button class="demo-btn" :class="{ active: customLoading }" @click="customLoading = !customLoading">
+				loading 样式：{{ customLoading ? '自定义' : '默认' }}
+			</button>
 			<button v-if="empty" class="demo-btn" :class="{ active: customImage }" @click="customImage = !customImage">
 				空态图：{{ customImage ? '自定义' : '内置' }}
 			</button>
@@ -27,6 +30,7 @@
 					type="bar"
 					:data="empty ? emptyData : normalData"
 					:loading="loading"
+					:loading-option="loadingOption"
 					empty-text="该维度暂无数据"
 					:empty-image="emptyImage"
 					:theme="theme"
@@ -39,7 +43,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { ChartPro } from '../../src/index';
-import type { CategoryChartData } from '../../src/index';
+import type { CategoryChartData, TLoadingOption } from '../../src/index';
 import { genCategories, genSeries } from '../mock-data';
 
 defineProps<{ theme: string }>();
@@ -48,6 +52,11 @@ const loading = ref(false);
 const empty = ref(false);
 const width = ref(100);
 const customImage = ref(false);
+/** loadingOption 演示：自定义文案、字号与 spinner 尺寸，未传字段（配色等）沿用主题默认值 */
+const customLoading = ref(false);
+const loadingOption = computed<TLoadingOption | undefined>(() =>
+	customLoading.value ? { text: '正在拉取数据…', fontSize: 16, spinnerRadius: 14, lineWidth: 5 } : undefined,
+);
 const normalData: CategoryChartData = {
 	x: genCategories(7),
 	series: [genSeries('接入量', 7, 50), genSeries('发布量', 7, 30)],

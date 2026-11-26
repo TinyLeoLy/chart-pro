@@ -203,6 +203,45 @@ describe('buildOption · seriesOptions（序列级原生配置注入）', () => 
 	});
 });
 
+describe('buildOption · seriesOptions 切换序列类型', () => {
+	it('柱状图切折线：套用折线预设（实心圆点 6px），不再落到 echarts 默认的空心点', () => {
+		const series = buildOption({
+			type: 'bar',
+			data,
+			seriesOptions: { 接入: { type: 'line', smooth: false } },
+		}).series[0];
+		expect(series).toMatchObject({
+			id: toSeriesId('接入'),
+			name: '接入',
+			type: 'line',
+			symbol: 'circle',
+			symbolSize: 6,
+			smooth: false, // 注入字段在目标类型预设之上覆盖
+			data: data.series[0].values,
+		});
+	});
+
+	it('原类型模板字段不残留；未切类型的序列不受影响', () => {
+		const option = buildOption({
+			type: 'bar',
+			data,
+			seriesOptions: { 接入: { type: 'line' } },
+		});
+		expect(option.series[0]).not.toHaveProperty('barMaxWidth');
+		expect(option.series[1]).toMatchObject({ type: 'bar', barMaxWidth: 32 });
+	});
+
+	it('切到非本库注册的类型时不干预（保持 echarts 原生语义）', () => {
+		const series = buildOption({
+			type: 'bar',
+			data,
+			seriesOptions: { 接入: { type: 'pictorialBar' } },
+		}).series[0];
+		expect(series.type).toBe('pictorialBar');
+		expect(series.barMaxWidth).toBe(32);
+	});
+});
+
 describe('buildOption · raw 模式（专家接管）', () => {
 	const rawConfig = {
 		dataset: { source: [['月份', '销量'], ['1月', 120], ['2月', 200]] },

@@ -38,7 +38,8 @@ export const baseGrid = (): Record<string, unknown> => ({
 });
 
 /**
- * 图例默认值：icon 形状按图表类型区分（折线 → 扁条 itemWidth 12；柱状 → 圆角方块 itemWidth 9）。
+ * 图例默认值：icon 形状按图表类型区分（折线 → 扁条 itemWidth 12；柱状 → 圆角方块 itemWidth 9；
+ * 饼图/雷达 → 圆点 itemWidth 8，与 createSummaryLegend 的汇总图例圆点同尺寸）。
  * 柱状不描边：light 的白圈在白底卡片不可见而 dark 无圈，带圈会让视觉尺寸随主题在 11px/9px 间跳变。
  * 文字垂直补偿：canvas 渲染 CJK 字形的视觉中心略高于行盒数学中心（字体下伸部预留），
  * 富文本上内边距 2px 使字形下移 1px，与 icon 的几何中心对齐；
@@ -50,7 +51,7 @@ export const baseLegend = (tokens: TThemeTokens, type: TChartType): Record<strin
 	top: 8,
 	right: 16,
 	itemGap: 16,
-	itemWidth: type === 'bar' ? 9 : 12,
+	itemWidth: type === 'bar' ? 9 : type === 'pie' || type === 'radar' ? 8 : 12,
 	icon: LEGEND_ICONS[type],
 	itemStyle: {
 		borderWidth: 0,
@@ -70,6 +71,8 @@ export const baseLegend = (tokens: TThemeTokens, type: TChartType): Record<strin
 export const baseXAxis = (tokens: TThemeTokens): Record<string, unknown> => ({
 	type: 'category',
 	axisLabel: { color: tokens.axisLabelColor },
+	// 轴名颜色走主题 token（echarts 默认 #6E7079，不随主题切换）
+	nameTextStyle: { color: tokens.axisNameColor },
 	axisLine: { lineStyle: { color: tokens.axisLineColor } },
 	axisTick: { show: false },
 	splitLine: { show: false },
@@ -83,6 +86,7 @@ export const baseXAxis = (tokens: TThemeTokens): Record<string, unknown> => ({
 export const baseYAxis = (tokens: TThemeTokens): Record<string, unknown> => ({
 	type: 'value',
 	axisLabel: { color: tokens.axisLabelColor },
+	nameTextStyle: { color: tokens.axisNameColor },
 	splitLine: { lineStyle: { color: tokens.splitLineColor, type: 'dashed' } },
 	axisLine: { show: false, lineStyle: { color: tokens.axisLineColor } },
 	axisTick: { show: false },

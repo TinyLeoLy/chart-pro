@@ -17,6 +17,7 @@ const dark: TThemeTokens = {
 	legendTextColor: '#DCDEE9',
 	legendIconBorderColor: 'transparent',
 	axisLabelColor: '#DCDEE9',
+	axisNameColor: '#DCDEE9',
 	axisLineColor: '#4D555A',
 	seriesLabelColor: '#DCDEE9',
 	splitLineColor: '#465664',

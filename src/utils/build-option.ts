@@ -27,7 +27,7 @@ import type { TThemeTokens } from '../types/theme';
 import { getTheme } from '../theme/theme-registry';
 import { createTooltipFormatter } from './tooltip-formatter';
 import { deepAssign, deepClone } from './deep-assign';
-import { getPreset } from './preset';
+import { getPreset, isChartType } from './preset';
 import type { ChartPreset } from './preset';
 
 /** buildOption 入参 */
@@ -139,11 +139,14 @@ const mergeComponentArrays = (
  * 将 seriesOptions 按序列名合并进已生成的序列。
  * - 逐序列对象级覆盖（deepAssign 语义：对象递归、数组仍整体替换）；
  * - id/name 由合同生成，注入值中的同名字段被剥离，防止破坏稳定 id 与 replaceMerge 匹配；
- * - 未匹配的键开发期警告并忽略，不改变序列数量（收缩检测不受影响）。
+ * - 未匹配的键开发期警告并忽略，不改变序列数量（收缩检测不受影响）；
+ * - 注入 type 把序列切到另一已注册图表类型时，套用目标类型的序列预设（符号/平滑等），
+ *   避免沿用原类型模板、落到 echarts 默认值（如折线默认的空心 emptyCircle）；注入的其他字段仍在预设之上覆盖。
  */
 const mergeSeriesOptions = (
 	generatedSeries: Array<Record<string, unknown>>,
-	seriesOptions?: TSeriesOptions,
+	seriesOptions: TSeriesOptions | undefined,
+	tokens: TThemeTokens,
 ): Array<Record<string, unknown>> => {
 	if (!seriesOptions) return generatedSeries;
 	for (const [name, nativeConf] of Object.entries(seriesOptions)) {
@@ -154,6 +157,13 @@ const mergeSeriesOptions = (
 		}
 		// id/name 是合同与 replaceMerge 匹配的根基，剥离注入值中的同名字段
 		const { id: _ignoredId, name: _ignoredName, ...rest } = nativeConf;
+		// 类型切换：目标类型预设打底，合同生成的 id/name/data 原样保留
+		if (typeof rest.type === 'string' && rest.type !== target.type && isChartType(rest.type)) {
+			const { id, name: seriesName, data } = target;
+			const switched = { ...deepClone(getPreset(rest.type, tokens).seriesTemplate), id, name: seriesName, data };
+			Object.keys(target).forEach((key) => delete target[key]);
+			Object.assign(target, switched);
+		}
 		Object.assign(target, deepAssign(target, rest));
 	}
 	return generatedSeries;
@@ -291,7 +301,7 @@ export const buildOption = (params: BuildOptionParams): TChartOption => {
 	const dataPart = DATA_MAPPERS[type](data as ChartData, preset, tokens, seriesOptions);
 	const withSeriesOptions = {
 		...dataPart,
-		series: mergeSeriesOptions(dataPart.series, seriesOptions),
+		series: mergeSeriesOptions(dataPart.series, seriesOptions, tokens),
 	};
 
 	// 数据部件的组件数组（xAxis/yAxis）与 config 作为两个覆盖层依次在预设上按位置归并：

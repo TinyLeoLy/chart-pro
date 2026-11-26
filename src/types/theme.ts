@@ -16,6 +16,8 @@ export interface TThemeTokens {
 	legendIconBorderColor: string;
 	/** 坐标轴刻度标签颜色 */
 	axisLabelColor: string;
+	/** 坐标轴轴名颜色（默认与轴标签色一致） */
+	axisNameColor: string;
 	/** 坐标轴轴线颜色 */
 	axisLineColor: string;
 	/** 数据标签（label）与引导线颜色 */

@@ -184,6 +184,7 @@ registerTheme('brand', {
 	legendTextColor: '#4E5969',
 	legendIconBorderColor: '#FFFFFF',         // 图例 icon 描边色（当前预设未启用描边，token 保留以维持 schema 稳定）
 	axisLabelColor: '#595962',
+	axisNameColor: '#595962',                  // 坐标轴轴名颜色（默认与轴标签色一致）
 	axisLineColor: '#D9D9D9',
 	seriesLabelColor: '#595962',              // 数据标签（label）与引导线颜色（当前用于饼图）
 	splitLineColor: '#E5E6EB',

@@ -136,3 +136,7 @@ const PRESET_FACTORIES: Record<TChartType, (tokens: TThemeTokens) => ChartPreset
  * @param tokens 主题 token
  */
 export const getPreset = (type: TChartType, tokens: TThemeTokens): ChartPreset => PRESET_FACTORIES[type](tokens);
+
+/** 是否为本库注册的图表类型（seriesOptions 切换序列类型时据此决定是否套用目标类型预设） */
+export const isChartType = (type: unknown): type is TChartType =>
+	typeof type === 'string' && Object.prototype.hasOwnProperty.call(PRESET_FACTORIES, type);

@@ -51,6 +51,14 @@ describe('baseLegend', () => {
 		expect(darkLegend.itemWidth).toBe(legend.itemWidth);
 	});
 
+	it('饼图/雷达图：圆形 icon，itemWidth 8，与 createSummaryLegend 的汇总图例圆点同尺寸', () => {
+		for (const type of ['pie', 'radar'] as const) {
+			const legend = baseLegend(tokens, type) as { icon: string; itemWidth: number };
+			expect(legend.icon).toBe('circle');
+			expect(legend.itemWidth).toBe(8);
+		}
+	});
+
 	it('文字垂直补偿：formatter + rich 上内边距使字形与 icon 几何中心对齐，颜色继承外层（保留未选中置灰）', () => {
 		const legend = baseLegend(tokens, 'bar') as {
 			formatter: (name: string) => string;
@@ -68,6 +76,7 @@ describe('baseXAxis', () => {
 		expect(axis.type).toBe('category');
 		expect(axis.axisLabel.color).toBe(tokens.axisLabelColor);
 		expect(axis.axisLine.lineStyle.color).toBe(tokens.axisLineColor);
+		expect(axis.nameTextStyle.color).toBe(tokens.axisNameColor);
 		expect(axis.axisTick.show).toBe(false);
 	});
 });
@@ -81,6 +90,7 @@ describe('baseYAxis', () => {
 		expect(axis.axisLine.show).toBe(false);
 		expect(axis.axisLine.lineStyle.color).toBe(tokens.axisLineColor);
 		expect(axis.axisLabel.color).toBe(tokens.axisLabelColor);
+		expect(axis.nameTextStyle.color).toBe(tokens.axisNameColor);
 	});
 });
 
