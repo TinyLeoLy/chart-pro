@@ -392,6 +392,15 @@ describe('buildOption · 多类型数据映射（pie/radar/heatmap/treemap）', 
 		expect(option.series[0].data[0].children).toHaveLength(1);
 	});
 
+	it('pie：标签与引导线颜色取自主题 token，不继承扇区色', () => {
+		const lightSeries = buildOption({ type: 'pie', data: pieData }).series[0];
+		const darkSeries = buildOption({ type: 'pie', data: pieData, theme: 'dark' }).series[0];
+		expect(lightSeries.label.color).toBe('#595962');
+		expect(lightSeries.labelLine.lineStyle.color).toBe('#595962');
+		expect(darkSeries.label.color).toBe('#DCDEE9');
+		expect(darkSeries.labelLine.lineStyle.color).toBe('#DCDEE9');
+	});
+
 	it('seriesOptions 在新类型上按名生效（pie 环形化）', () => {
 		const option = buildOption({
 			type: 'pie',
@@ -409,6 +418,35 @@ describe('buildOption · 多类型数据映射（pie/radar/heatmap/treemap）', 
 			config: { series: [{ type: 'pie', data: [{ name: 'x', value: 1 }] }] },
 		});
 		expect(option.series).toEqual([{ type: 'pie', data: [{ name: 'x', value: 1 }] }]);
+	});
+});
+
+describe('buildOption · 数据部件的轴样式回归', () => {
+	it('bar/line：x 类目数据与预设轴样式同时保留，不再回落 echarts 默认主题', () => {
+		for (const type of ['bar', 'line'] as const) {
+			const xAxis = buildOption({ type, data }).xAxis[0];
+			expect(xAxis.data).toEqual(data.x);
+			expect(xAxis.axisLabel.color).toBe('#595962');
+			expect(xAxis.axisLine.lineStyle.color).toBe('#D9D9D9');
+			expect(xAxis.axisTick.show).toBe(false);
+		}
+	});
+
+	it('config.xAxis 在数据轴之上按位置覆盖：data、预设样式与业务字段三者共存', () => {
+		const xAxis = buildOption({ type: 'line', data, config: { xAxis: { axisLabel: { fontSize: 14 } } } }).xAxis[0];
+		expect(xAxis.data).toEqual(data.x);
+		expect(xAxis.axisLabel.color).toBe('#595962');
+		expect(xAxis.axisLabel.fontSize).toBe(14);
+	});
+
+	it('heatmap：x/y 轴保留类目数据与预设样式，y 轴不被预设改写成数值轴', () => {
+		const option = buildOption({
+			type: 'heatmap',
+			data: { x: ['1日'], y: ['上午'], series: [{ name: '热度', data: [[0, 0, 88]] }] },
+		});
+		expect(option.xAxis[0]).toMatchObject({ type: 'category', data: ['1日'] });
+		expect(option.yAxis[0]).toMatchObject({ type: 'category', data: ['上午'] });
+		expect(option.yAxis[0].axisLabel.color).toBe('#595962');
 	});
 });
 

@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { ChartPro, getTheme } from '../../src/index';
+import { ChartPro, createCenterTotalLabel, createSummaryLegend, getTheme } from '../../src/index';
 import type { PieData, TSeriesOptions } from '../../src/index';
 import { PIE_DATA } from '../mock-data';
 
@@ -51,58 +51,31 @@ const COLUMNS = { name: 56, value: 56, percent: 56 };
 // 圆环中心左移：给右侧图例让出视觉重量，使「环 + 图例」整体居中（百分比值来自生产组件验证）
 const RING_CENTER = ['33%', '50%'] as const;
 
-// 序列形态：环形 + 中心 label（rich 用色取主题 token，随主题联动）
-const seriesOptions = computed<TSeriesOptions>(() => {
-	const t = getTheme(props.theme);
-	return {
-		[PIE_DATA.series[0].name]: {
-			radius: ['62%', '80%'],
-			center: RING_CENTER,
-			avoidLabelOverlap: true,
-			label: {
-				show: true,
-				position: 'center',
-				formatter: (params: { data: { labelName: string; total: number } }) =>
-					`{name|${params.data.labelName}}\n{total|${params.data.total.toLocaleString()}}`,
-				rich: {
-					name: { fontSize: 12, lineHeight: 20, color: t.legendTextColor },
-					total: { fontSize: 22, lineHeight: 28, fontWeight: 600, color: t.legendTextColor },
-				},
+	// 序列形态：环形 + 中心 label（构造器生成：position center 原生定位圆心，富文本两行随主题联动）
+	const seriesOptions = computed<TSeriesOptions>(() => {
+		const t = getTheme(props.theme);
+		return {
+			[PIE_DATA.series[0].name]: {
+				radius: ['62%', '80%'],
+				center: RING_CENTER,
+				avoidLabelOverlap: true,
+				label: createCenterTotalLabel({
+					total: total.value,
+					labelName: '接入总量(条)',
+					color: t.legendTextColor,
+				}),
+				labelLine: { show: false },
 			},
-			labelLine: { show: false },
-		},
-	};
-});
+		};
+	});
 
-// 图例：纵向靠右 + 富文本三列定宽（formatter 按名称查数值与占比）
-const config = computed(() => {
-	const t = getTheme(props.theme);
-	return {
-		legend: {
-			orient: 'vertical',
-			right: '15%',
-			top: 'middle',
-			icon: 'circle',
-			itemWidth: 8,
-			itemHeight: 8,
-			itemGap: 14,
-			formatter: (name: string) => {
-				const slice = chartData.value.series[0].data.find((item) => item.name === name);
-				if (!slice) return name;
-				const percent = total.value ? (((slice.value ?? 0) / total.value) * 100).toFixed(2) : '0.00';
-				return `{name|${name}}{value|${(slice.value ?? 0).toLocaleString()}}{percent|${percent} %}`;
-			},
-			textStyle: {
-				color: t.legendTextColor,
-				rich: {
-					name: { color: t.legendTextColor, width: COLUMNS.name, align: 'left', fontSize: 12 },
-					value: { color: t.legendTextColor, width: COLUMNS.value, align: 'right', fontSize: 12, fontWeight: 600 },
-					percent: { color: t.legendTextColor, width: COLUMNS.percent, align: 'right', fontSize: 12 },
-				},
-			},
-		},
-	};
-});
+	// 图例：清单式构造器（纵向靠右 + 富文本三列定宽，hover / 点击联动为 echarts 原生行为）
+	const config = computed(() => ({
+		legend: createSummaryLegend(getTheme(props.theme), slices, { itemGap: 14, columns: COLUMNS }),
+	}));
+
+	// 清单数据行（名称 + 数值；占比由构造器按合计算出）
+	const slices = PIE_DATA.series[0].data;
 </script>
 
 <style scoped>

@@ -23,6 +23,10 @@ export type {
 	TooltipFormatterOptions,
 } from './utils/tooltip-formatter';
 export { linearGradient, radialGradient } from './utils/gradients';
+export { createCenterTotalLabel } from './utils/center-label';
+export type { CenterTotalLabelOptions, CenterTotalLabelBlock } from './utils/center-label';
+export { createSummaryLegend } from './utils/summary-legend';
+export type { SummaryLegendSlice, SummaryLegendOptions, SummaryLegendBlock } from './utils/summary-legend';
 export { CHART_EVENTS } from './types/chart-option';
 export type {
 	ChartData,

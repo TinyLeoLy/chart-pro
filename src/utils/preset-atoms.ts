@@ -77,13 +77,14 @@ export const baseXAxis = (tokens: TThemeTokens): Record<string, unknown> => ({
 
 /**
  * 数值 y 轴默认值：虚线分隔、隐藏轴线
+ * 轴线默认隐藏，但颜色仍取主题 token：业务经 config 打开 axisLine.show 时即为主题色（与 x 轴同色）
  * @param tokens 主题 token
  */
 export const baseYAxis = (tokens: TThemeTokens): Record<string, unknown> => ({
 	type: 'value',
 	axisLabel: { color: tokens.axisLabelColor },
 	splitLine: { lineStyle: { color: tokens.splitLineColor, type: 'dashed' } },
-	axisLine: { show: false },
+	axisLine: { show: false, lineStyle: { color: tokens.axisLineColor } },
 	axisTick: { show: false },
 });
 

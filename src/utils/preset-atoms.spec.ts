@@ -73,12 +73,13 @@ describe('baseXAxis', () => {
 });
 
 describe('baseYAxis', () => {
-	it('数值轴：分隔线为虚线且颜色取自主题 token，轴线隐藏', () => {
+	it('数值轴：分隔线为虚线且颜色取自主题 token，轴线隐藏但保留主题轴线色（打开即生效）', () => {
 		const axis = baseYAxis(tokens) as Record<string, Record<string, Record<string, unknown>>>;
 		expect(axis.type).toBe('value');
 		expect(axis.splitLine.lineStyle.color).toBe(tokens.splitLineColor);
 		expect(axis.splitLine.lineStyle.type).toBe('dashed');
 		expect(axis.axisLine.show).toBe(false);
+		expect(axis.axisLine.lineStyle.color).toBe(tokens.axisLineColor);
 		expect(axis.axisLabel.color).toBe(tokens.axisLabelColor);
 	});
 });

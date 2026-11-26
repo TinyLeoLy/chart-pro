@@ -185,6 +185,7 @@ registerTheme('brand', {
 	legendIconBorderColor: '#FFFFFF',         // 图例 icon 描边色（当前预设未启用描边，token 保留以维持 schema 稳定）
 	axisLabelColor: '#595962',
 	axisLineColor: '#D9D9D9',
+	seriesLabelColor: '#595962',              // 数据标签（label）与引导线颜色（当前用于饼图）
 	splitLineColor: '#E5E6EB',
 	tooltipBgColor: '#FFFFFF',
 	tooltipTextColor: '#303133',
@@ -251,6 +252,8 @@ const seriesOptions = {
 - 注入字段叠加在模板默认之上（对象递归合并）；`id` / `name` 仍由合同管理，注入值中的同名字段被剥离；
 - 未匹配的序列名开发期警告并忽略，不影响其他序列、不改变序列数量（收缩检测不受影响）；
 - **合并语义——「撤回定制」必须显式覆盖**：echarts 合并不删除已注入字段，开关型定制（如高亮开/关）关闭时应把字段**显式恢复为基线值**（如 `itemStyle: { color: 基色 }`），而不是删掉 patch——删掉 patch 等于「本轮没提」，旧样式原样保留；
+- **环形中心总量**：`label: createCenterTotalLabel({ total, labelName: '接入总量(条)', color })` 生成居中于圆心的两行文案（说明 + 千分位总量），echarts 原生定位圆心、随 center / radius 自动跟随；数据项无需冗余携带总量；
+- **清单式图例**：`legend: createSummaryLegend(tokens, slices, { itemGap: 14 })` 生成右侧纵向图例（富文本三列：名称 / 数值 / 占比，列宽固定对齐、数字右对齐），hover 高亮、点击显隐联动为原生行为；占比小数位可用 `percentDigits` 覆盖；
 - **序列色建议显式声明**：显式设置 `itemStyle.color` 的序列**不消耗调色板槽位**，会让后续继承色的序列错位取 `palette[0]` 而撞色——混用「显式色 + 继承色」时，建议全部显式声明（颜色可从 `getTheme(theme).palette` 取，保持主题一致）；
 - **渐变**：`linearGradient` / `radialGradient` 工具生成 echarts 原生渐变对象，可赋给任意颜色字段（`itemStyle.color`、`areaStyle.color`、`config.color` 等）；
 - `useChart` 对应 `seriesOptions` 选项（创建期静态注入）。

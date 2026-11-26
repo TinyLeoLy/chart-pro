@@ -18,6 +18,8 @@ export interface TThemeTokens {
 	axisLabelColor: string;
 	/** 坐标轴轴线颜色 */
 	axisLineColor: string;
+	/** 数据标签（label）与引导线颜色 */
+	seriesLabelColor: string;
 	/** y 轴分隔线颜色 */
 	splitLineColor: string;
 	/** tooltip 背景色 */

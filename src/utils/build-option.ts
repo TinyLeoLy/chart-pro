@@ -89,23 +89,39 @@ const mergeComponentArray = (presetItems: Array<unknown>, override: unknown): Ar
 };
 
 /**
- * config 直通的数组简写归一化：xAxis/yAxis 以对象（或数组）给出时，
- * 与预设同名数组按位置深合并，而不是整体替换——业务只改单字段（如加个轴名）
- * 不应摧毁预设的 axisLabel/splitLine 等默认值。
+ * 组件数组的按位置归并：xAxis/yAxis 以对象（或数组）给出时，各覆盖层（数据部件 → config）
+ * 依次在预设同名数组上按位置深合并，而不是整体替换——只改单字段（如加个轴名）不应摧毁预设的
+ * axisLabel/splitLine 等默认值，数据部件注入的 x 类目也不应冲掉预设轴样式（回落 echarts 默认主题）。
  * series 除外：它是数据合同的产物，config.series 数组仍为整体替换（文档声明的逃生舱语义）。
+ * @param presetBase 预设（数组打底）
+ * @param layers 覆盖层，按优先级从低到高
+ * @returns 归并后的组件数组（未涉及的键不出现；显式置 null 的键为 null，保持「删除组件」语义）
  */
-const mergeComponentArrays = (presetBase: Record<string, unknown>, config: TChartConfig): TChartConfig => {
-	let result: TChartConfig | null = null;
+const mergeComponentArrays = (
+	presetBase: Record<string, unknown>,
+	layers: TChartConfig[],
+): TChartConfig => {
+	const result: TChartConfig = {};
 	for (const key of COMPONENT_ARRAY_KEYS) {
-		const override = config[key];
 		const presetItems = presetBase[key];
-		// null 是「显式删除组件」语义（replaceMerge），保持直通不参与合并
-		if (override === null || override === undefined || !Array.isArray(presetItems)) continue;
-		const merged = mergeComponentArray(presetItems, override);
-		result = result ?? { ...config };
-		result[key] = merged;
+		if (!Array.isArray(presetItems)) continue;
+		let items: Array<unknown> | null = presetItems;
+		let merged = false;
+		for (const layer of layers) {
+			const override = layer[key];
+			if (override === undefined) continue;
+			// null 是「显式删除组件」语义（replaceMerge），不再参与合并
+			if (override === null) {
+				merged = true;
+				items = null;
+				break;
+			}
+			items = mergeComponentArray(items, override);
+			merged = true;
+		}
+		if (merged) result[key] = items;
 	}
-	return result ?? config;
+	return result;
 };
 
 /**
@@ -189,12 +205,12 @@ const DATA_MAPPERS: Record<
 			tooltip: { formatter: createTooltipFormatter(tokens, { indicators: d.indicators }) },
 		};
 	},
-	/** 热力图：x/y 双类目 + 三元组序列 */
+	/** 热力图：x/y 双类目 + 三元组序列（y 轴显式声明类目型，不落到预设的数值轴上） */
 	heatmap: (data, preset) => {
 		const d = data as HeatmapData;
 		return {
 			xAxis: [{ data: d.x }],
-			yAxis: [{ data: d.y }],
+			yAxis: [{ type: 'category', data: d.y }],
 			series: namedDataSeries(d.series, preset.seriesTemplate),
 		};
 	},
@@ -243,7 +259,11 @@ export const buildOption = (params: BuildOptionParams): TChartOption => {
 	// 预设与主题仍打底，grid/tooltip/配色等默认体验不失效；xAxis/yAxis 对象简写与 contract
 	// 模式同语义（按位置合并进预设）——空简写/局部覆盖不应摧毁轴的虚线分隔线等默认值
 	if (mode === 'raw') {
-		return deepAssign<TChartOption>(deepClone(preset.base), mergeComponentArrays(preset.base, config ?? {}));
+		return deepAssign<TChartOption>(
+			deepClone(preset.base),
+			config ?? {},
+			mergeComponentArrays(preset.base, [config ?? {}]),
+		);
 	}
 
 	// contract 模式下 config.series（整体替换）与 seriesOptions（按名合并）互斥，同时出现属误用
@@ -263,9 +283,12 @@ export const buildOption = (params: BuildOptionParams): TChartOption => {
 		series: mergeSeriesOptions(dataPart.series, seriesOptions),
 	};
 
+	// 数据部件的组件数组（xAxis/yAxis）与 config 作为两个覆盖层依次在预设上按位置归并：
+	// 数组整体替换语义会把预设的轴样式（标签色/轴线色/刻度）冲掉、回落 echarts 默认主题
 	return deepAssign<TChartOption>(
 		deepClone(preset.base),
 		withSeriesOptions,
-		mergeComponentArrays(preset.base, config ?? {}),
+		config ?? {},
+		mergeComponentArrays(preset.base, [withSeriesOptions, config ?? {}]),
 	);
 };

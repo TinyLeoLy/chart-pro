@@ -47,6 +47,7 @@ const linePreset = (tokens: TThemeTokens): ChartPreset => ({
 
 /**
  * 饼图预设：无轴无网格，item 触发 tooltip；radius 留出 legend 与标题空间
+ * 标签与引导线颜色取主题 token：echarts 默认继承扇区色，深色主题下会与坐标轴标签色不一致
  * @param tokens 主题 token
  */
 const piePreset = (tokens: TThemeTokens): ChartPreset => ({
@@ -55,7 +56,13 @@ const piePreset = (tokens: TThemeTokens): ChartPreset => ({
 		legend: baseLegend(tokens, 'pie'),
 		tooltip: baseItemTooltip(tokens),
 	},
-	seriesTemplate: { type: 'pie', radius: '62%', center: ['50%', '52%'] },
+	seriesTemplate: {
+		type: 'pie',
+		radius: '62%',
+		center: ['50%', '52%'],
+		label: { color: tokens.seriesLabelColor },
+		labelLine: { lineStyle: { color: tokens.seriesLabelColor } },
+	},
 });
 
 /**
