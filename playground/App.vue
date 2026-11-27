@@ -15,6 +15,7 @@
 			<SeriesOptionsDemo :theme="theme" />
 			<GradientDemo :theme="theme" />
 			<RawModeDemo :theme="theme" />
+			<RegisterDemo :theme="theme" />
 			<PieDemo :theme="theme" />
 			<DonutSummaryDemo :theme="theme" />
 			<RadarDemo :theme="theme" />
@@ -34,6 +35,7 @@ import BarZoomDemo from './demos/BarZoomDemo.vue';
 import SeriesOptionsDemo from './demos/SeriesOptionsDemo.vue';
 import GradientDemo from './demos/GradientDemo.vue';
 import RawModeDemo from './demos/RawModeDemo.vue';
+import RegisterDemo from './demos/RegisterDemo.vue';
 import PieDemo from './demos/PieDemo.vue';
 import DonutSummaryDemo from './demos/DonutSummaryDemo.vue';
 import RadarDemo from './demos/RadarDemo.vue';

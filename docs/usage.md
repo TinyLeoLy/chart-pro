@@ -83,6 +83,7 @@ interface CategoryChartData {
 | series-options | `TSeriesOptions` | `{}` | **按序列名注入原生 echarts 序列字段**，逐序列合并进生成的序列：`{ 销量: { stack: 'total', yAxisIndex: 1 } }`；id/name 仍由合同管理；数据项级样式可用 `itemStyle` 回调（`dataIndex` 可用）。`config.series` 整体替换时其注入被覆盖（同时出现为误用，开发期警告） |
 | theme | `string` | `'light'` | 主题名，内置 `light` / `dark`，可 `registerTheme` 扩展；切换无需重建实例 |
 | loading | `boolean` | `false` | 取数中标记；`true` 时优先展示 loading 遮罩 |
+| loading-option | `TLoadingOption` | `{}` | loading 遮罩自定义项，字段与 echarts `showLoading` 同名：`text`、`color`、`textColor`、`maskColor`、`fontSize`、`spinnerRadius`、`lineWidth`；未传字段沿用主题默认值（文案「加载中」、字号 12、spinner 半径 10、线宽 3）。响应式更新 |
 | empty-text | `string` | `'暂无数据'` | 空态文案 |
 | empty-image | `boolean \| string` | `true` | 空态插图：`true` 用内置插画（视觉对齐旧包）；`string` 为自定义图片 URL（`img.src` 直通，支持 http / data URI / 相对路径）；`false` 不显示。响应式更新（引擎 `setEmptyImage`） |
 | auto-fit | `boolean` | `true` | 是否随容器自适应（ResizeObserver）；`false` 时挂载即渲染且不监听容器变化 |
@@ -100,7 +101,7 @@ interface CategoryChartData {
 
 | 方法 | 说明 |
 | --- | --- |
-| `getInstance()` | 获取底层 `ChartEngine`（极端定制逃生舱） |
+| `getInstance()` | 获取底层 `ChartEngine`（极端定制逃生舱）；再调 `getChart()` 可拿原生 echarts 实例（见「扩展图表」） |
 | `resize()` | 手动同步尺寸（`auto-fit=false` 或容器被动变化时使用） |
 
 ### config 约定（重要）
@@ -170,7 +171,9 @@ chart.setSeriesData('营业额', [1, 2, 3]);      // 按名更新单序列（不
 await chart.applyData(() => fetchApi(...));   // 取数 + 内置竞态控制（过期响应自动丢弃）
 chart.setTheme('dark');                       // 切换主题（遮罩即时生效，配色随 option 重建）
 chart.setEmptyImage('/img/my-empty.svg');     // 换空态插图（true 内置 / string 自定义 / false 隐藏）
+chart.setLoadingOption({ text: '正在拉取数据…' }); // 自定义 loading 遮罩（loading 进行中即时生效）
 chart.resize();                               // 手动同步尺寸
+// 原生实例：chart.instance.value?.getChart()（未 init 时为 undefined/null）
 // 卸载自动 dispose；loading 状态由 chart.loading 驱动（applyData 自动维护）
 ```
 
@@ -284,6 +287,55 @@ const seriesOptions = {
 ### 隐藏 tab 中的图表
 
 `auto-fit`（默认开）下无需处理：容器隐藏时尺寸为 0 不初始化，tab 激活后 ResizeObserver 首帧回调自动完成初始化。
+
+### 自定义 loading 遮罩
+
+```vue
+<ChartPro type="line" :data="data" :loading="loading" :loading-option="{ text: '正在拉取数据…', fontSize: 16 }" />
+```
+
+字段与 echarts `showLoading` 同名，只传需要改的，其余沿用主题默认值；`useChart` 用 `setLoadingOption` 运行期更新。
+
+### 需要库未内置的图表（仪表盘、漏斗、桑基等）
+
+内置 6 种类型不满足时，分两步：
+
+1. `registerECharts` 注册需要的 echarts 模块（在图表首次渲染前调用）；
+2. 用 `mode="raw"` 传原生 option。
+
+```ts
+import { registerECharts } from '@/chartPro/src';
+import { GaugeChart, FunnelChart } from 'echarts/charts';
+
+registerECharts([GaugeChart, FunnelChart]);
+```
+
+```vue
+<ChartPro mode="raw" :config="{ series: [{ type: 'gauge', data: [{ value: 72, name: '完成率' }] }] }" />
+```
+
+`dataset.transform` 与 `graphic` 自定义图形的组件已默认注册，raw 模式可直接使用。
+
+### 访问原生 echarts 实例
+
+导出图片、派发动作等需要原生实例时，通过引擎的 `getChart()` 获取：
+
+```ts
+// ChartPro：ref.getInstance().getChart()；useChart：chart.instance.value?.getChart()
+const png = engine.getChart()?.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#fff' });
+engine.getChart()?.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex: 2 });
+```
+
+`getChart()` 在图表初始化前和销毁后返回 `null`。**只用于读取和交互，不要在外部调用 `setOption`**：外部 `setOption` 会绕过引擎的组件收缩检测，造成旧序列残留；改数据请走 `data` 或 `applyOption`。
+
+### 柱线混合图的图例图标
+
+折线画在柱状图里时，图例图标默认跟随图表类型（柱状的圆角方块）。想让折线项显示为线条，用导出的 `LEGEND_ICONS` 逐项指定：
+
+```ts
+import { LEGEND_ICONS } from '@/chartPro/src';
+// config: { legend: { data: [{ name: '营业额' }, { name: '利润率', icon: LEGEND_ICONS.line }] } }
+```
 
 ## 与旧 chart 包的差异（迁移参考）
 

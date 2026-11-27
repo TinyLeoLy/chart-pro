@@ -8,6 +8,7 @@ import { BarChart, HeatmapChart, LineChart, PieChart, RadarChart, TreemapChart }
 import {
 	DatasetComponent,
 	DataZoomComponent,
+	GraphicComponent,
 	GridComponent,
 	LegendComponent,
 	MarkLineComponent,
@@ -15,6 +16,7 @@ import {
 	RadarComponent,
 	TitleComponent,
 	TooltipComponent,
+	TransformComponent,
 	VisualMapComponent,
 } from 'echarts/components';
 import { LabelLayout, UniversalTransition } from 'echarts/features';
@@ -45,13 +47,26 @@ export const ensureEChartsRegistered = (): void => {
 		MarkPointComponent,
 		MarkLineComponent,
 		RadarComponent,
-		// raw 模式开放了 dataset/encode 渲染路径，visualMap 亦是合法的接管配置项
+		// raw 模式开放了 dataset/encode 渲染路径，visualMap 亦是合法的接管配置项；
+		// transform / graphic 用于 dataset.transform 与自定义图形（对齐旧包注册范围）
 		DatasetComponent,
 		VisualMapComponent,
+		TransformComponent,
+		GraphicComponent,
 		// 能力与渲染器
 		LabelLayout,
 		UniversalTransition,
 		CanvasRenderer,
 	]);
 	registered = true;
+};
+
+/**
+ * 注册包内未包含的 echarts 模块（如 GaugeChart、FunnelChart、SVGRenderer 等扩展图表/组件）。
+ * 内部先完成包内注册再注册业务模块；请在图表首次渲染前调用，之后用 mode="raw" 传原生 option。
+ * @param modules echarts 扩展模块数组（echarts.use 的入参）
+ */
+export const registerECharts = (modules: unknown[]): void => {
+	ensureEChartsRegistered();
+	echarts.use(modules as never);
 };

@@ -128,6 +128,17 @@ export class ChartEngine {
 	}
 
 	/**
+	 * 获取原生 echarts 实例（未 init 或已销毁时返回 null）
+	 *
+	 * 仅用于读取与交互：getDataURL 导图、dispatchAction、getZr、convertToPixel 等。
+	 * 请勿在外部调用 setOption —— 会绕过引擎的组件收缩检测（replaceMerge），造成旧序列残留；
+	 * 改数据请走 applyOption
+	 */
+	getChart(): ECharts | null {
+		return this.chart;
+	}
+
+	/**
 	 * 创建 echarts 实例（幂等）：注册模块 → 修正容器定位 → init →
 	 * 应用排队中的事件、option 与状态
 	 */

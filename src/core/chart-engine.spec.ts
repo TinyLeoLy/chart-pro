@@ -40,6 +40,15 @@ describe('ChartEngine 初始化', () => {
 		expect(el.style.position).toBe('relative');
 	});
 
+	it('getChart：未 init 返回 null，init 后返回 echarts 实例，dispose 后回到 null', () => {
+		const { engine } = createEngine();
+		expect(engine.getChart()).toBeNull();
+		engine.handleResize();
+		expect(engine.getChart()).toBe(getChartStubs()[0]);
+		engine.dispose();
+		expect(engine.getChart()).toBeNull();
+	});
+
 	it('init 后再次 handleResize 只 resize 不重建实例', () => {
 		const { engine } = createEngine();
 		engine.handleResize();
