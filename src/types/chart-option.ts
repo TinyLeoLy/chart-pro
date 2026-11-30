@@ -56,3 +56,6 @@ export interface GradientColorStop {
  * 逐序列对象级合并进生成的序列；id/name 由合同管理，注入值中的同名字段被剥离。
  */
 export type TSeriesOptions = Record<string, TChartConfig>;
+
+/** setSeriesOptions 的运行期增量片段：在 TSeriesOptions 之上放宽值为 null——显式传 null = 从快照删除该序列的注入 */
+export type TSeriesOptionsPatch = Record<string, TChartConfig | null>;

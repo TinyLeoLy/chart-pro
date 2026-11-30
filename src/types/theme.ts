@@ -30,6 +30,8 @@ export interface TThemeTokens {
 	tooltipTextColor: string;
 	/** tooltip 边框颜色 */
 	tooltipBorderColor: string;
+	/** tooltip 浮层额外 CSS（追加到浮层行内样式，如 box-shadow / border-radius；空串为不追加） */
+	tooltipExtraCssText: string;
 	/** 空态遮罩背景色 */
 	emptyBgColor: string;
 	/** 空态文字颜色 */

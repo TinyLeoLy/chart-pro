@@ -110,6 +110,7 @@ export const baseTooltip = (tokens: TThemeTokens, pointer: 'shadow' | 'line'): R
 	backgroundColor: tokens.tooltipBgColor,
 	borderColor: tokens.tooltipBorderColor,
 	textStyle: { color: tokens.tooltipTextColor },
+	extraCssText: tokens.tooltipExtraCssText,
 	className: TOOLTIP_CLASS_NAME,
 });
 
@@ -124,5 +125,6 @@ export const baseItemTooltip = (tokens: TThemeTokens): Record<string, unknown> =
 	backgroundColor: tokens.tooltipBgColor,
 	borderColor: tokens.tooltipBorderColor,
 	textStyle: { color: tokens.tooltipTextColor },
+	extraCssText: tokens.tooltipExtraCssText,
 	className: TOOLTIP_CLASS_NAME,
 });

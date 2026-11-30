@@ -24,6 +24,7 @@ const light: TThemeTokens = {
 	tooltipBgColor: '#FFFFFF',
 	tooltipTextColor: '#303133',
 	tooltipBorderColor: '#E5E6EB',
+	tooltipExtraCssText: 'box-shadow: 0px 2px 8px 0px rgba(0,0,0,0.15);',
 	emptyBgColor: '#FFFFFF',
 	emptyTextColor: '#8E9095',
 	loadingColor: '#3370FF',

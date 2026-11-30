@@ -23,6 +23,7 @@
 			<TreemapDemo :theme="theme" />
 			<StateThemeDemo :theme="theme" />
 			<UseChartDemo :theme="theme" />
+			<RuntimeConfigDemo :theme="theme" />
 			<TooltipFormatterDemo :theme="theme" />
 		</main>
 	</div>
@@ -43,6 +44,7 @@ import HeatmapDemo from './demos/HeatmapDemo.vue';
 import TreemapDemo from './demos/TreemapDemo.vue';
 import StateThemeDemo from './demos/StateThemeDemo.vue';
 import UseChartDemo from './demos/UseChartDemo.vue';
+import RuntimeConfigDemo from './demos/RuntimeConfigDemo.vue';
 import TooltipFormatterDemo from './demos/TooltipFormatterDemo.vue';
 
 const theme = ref<'light' | 'dark'>('light');

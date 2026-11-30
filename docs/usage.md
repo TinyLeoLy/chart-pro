@@ -177,6 +177,22 @@ chart.resize();                               // 手动同步尺寸
 // 卸载自动 dispose；loading 状态由 chart.loading 驱动（applyData 自动维护）
 ```
 
+**config / seriesOptions 快照语义**：创建期入参作为初始快照（与入参对象隔离引用），运行期通过 setter 更新并自动重建 option——
+
+```ts
+chart.setConfig({ yAxis: { name: '（个）' } });   // 增量合并：只改轴名，grid 等已设字段保留
+chart.setConfig({ dataZoom: null });              // 字段显式传 null = 从快照删除（组件随 replaceMerge 移除）
+chart.setSeriesOptions({ 营业额: { smooth: true } }); // 按序列名增量注入，已有注入保留
+chart.setSeriesOptions({ 营业额: null });             // null = 删除该序列的全部注入（回落预设模板）
+chart.resetConfig();                              // 不传 = 回滚到创建期 config
+chart.resetConfig({ tooltip: { trigger: 'item' } }); // 传参 = 整体替换快照
+chart.resetSeriesOptions();                       // 同上，对应序列注入快照
+```
+
+- `setXxx` 传增量（未提及 = 保留），`resetXxx` 传全量（不传 = 回创建期）；要「换掉一部分、保留其余」时先增量后按需 reset；
+- 删除只能显式传 `null`——增量里「没提」永远表示保留，不存在隐式清除；
+- 注入切换序列类型（如 `{ type: 'line' }`）时，原类型专属字段（如 barMaxWidth）会随快照残留（无害但脏），要干净切换先 `setSeriesOptions({ 序列名: null })` 再重注。
+
 ## 主题
 
 ```ts
@@ -192,6 +208,7 @@ registerTheme('brand', {
 	seriesLabelColor: '#595962',              // 数据标签（label）与引导线颜色（当前用于饼图）
 	splitLineColor: '#E5E6EB',
 	tooltipBgColor: '#FFFFFF',
+	tooltipExtraCssText: 'box-shadow: 0px 2px 8px 0px rgba(0,0,0,0.15);', // 浮层额外 CSS：light 默认阴影，dark 默认空串
 	tooltipTextColor: '#303133',
 	tooltipBorderColor: '#E5E6EB',
 	emptyBgColor: '#FFFFFF',
@@ -260,7 +277,7 @@ const seriesOptions = {
 - **清单式图例**：`legend: createSummaryLegend(tokens, slices, { itemGap: 14 })` 生成右侧纵向图例（富文本三列：名称 / 数值 / 占比，列宽固定对齐、数字右对齐），hover 高亮、点击显隐联动为原生行为；占比小数位可用 `percentDigits` 覆盖；
 - **序列色建议显式声明**：显式设置 `itemStyle.color` 的序列**不消耗调色板槽位**，会让后续继承色的序列错位取 `palette[0]` 而撞色——混用「显式色 + 继承色」时，建议全部显式声明（颜色可从 `getTheme(theme).palette` 取，保持主题一致）；
 - **渐变**：`linearGradient` / `radialGradient` 工具生成 echarts 原生渐变对象，可赋给任意颜色字段（`itemStyle.color`、`areaStyle.color`、`config.color` 等）；
-- `useChart` 对应 `seriesOptions` 选项（创建期静态注入）。
+- `useChart` 对应 `seriesOptions` 选项（创建期注入 + 运行期 `setSeriesOptions` / `resetSeriesOptions`，见上方快照语义）。
 
 ### dataset / encode（raw 模式）
 

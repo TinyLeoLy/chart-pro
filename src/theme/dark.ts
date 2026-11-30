@@ -24,6 +24,8 @@ const dark: TThemeTokens = {
 	tooltipBgColor: '#232A35',
 	tooltipTextColor: '#DCDEE9',
 	tooltipBorderColor: '#4D555A',
+	// 深色浮层自带边框与深底，不加阴影（对齐新设计；需要时业务可经主题覆盖）
+	tooltipExtraCssText: '',
 	emptyBgColor: '#171E29',
 	emptyTextColor: '#8E95A5',
 	loadingColor: '#4E83FF',

@@ -1,6 +1,7 @@
 /**
  * useChart 行为契约测试（逃生舱入口）：
- * 引擎懒初始化、setData/setSeriesData/applyData（竞态丢弃）、状态同步、卸载清理。
+ * 引擎懒初始化、setData/setSeriesData/applyData（竞态丢弃）、config/seriesOptions 快照（增量合并/null 删除/reset）、
+ * 状态同步、卸载清理。
  */
 import { describe, it, expect, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
@@ -9,6 +10,7 @@ import { useChart } from './use-chart';
 import type { UseChartOptions, UseChartReturn } from './use-chart';
 import { getChartStubs, fireResize } from '../../tests/helpers';
 import type { CategoryChartData } from '../types/chart-data';
+import type { TChartConfig } from '../types/chart-option';
 
 const dataA: CategoryChartData = {
 	x: ['1月', '2月'],
@@ -223,6 +225,135 @@ describe('useChart · seriesOptions（序列级原生配置）', () => {
 		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
 		expect(option.series).toHaveLength(2);
 		warn.mockRestore();
+		wrapper.unmount();
+	});
+});
+
+describe('useChart · setConfig/resetConfig（config 快照）', () => {
+	it('setConfig 增量合并：未提及的字段保留，预设样式不被冲掉', async () => {
+		const { wrapper, chart } = await mountChart({
+			type: 'bar',
+			config: { yAxis: { name: '（万）' }, grid: { bottom: 50 } },
+		});
+		chart.setConfig({ yAxis: { name: '（个）' } });
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.yAxis[0].name).toBe('（个）');
+		expect(option.grid.bottom).toBe(50); // 增量合并：上一轮 config 的 grid 保留
+		expect(option.yAxis[0].splitLine.lineStyle.color).toBe('#E5E6EB'); // 预设轴样式保留
+		wrapper.unmount();
+	});
+
+	it('setConfig 传 null 从快照删除组件，收缩检测自动 replaceMerge', async () => {
+		const { wrapper, chart } = await mountChart({ type: 'bar' });
+		chart.setConfig({ dataZoom: [{ type: 'slider', height: 18 }] });
+		await nextTick();
+		let option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.dataZoom).toHaveLength(1);
+
+		chart.setConfig({ dataZoom: null }); // 显式删除：快照中移除该键
+		await nextTick();
+		const stub = getChartStubs()[0];
+		option = stub.setOption.mock.calls.at(-1)?.[0];
+		expect(option.dataZoom).toBeUndefined();
+		expect(stub.setOption).toHaveBeenLastCalledWith(expect.anything(), { replaceMerge: ['dataZoom'] });
+		wrapper.unmount();
+	});
+
+	it('创建期 config 入参被快照隔离：外部随后修改入参对象不影响图表', async () => {
+		const config: TChartConfig = { yAxis: { name: '（万）' } };
+		const { wrapper, chart } = await mountChart({ type: 'bar', config });
+		config.yAxis.name = '外部改动';
+		chart.setData(dataA); // 触发 option 重建
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.yAxis[0].name).toBe('（万）');
+		wrapper.unmount();
+	});
+
+	it('resetConfig() 回滚到创建期 config，resetConfig(config) 整体替换', async () => {
+		const { wrapper, chart } = await mountChart({
+			type: 'bar',
+			config: { yAxis: { name: '（万）' }, grid: { bottom: 50 } },
+		});
+		chart.setConfig({ yAxis: { name: '（个）' }, grid: { bottom: 60 } });
+		await nextTick();
+
+		chart.resetConfig(); // 不传 = 回滚创建期
+		await nextTick();
+		let option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.yAxis[0].name).toBe('（万）');
+		expect(option.grid.bottom).not.toBe(60);
+
+		chart.resetConfig({ tooltip: { trigger: 'item' } }); // 传参 = 整体替换
+		await nextTick();
+		option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.tooltip.trigger).toBe('item');
+		expect(option.yAxis[0].name).not.toBe('（万）');
+		expect(option.grid.bottom).not.toBe(50);
+		wrapper.unmount();
+	});
+});
+
+describe('useChart · setSeriesOptions/resetSeriesOptions（运行期序列注入）', () => {
+	it('setSeriesOptions 增量合并：新注入与创建期注入并存', async () => {
+		const { wrapper, chart } = await mountChart({
+			type: 'bar',
+			seriesOptions: { 接入: { barMaxWidth: 24 } },
+		});
+		chart.setData(dataA);
+		await nextTick();
+		chart.setSeriesOptions({ 发布: { stack: 'total' } });
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.series.find((item: { name: string }) => item.name === '接入')).toMatchObject({
+			barMaxWidth: 24, // 创建期注入保留
+		});
+		expect(option.series.find((item: { name: string }) => item.name === '发布')).toMatchObject({
+			stack: 'total', // 运行期注入生效
+		});
+		wrapper.unmount();
+	});
+
+	it('setSeriesOptions 传 null 删除该序列注入，resetSeriesOptions() 回滚到创建期', async () => {
+		const { wrapper, chart } = await mountChart({
+			type: 'bar',
+			seriesOptions: { 接入: { barMaxWidth: 24 } },
+		});
+		chart.setData(dataA);
+		await nextTick();
+		const stub = getChartStubs()[0];
+		const seriesOf = () =>
+			stub.setOption.mock.calls.at(-1)?.[0].series.find((item: { name: string }) => item.name === '接入');
+
+		chart.setSeriesOptions({ 接入: { stack: 'total' } });
+		await nextTick();
+		expect(seriesOf()).toMatchObject({ stack: 'total', barMaxWidth: 24 });
+
+		chart.setSeriesOptions({ 接入: null }); // 删除该序列全部注入
+		await nextTick();
+		expect(seriesOf().stack).toBeUndefined();
+		expect(seriesOf().barMaxWidth).toBe(32); // 注入删除后回落 bar 预设模板默认值（barMaxWidth: 32）
+
+		chart.resetSeriesOptions(); // 回滚创建期：只剩 barMaxWidth
+		await nextTick();
+		expect(seriesOf().stack).toBeUndefined();
+		expect(seriesOf().barMaxWidth).toBe(24);
+		wrapper.unmount();
+	});
+
+	it('resetSeriesOptions(options) 整体替换注入', async () => {
+		const { wrapper, chart } = await mountChart({
+			type: 'bar',
+			seriesOptions: { 接入: { barMaxWidth: 24 } },
+		});
+		chart.setData(dataA);
+		await nextTick();
+		chart.resetSeriesOptions({ 发布: { barWidth: 30 } });
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		expect(option.series.find((item: { name: string }) => item.name === '接入').barMaxWidth).toBe(32); // 注入被替换，回落预设默认
+		expect(option.series.find((item: { name: string }) => item.name === '发布').barWidth).toBe(30);
 		wrapper.unmount();
 	});
 });

@@ -1,6 +1,6 @@
 /** deep-assign 纯函数测试：合并语义（对象递归/数组整体替换/函数按引用/undefined 跳过） */
 import { describe, it, expect } from 'vitest';
-import { deepAssign, deepClone } from './deep-assign';
+import { deepAssign, deepClone, deepPatch } from './deep-assign';
 
 describe('deepClone', () => {
 	it('嵌套对象与数组均为深拷贝，修改副本不影响原对象', () => {
@@ -76,5 +76,55 @@ describe('deepAssign', () => {
 		);
 		expect(result.color).toEqual(['#111']);
 		expect(result.top).toBe(3);
+	});
+});
+
+describe('deepPatch', () => {
+	it('增量深合并：未提及的字段保留，嵌套对象逐层合并', () => {
+		const snapshot = { yAxis: { name: '（万）' }, grid: { bottom: 50 }, legend: { top: 8 } };
+		const result = deepPatch(snapshot, { yAxis: { name: '（个）' } });
+		expect(result.yAxis).toEqual({ name: '（个）' });
+		expect(result.grid).toEqual({ bottom: 50 });
+		expect(result.legend).toEqual({ top: 8 });
+	});
+
+	it('patch 值为 null 时从快照删除该键（顶层与嵌套层级一致）', () => {
+		const result = deepPatch(
+			{ dataZoom: [{ show: true }], tooltip: { trigger: 'axis', confine: true } },
+			{ dataZoom: null, tooltip: { trigger: null } },
+		);
+		expect('dataZoom' in result).toBe(false);
+		expect(result.tooltip).toEqual({ confine: true });
+	});
+
+	it('patch 子树落到快照缺失/非对象的位置时逐层落地，null 子键不落入结果', () => {
+		// 快照缺失该分支：null 子键无物可删，整个子树不应以 null 值落地
+		expect(deepPatch<Record<string, unknown>>({}, { tooltip: { trigger: null, axis: 'x' } })).toEqual({
+			tooltip: { axis: 'x' },
+		});
+		// 快照该位置为基元：替换为 patch 子树
+		expect(deepPatch<Record<string, unknown>>({ legend: 'broken' }, { legend: { top: 8 } })).toEqual({
+			legend: { top: 8 },
+		});
+	});
+
+	it('数组整体替换且为拷贝，快照与 patch 均不被修改', () => {
+		const snapshot = { dataZoom: [{ height: 18 }] };
+		const patch = { dataZoom: [{ height: 24 }] };
+		const result = deepPatch<typeof snapshot>(snapshot, patch);
+		expect(result.dataZoom).toEqual([{ height: 24 }]);
+		(result.dataZoom[0] as { height: number }).height = 99;
+		expect(snapshot.dataZoom[0].height).toBe(18);
+		expect(patch.dataZoom[0].height).toBe(24);
+	});
+
+	it('undefined 键跳过，函数值按引用替换', () => {
+		const fn = () => 'y';
+		const result = deepPatch<{ formatter: unknown; top: number }>(
+			{ formatter: () => 'old', top: 1 },
+			{ formatter: fn, top: undefined },
+		);
+		expect(result.formatter).toBe(fn);
+		expect(result.top).toBe(1);
 	});
 });

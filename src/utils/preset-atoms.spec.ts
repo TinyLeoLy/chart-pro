@@ -1,6 +1,6 @@
 /** preset-atoms 纯函数测试：原子配置工厂的主题 token 接线 */
 import { describe, it, expect } from 'vitest';
-import { baseGrid, baseLegend, baseXAxis, baseYAxis, baseTooltip, LEGEND_ICONS } from './preset-atoms';
+import { baseGrid, baseLegend, baseXAxis, baseYAxis, baseTooltip, baseItemTooltip, LEGEND_ICONS } from './preset-atoms';
 import light from '../theme/light';
 import dark from '../theme/dark';
 import type { TThemeTokens } from '../types/theme';
@@ -106,6 +106,13 @@ describe('baseTooltip', () => {
 	it('折线图使用 line 指示器', () => {
 		const tooltip = baseTooltip(tokens, 'line') as Record<string, Record<string, unknown>>;
 		expect(tooltip.axisPointer.type).toBe('line');
+	});
+
+	it('extraCssText 走主题 token：light 带阴影（对齐旧包），dark 为空（新设计不加）', () => {
+		expect((baseTooltip(light, 'shadow') as Record<string, unknown>).extraCssText).toBe(light.tooltipExtraCssText);
+		expect((baseTooltip(dark, 'shadow') as Record<string, unknown>).extraCssText).toBe('');
+		expect((baseItemTooltip(light) as Record<string, unknown>).extraCssText).toBe(light.tooltipExtraCssText);
+		expect((baseItemTooltip(dark) as Record<string, unknown>).extraCssText).toBe('');
 	});
 
 	it('默认携带按序列类型渲染 marker 的 formatter（业务可经 config 覆盖）', () => {

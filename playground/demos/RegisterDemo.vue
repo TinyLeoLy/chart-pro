@@ -30,6 +30,12 @@ const gaugeOption = computed(() => {
 	const tokens = getTheme(props.theme);
 	return {
 		legend: { show: false },
+		// 覆盖预设 formatter：预设会把数据项名再输出一遍作为标题（「完成率 / 完成率: 72」），这里收敛为一行
+		tooltip: {
+			trigger: 'item',
+			formatter: (params: { marker: string; name: string; value: number }) =>
+				`${params.marker}${params.name}：${params.value}%`,
+		},
 		series: [
 			{
 				type: 'gauge',
@@ -46,7 +52,6 @@ const gaugeOption = computed(() => {
 				axisLabel: { distance: 20, color: tokens.axisLabelColor, fontSize: 12 },
 				pointer: { length: '60%', width: 4 },
 				detail: { valueAnimation: true, fontSize: 28, color: tokens.axisLabelColor, offsetCenter: ['0%', '62%'] },
-				title: { offsetCenter: ['0%', '92%'], color: tokens.axisLabelColor },
 				data: [{ value: 72, name: '完成率' }],
 			},
 		],

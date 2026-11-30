@@ -3,7 +3,8 @@
  *
  * 与 ChartPro 组件（props 单向）互补：适合需要主动控制取数节奏、
  * 与其他命令式逻辑深度编排的场景。内部同样是单向数据流——
- * data ref → buildOption → engine.applyOption，业务不接触 option 细节。
+ * data ref / config·seriesOptions 快照 → buildOption → engine.applyOption，业务不接触 option 细节。
+ * config/seriesOptions 以快照形式托管：setter 传增量（null = 删除字段），reset 传全量（不传 = 回创建期），
  *
  * 资源回收由作用域托管：组件卸载自动 dispose 引擎与 RO 监听。
  */
@@ -15,8 +16,10 @@ import type {
 	TChartMode,
 	TChartType,
 	TSeriesOptions,
+	TSeriesOptionsPatch,
 } from '../types/chart-option';
 import { buildOption } from '../utils/build-option';
+import { deepClone, deepPatch } from '../utils/deep-assign';
 import { resolveChartState } from '../utils/state-machine';
 import { createRequestSequencer } from '../utils/request-sequencer';
 import { ChartEngine } from '../core/chart-engine';
@@ -27,11 +30,11 @@ import { useChartResize } from './use-chart-resize';
 export interface UseChartOptions {
 	/** 图表类型，默认 line */
 	type?: TChartType;
-	/** 原生 echarts 配置片段（直通合并） */
+	/** 原生 echarts 配置片段（直通合并）；同时作为运行期 setConfig/resetConfig 的初始快照 */
 	config?: TChartConfig;
 	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体（dataset/encode 场景） */
 	mode?: TChartMode;
-	/** 按序列名注入的原生序列配置（创建期静态注入，仅 contract 模式生效；键为 initialData/setData 中的序列名） */
+	/** 按序列名注入的原生序列配置（仅 contract 模式生效；键为 initialData/setData 中的序列名）；同时作为运行期 setSeriesOptions/resetSeriesOptions 的初始快照 */
 	seriesOptions?: TSeriesOptions;
 	/** 主题名，默认 light */
 	theme?: string;
@@ -63,6 +66,14 @@ export interface UseChartReturn {
 	setSeriesData: (name: string, values: Array<number | null>) => void;
 	/** 取数并应用：内置时序控制，过期响应自动丢弃 */
 	applyData: (fetcher: () => Promise<ChartData>) => Promise<void>;
+	/** 运行期更新 config：增量深合并进快照（未提及的字段保留）；字段显式传 null = 从快照删除（如 dataZoom: null 移除缩放条） */
+	setConfig: (patch: TChartConfig) => void;
+	/** 运行期整体替换 config 快照（传参为完整 config）；不传 = 回滚到创建期 config */
+	resetConfig: (config?: TChartConfig) => void;
+	/** 运行期更新 seriesOptions：按序列名增量深合并进快照（未提及的序列/字段保留）；序列名显式传 null = 删除该序列的注入 */
+	setSeriesOptions: (patch: TSeriesOptionsPatch) => void;
+	/** 运行期整体替换 seriesOptions 快照；不传 = 回滚到创建期 seriesOptions */
+	resetSeriesOptions: (seriesOptions?: TSeriesOptions) => void;
 	/** 切换主题：遮罩/Loading 即时生效，图表配色随 option 重建带入（对齐 ChartPro 的 theme props 联动） */
 	setTheme: (name: string) => void;
 	/** 更新空态插图：true 内置插画；string 自定义 URL；false 不显示（空态进行中即时生效） */
@@ -85,6 +96,10 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 	const data = ref<ChartData>(options.initialData ?? { x: [], series: [] });
 	// 主题名保存在 ref 中：setTheme 更新它以触发下方 applyOption 副作用重建（配色随 option 带入）
 	const themeName = ref(options.theme ?? 'light');
+	// config/seriesOptions 快照：创建期入参为初始快照（deepClone 隔离外部引用，业务随手改入参对象不影响快照）。
+	// setConfig/setSeriesOptions 按增量合并进快照（null = 删除），resetConfig/resetSeriesOptions 整体替换
+	const configSnapshot = ref(deepClone(options.config ?? {}));
+	const seriesOptionsSnapshot = ref(deepClone(options.seriesOptions ?? {}));
 	const sequencer = createRequestSequencer();
 
 	// 容器就绪 → 创建引擎（容器约定稳定，重建场景由作用域销毁兜底）
@@ -110,8 +125,8 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		useChartResize(el, () => instance.value?.handleResize());
 	}
 
-	// 数据/序列配置/配置/主题 → 完整 option → 应用（单向，任何来源的数据变化都走同一条链路；
-	// mode/seriesOptions 与 config/theme 一致为创建期静态注入，非响应式）
+	// 数据/配置快照/主题 → 完整 option → 应用（单向，任何来源的变化都走同一条链路；
+	// mode 为创建期静态注入非响应式；config/seriesOptions 为内部快照，setter 增量合并驱动重建）
 	watchEffect(() => {
 		const engine = instance.value;
 		if (!engine) return;
@@ -119,10 +134,10 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 			buildOption({
 				type: options.type ?? 'line',
 				data: data.value,
-				config: options.config,
+				config: configSnapshot.value,
 				theme: themeName.value,
 				mode: options.mode,
-				seriesOptions: options.seriesOptions,
+				seriesOptions: seriesOptionsSnapshot.value,
 			}),
 		);
 	});
@@ -196,6 +211,26 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		}
 	};
 
+	/** 增量合并 config 快照（null = 删除字段；整体替换请用 resetConfig） */
+	const setConfig = (patch: TChartConfig): void => {
+		configSnapshot.value = deepPatch(configSnapshot.value, patch);
+	};
+
+	/** 整体替换 config 快照（不传 = 回滚到创建期 config） */
+	const resetConfig = (config?: TChartConfig): void => {
+		configSnapshot.value = deepClone(config ?? options.config ?? {});
+	};
+
+	/** 增量合并 seriesOptions 快照（按序列名；null = 删除该序列的注入；整体替换请用 resetSeriesOptions） */
+	const setSeriesOptions = (patch: TSeriesOptionsPatch): void => {
+		seriesOptionsSnapshot.value = deepPatch(seriesOptionsSnapshot.value, patch);
+	};
+
+	/** 整体替换 seriesOptions 快照（不传 = 回滚到创建期 seriesOptions） */
+	const resetSeriesOptions = (seriesOptions?: TSeriesOptions): void => {
+		seriesOptionsSnapshot.value = deepClone(seriesOptions ?? options.seriesOptions ?? {});
+	};
+
 	/** 手动同步尺寸 */
 	const resize = (): void => {
 		instance.value?.handleResize();
@@ -221,5 +256,21 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		instance.value?.setLoadingOption(option);
 	};
 
-	return { el, instance, loading, data, setData, setSeriesData, applyData, setTheme, setEmptyImage, setLoadingOption, resize };
+	return {
+		el,
+		instance,
+		loading,
+		data,
+		setData,
+		setSeriesData,
+		applyData,
+		setConfig,
+		resetConfig,
+		setSeriesOptions,
+		resetSeriesOptions,
+		setTheme,
+		setEmptyImage,
+		setLoadingOption,
+		resize,
+	};
 };
