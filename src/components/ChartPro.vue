@@ -32,29 +32,56 @@ import { ChartEngine } from '../core/chart-engine';
 import type { TLoadingOption } from '../core/chart-engine';
 import { useChartResize } from '../composables/use-chart-resize';
 
-/** 组件 props 定义（type 必填；contract 模式下 data 必填，其余均有默认值） */
+/**
+ * 组件 props 定义（type 必填；contract 模式下 data 必填，其余均有默认值）。
+ * 本段 JSDoc 是文档站 Props 表格的唯一来源（scripts/gen-api.mjs 解析生成 api.json），写注释即写文档。
+ */
 interface Props {
-	/** 图表类型 */
+	/**
+	 * 图表类型（`'bar' | 'line' | 'pie' | 'radar' | 'heatmap' | 'treemap'`）；
+	 * 柱线混合用 bar/line + `seriesOptions` 切换序列类型
+	 */
 	type: TChartType;
-	/** 数据合同（形状随 type 而异）；contract 模式必填（序列 name 需唯一），raw 模式可选（传入仅用于空态判定） */
+	/**
+	 * 数据合同（形状随 type 而异）；contract 模式必填（序列 name 需唯一），整体替换赋值即触发重渲染；
+	 * raw 模式可选（传入仅用于空态判定）
+	 */
 	data?: ChartData;
-	/** 原生 echarts 配置片段，直通合并 */
+	/**
+	 * 原生 echarts 配置片段，直通合并、不翻译；字段与 echarts 完全一致，优先级最高；
+	 * `xAxis`/`yAxis` 按位置与预设合并，显式删除组件用 `null`（如 `dataZoom: null`）
+	 */
 	config?: TChartConfig;
-	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体 */
+	/**
+	 * 运行模式：`contract`=数据合同驱动（默认）；`raw`=专家接管：跳过数据生成，
+	 * config 即 option 本体（dataset/encode/transform 场景），预设与主题仍打底
+	 */
 	mode?: TChartMode;
-	/** 按序列寻址键注入的原生 echarts 序列配置（仅 contract 模式生效；键为 data.series[].key ?? name） */
+	/**
+	 * 按序列寻址键（key ?? name）注入原生 echarts 序列配置（仅 contract 模式生效），
+	 * 逐序列合并进生成的序列，如 `{ sales: { stack: 'total', yAxisIndex: 1 } }`；
+	 * id/name 仍由合同管理；数据项级样式可用 `itemStyle` 回调（`dataIndex` 可用）；
+	 * `config.series` 整体替换时其注入被覆盖（同时出现为误用，开发期警告）
+	 */
 	seriesOptions?: TSeriesOptions;
-	/** 主题名 */
+	/** 主题名：内置 `light`/`dark`，可 `registerTheme` 扩展；切换无需重建实例 */
 	theme?: string;
-	/** 取数进行中标记（驱动 loading 遮罩） */
+	/** 取数进行中标记；`true` 时优先展示 loading 遮罩（三态：loading > empty > chart） */
 	loading?: boolean;
-	/** loading 遮罩自定义项（文案/字号/spinner 尺寸与配色），在主题默认值之上覆盖；响应式更新 */
+	/**
+	 * loading 遮罩自定义项，在主题默认值之上覆盖；字段与 echarts `showLoading` 同名：
+	 * `text`、`color`、`textColor`、`maskColor`、`fontSize`、`spinnerRadius`、`lineWidth`
+	 * （默认文案「加载中」、字号 12、spinner 半径 10、线宽 3）；响应式更新
+	 */
 	loadingOption?: TLoadingOption;
 	/** 空态文案 */
 	emptyText?: string;
-	/** 空态插图：true 内置插画（默认）；string 为自定义图片 URL；false 不显示。响应式更新（setEmptyImage） */
+	/**
+	 * 空态插图：`true` 内置插画（默认）；`string` 为自定义图片 URL
+	 * （`img.src` 直通，支持 http/data URI/相对路径）；`false` 不显示；响应式更新
+	 */
 	emptyImage?: boolean | string;
-	/** 是否随容器自适应尺寸；false 时挂载即渲染且不监听容器变化 */
+	/** 是否随容器自适应尺寸（ResizeObserver 懒 init）；`false` 时挂载即渲染且不监听容器变化 */
 	autoFit?: boolean;
 }
 

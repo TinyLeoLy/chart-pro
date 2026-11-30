@@ -121,15 +121,15 @@ await chart.applyData(() => fetchApi()); // 取数 + loading + 竞态控制一�
 
 ## 修改库本身时（新增图表类型 / 行为调整）
 
-按顺序执行并全程 TDD（先写测试再写实现）：
+「新增图表类型七步清单」（全程 TDD，先写测试再写实现）：
 
-1. `src/types/chart-data.ts`：新数据合同（若形状不同）+ `TChartType` 扩展；
-2. `src/utils/preset.ts`：新增预设工厂并注册进 `PRESET_FACTORIES`；
-3. `src/core/echarts-setup.ts`：注册新图表组件；
-4. 同目录写 `*.spec.ts`（预设/构建/组件三层），`npm test` 全绿；
-5. `playground/` 加演示；`docs/usage.md` 同步 props 表格与示例（开发即文档的约定）；
-6. 防御性代码边界：只校验 props/registerTheme 等系统边界，模块间信任 TS 类型；
-7. 完成后跑 `npm run coverage`（阈值 utils 95 / composables 90(分支 85) / components 75）与 `npm run typecheck`。
+1. **类型**：`src/types/chart-data.ts` 新增数据合同（若形状不同）+ `TChartType` 扩展；
+2. **预设**：`src/utils/preset.ts` 新增预设工厂并注册进 `PRESET_FACTORIES`（配色一律取主题 token，不写死色值）；
+3. **注册**：`src/core/echarts-setup.ts` 按需注册 echarts 组件（如 FunnelChart）；
+4. **测试**：同目录 `*.spec.ts`（合同校验/预设/构建/组件），`npm test` 全绿；防御性代码只校验系统边界（props/registerTheme），模块间信任 TS 类型；
+5. **demo**：`playground/demos/` 演示 + `docs/demos/` 文档示例（复用 `playground/mock-data.ts`）；
+6. **文档页**：`docs/guide/data-contract.md` 补合同形状；组件页 `<DemoContainer src="./demos/Xxx.vue" />` 接入示例；新增 props 时充实 `ChartPro.vue` 的 JSDoc 并跑 `npm run docs:api`（漏更新会被 `tests/unit/docs-api.spec.ts` 同步校验拦截）；
+7. **skill 更新与回归**：更新本文件的相关类型/能力列举；`npm run coverage`（阈值 utils 95 / composables 90(分支 85) / components 75）+ `npm run typecheck` + `npm run docs:build`；`CHANGELOG.md`「未发布」段补一行。
 
 ## 文件地图
 
@@ -141,6 +141,12 @@ src/
 ├── utils/                      build-option / state-machine / update-strategy / sequencer / tooltip-formatter
 ├── theme/                      light / dark / registerTheme
 └── types/                      数据合同 / config 类型
-docs/usage.md                   完整 API（props/events/场景/迁移对照）
+docs/（VitePress 文档站，npm run docs:dev）
+├── guide/                       快速上手 / 数据合同 / 常见场景 / 迁移对照
+├── components/                  ChartPro 与 useChart 组件页（Props 表由 JSDoc 自动生成）
+├── demos/                       文档站可运行示例（DemoContainer 按 demo 文件名接入）
+├── changelog.md                 更新日志页（单源为仓库根 CHANGELOG.md）
+└── .vitepress/                  站点配置 + DemoContainer / ApiTable 组件
 docs/architecture.md            分层与决策记录（改库前必读，D8 = 配置通道四档封顶）
+CHANGELOG.md                    仓库根版本记录（合入改动时「未发布」段补一行）
 ```

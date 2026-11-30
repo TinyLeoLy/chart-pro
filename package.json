@@ -10,7 +10,11 @@
 		"test:watch": "vitest",
 		"coverage": "vitest run --coverage",
 		"playground": "vite playground",
-		"typecheck": "vue-tsc --noEmit -p tsconfig.json"
+		"typecheck": "vue-tsc --noEmit -p tsconfig.json",
+		"docs:dev": "vitepress dev docs",
+		"docs:build": "vitepress build docs",
+		"docs:preview": "vitepress preview docs",
+		"docs:api": "node scripts/gen-api.mjs"
 	},
 	"peerDependencies": {
 		"echarts": "^5.0.0",
@@ -26,6 +30,7 @@
 		"jsdom": "^25.0.1",
 		"typescript": "~5.6.3",
 		"vite": "^5.4.10",
+		"vitepress": "^1.6.4",
 		"vitest": "^2.1.9",
 		"vue": "3.5.43",
 		"vue-tsc": "2.1.10"

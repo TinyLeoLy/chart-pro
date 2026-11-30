@@ -33,15 +33,22 @@ chartPro/
 - 迁移：usage.md 内容按上述结构拆分，原文保留软链跳转；
 - 本地 `npm run docs:dev`，构建 `docs:build` 产物可部署任意静态托管。
 
-### P2：可运行示例与 API 表格自动化（约 2 天）
+### P2（已完成）：可运行示例与 API 表格自动化
 - **demo 即文档**：`docs/demos/` 下的演示组件直接 import 进 md（`<DemoContainer src="./demos/BarBasic.vue" />`），源码与渲染同屏展示（element-plus 同款交互）；与 `playground/demos` 共用 mock 数据与容器样式；
+  - 落地：`docs/.vitepress/theme/components/DemoContainer.vue`（glob 按 demo 文件名定位组件，渲染态跟随站点暗色模式切换图表主题）；
 - **props 表格自动生成**：以 `vue-docgen-api`（或手写轻量解析 `withDefaults(defineProps<Props>())` + JSDoc）生成 `api.json`，md 中 `<ApiTable :data="api" />` 渲染；JSDoc 即文档来源，写注释即写文档；
-- **CI 同步校验**：脚本比对 `api.json` 与代码（props/事件增删），未更新文档则 fail，防止表格漂移。
+  - 落地：`scripts/gen-api.mjs`（TypeScript Compiler API 解析，`npm run docs:api` 生成 `docs/api/chart-pro.json`）+ `ApiTable.vue`（参数列 kebab-case、必填徽标、行内 code 渲染）；
+- **CI 同步校验**：脚本比对 `api.json` 与代码（props/事件增删），未更新文档则 fail，防止表格漂移；
+  - 落地：`tests/unit/docs-api.spec.ts`（复用 gen-api 的解析函数做实时比对，`npm test` 即校验——本仓库无私有 CI，测试即门槛）；
+- **示例全量迁移（已完成）**：`playground/demos` 15 个 demo 中 14 个迁入 `docs/demos/`（PieDemo 与 PieRingToggle 实现重复，不重复迁移）；scenarios / chart-pro / use-chart / data-contract 四页的静态代码块升级为可运行示例（playground 保留作为本地调试场）。
 
-### P3：版本化与协作流程（约 1 天）
+### P3（已完成）：版本化与协作流程
 - `CHANGELOG.md` + changesets（或 simple-git-hooks + conventional commits 生成）；
+  - 落地：仓库根 `CHANGELOG.md`（Keep a Changelog 格式，含「未发布」段，合入即补）+ 约定式提交约定；私有库无发布流水线，不引入 changesets（流程见 docs/changelog.md「版本与发布流程」）；
 - 组件页顶部版本切换（VitePress rewrites 多版本目录）；
+  - 落地：导航版本下拉 scaffold（当前 v0.1）+ 快照流程文档（rewrites 配置片段，出现破坏性版本时启用）；
 - 定稿「新增图表类型七步清单」（types → preset → 注册 → 测试 → demo → 文档页 → skill 更新），沉淀进 SKILL.md 供 AI/新人执行。
+  - 落地：SKILL.md「修改库本身时」七步清单；SKILL.md 文件地图中指向 usage.md 的旧约定已更新为文档站结构。
 
 ## 组件文档页模板（P1 起生效）
 

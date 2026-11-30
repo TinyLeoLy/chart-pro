@@ -63,7 +63,10 @@ npm run playground
 
 ## 更多文档
 
-- [docs/usage.md](./docs/usage.md) — 使用文档（props/events/主题/常见场景）
+- 文档站（VitePress）：`npm run docs:dev` 本地预览；入口 [docs/usage.md](./docs/usage.md) 为索引页
+- [docs/guide/](./docs/guide) — 快速上手 / 数据合同 / 常见场景 / 迁移参考
+- [docs/components/](./docs/components) — ChartPro 与 useChart 组件页
 - [docs/architecture.md](./docs/architecture.md) — 架构分层与关键决策记录
 - [docs/docs-plan.md](./docs/docs-plan.md) — element-plus 风格文档站实施计划
+- [CHANGELOG.md](./CHANGELOG.md) — 版本记录（发布流程见文档站「更新日志」页）
 - [skill/SKILL.md](./skill/SKILL.md) — AI 辅助开发技能

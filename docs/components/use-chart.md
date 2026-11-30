@@ -1,0 +1,60 @@
+# useChart 逃生舱
+
+命令式入口，适合需要主动编排取数节奏、与其他命令式逻辑深度协作的场景（约 10% 场景）：
+
+```ts
+const chart = useChart({ type: 'bar', config: { yAxis: { name: '（万）' } } });
+// template: <div :ref="chart.el" style="width:100%;height:100%"></div>
+
+chart.setData(nextData);                     // 整体替换数据
+chart.setSeriesData('营业额', [1, 2, 3]);      // 按寻址键（key ?? name）更新单序列（不用下标）
+await chart.applyData(() => fetchApi(...));   // 取数 + 内置竞态控制（过期响应自动丢弃）
+chart.setTheme('dark');                       // 切换主题（遮罩即时生效，配色随 option 重建）
+chart.setEmptyImage('/img/my-empty.svg');     // 换空态插图（true 内置 / string 自定义 / false 隐藏）
+chart.setLoadingOption({ text: '正在拉取数据…' }); // 自定义 loading 遮罩（loading 进行中即时生效）
+chart.resize();                               // 手动同步尺寸
+// 原生实例：chart.instance.value?.getChart()（未 init 时为 undefined/null）
+// 卸载自动 dispose；loading 状态由 chart.loading 驱动（applyData 自动维护）
+```
+
+`applyData` 内置请求时序控制：先点「慢请求(1.5s)」再立刻点「快请求(0.3s)」，慢的旧响应到达后被自动丢弃，图表始终呈现最后一次点击的数据——
+
+<DemoContainer src="./demos/UseChartRace.vue" />
+
+## config / seriesOptions 快照语义
+
+创建期入参作为初始快照（与入参对象隔离引用），运行期通过 setter 更新并自动重建 option——
+
+```ts
+chart.setConfig({ yAxis: { name: '（个）' } });   // 增量合并：只改轴名，grid 等已设字段保留
+chart.setConfig({ dataZoom: null });              // 字段显式传 null = 从快照删除（组件随 replaceMerge 移除）
+chart.setSeriesOptions({ turnover: { smooth: true } }); // 按寻址键（key ?? name）增量注入，已有注入保留
+chart.setSeriesOptions({ turnover: null });           // null = 删除该序列的全部注入（回落预设模板）
+chart.resetConfig();                              // 不传 = 回滚到创建期 config
+chart.resetConfig({ tooltip: { trigger: 'item' } }); // 传参 = 整体替换快照
+chart.resetSeriesOptions();                       // 同上，对应序列注入快照
+```
+
+- `setXxx` 传增量（未提及 = 保留），`resetXxx` 传全量（不传 = 回创建期）；要「换掉一部分、保留其余」时先增量后按需 reset；
+- 删除只能显式传 `null`——增量里「没提」永远表示保留，不存在隐式清除；
+- seriesOptions 的键按数据合同的 `key ?? name` 解析：数据声明了 `key` 就用 key 寻址（推荐英文标识，业务代码不出现中文键），未声明回退 name（向后兼容）；
+- 注入切换序列类型（如 `{ type: 'line' }`）时，原类型专属字段（如 barMaxWidth）会随快照残留（无害但脏），要干净切换先 `setSeriesOptions({ 该序列键: null })` 再重注。
+
+下方示例把快照语义走一遍：改轴名后开关缩放条（轴名不丢）、`null` 显式删除、序列柱→线互切、reset 回滚创建期——
+
+<DemoContainer src="./demos/UseChartRuntimeConfig.vue" />
+
+## 选项（UseChartOptions）
+
+| 选项 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| type | `TChartType` | `'line'` | 图表类型 |
+| config | `TChartConfig` | `{}` | 原生 echarts 配置片段；同时作为运行期 setConfig/resetConfig 的初始快照 |
+| mode | `'contract' \| 'raw'` | `'contract'` | raw=专家接管，config 即 option 本体；此模式下 `applyData` 无效（开发期警告） |
+| seriesOptions | `TSeriesOptions` | `{}` | 按序列寻址键注入；同时作为运行期 setSeriesOptions/resetSeriesOptions 的初始快照 |
+| theme | `string` | `'light'` | 主题名 |
+| emptyText | `string` | `'暂无数据'` | 空态文案 |
+| emptyImage | `boolean \| string` | `true` | 空态插图 |
+| autoFit | `boolean` | `true` | 是否随容器自适应；`false` 时挂载即 init 且不监听尺寸 |
+| loading | `TLoadingOption` | — | loading 遮罩自定义项（文案/字号/spinner 尺寸与配色） |
+| initialData | `ChartData` | 空数据 | 初始数据（图表先呈空态） |
