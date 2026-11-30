@@ -520,8 +520,72 @@ describe('buildOption · 数据部件的轴样式回归', () => {
 	});
 });
 
+describe('buildOption · 序列寻址键（key ?? name）', () => {
+	const keyedData: CategoryChartData = {
+		x: ['1月', '2月'],
+		series: [
+			{ key: 'eventCount', name: '事件数量', values: [10, 20] },
+			{ name: '办结数量', values: [5, 8] }, // 未声明 key，回退 name 寻址
+		],
+	};
+
+	it('id 按寻址键生成：有 key 用 key，无 key 回退 name；name 展示不变', () => {
+		const option = buildOption({ type: 'bar', data: keyedData });
+		expect(option.series[0]).toMatchObject({ id: 'cp-eventCount', name: '事件数量', data: [10, 20] });
+		expect(option.series[1]).toMatchObject({ id: 'cp-办结数量', name: '办结数量' });
+	});
+
+	it('seriesOptions 按 key 注入生效；按已被 key 取代的 name 寻址开发期警告并忽略', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const option = buildOption({
+			type: 'bar',
+			data: keyedData,
+			seriesOptions: { eventCount: { stack: 'total' }, 事件数量: { barMaxWidth: 8 } },
+		});
+		const target = option.series.find((item: { name: string }) => item.name === '事件数量');
+		expect(target).toMatchObject({ stack: 'total' });
+		expect(target.barMaxWidth).toBe(32); // name 不再是寻址键：barMaxWidth:8 的注入被忽略，保留 bar 预设模板默认 32
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('事件数量'));
+		warn.mockRestore();
+	});
+
+	it('注入值中的 key 字段被剥离，不污染生成的序列', () => {
+		const option = buildOption({
+			type: 'line',
+			data: keyedData,
+			seriesOptions: { eventCount: { key: 'hack', smooth: false } },
+		});
+		const target = option.series.find((item: { name: string }) => item.name === '事件数量');
+		expect(target).not.toHaveProperty('key');
+		expect(target.smooth).toBe(false); // 其余字段正常注入
+	});
+
+	it('雷达：数据项注入按 key 寻址，key 同样被剥离', () => {
+		const radarData: RadarData = {
+			indicators: [{ name: '销售', max: 100 }],
+			series: [{ key: 'storeA', name: 'A 门店', values: [85] }],
+		};
+		const option = buildOption({
+			type: 'radar',
+			data: radarData,
+			seriesOptions: { storeA: { itemStyle: { color: 'red' }, key: 'hack' } },
+		});
+		const item = option.series[0].data[0];
+		expect(item).toMatchObject({ name: 'A 门店', itemStyle: { color: 'red' } });
+		expect(item).not.toHaveProperty('key');
+	});
+
+	it('pie：序列 key 参与稳定 id（name 仅为展示）', () => {
+		const pieData: PieData = {
+			series: [{ key: 'source', name: '访问来源', data: [{ name: '直接访问', value: 310 }] }],
+		};
+		const option = buildOption({ type: 'pie', data: pieData });
+		expect(option.series[0]).toMatchObject({ id: 'cp-source', name: '访问来源' });
+	});
+});
+
 describe('toSeriesId', () => {
-	it('以序列名生成稳定 id（tab 切换时同名序列按 id 匹配、不重建）', () => {
+	it('以序列寻址键（key ?? name）生成稳定 id（tab 切换时同键序列按 id 匹配、不重建）', () => {
 		expect(toSeriesId('营业额')).toBe('cp-营业额');
 	});
 });

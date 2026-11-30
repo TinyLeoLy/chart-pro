@@ -1,10 +1,11 @@
-<!-- 序列级配置 seriesOptions：柱线混合（按名覆盖 type/yAxisIndex）+ itemStyle 回调高亮峰值柱 -->
+<!-- 序列级配置 seriesOptions：柱线混合（按寻址键 key 覆盖 type/yAxisIndex）+ itemStyle 回调高亮峰值柱 -->
 <template>
 	<section class="demo-card">
 		<header class="demo-header">
 			<h3>seriesOptions · 序列级原生配置</h3>
 			<p>
-				合同只提供数据；「利润率」序列通过 <code>seriesOptions</code> 按名覆盖为折线并挂右轴（原生 echarts 字段直通，
+				合同只提供数据；「利润率」序列在数据里声明了 <code>key: 'profitRate'</code>，通过
+				<code>seriesOptions</code> 按 key 覆盖为折线并挂右轴（原生 echarts 字段直通，name 仅作展示、可随手改，
 				id 仍由合同管理）；打开高亮后用 <code>itemStyle</code> 回调按 dataIndex 把峰值柱涂金——数据项级样式不需要数据项对象。
 			</p>
 		</header>
@@ -31,7 +32,7 @@ const props = defineProps<{ theme: string }>();
 const highlight = ref(false);
 const data: CategoryChartData = {
 	x: genCategories(7),
-	series: [genSeries('销售额', 7, 200), genSeries('利润率', 7, 30)],
+	series: [genSeries('销售额', 7, 200, 'sales'), genSeries('利润率', 7, 30, 'profitRate')],
 };
 const salesValues = data.series[0].values as number[];
 const peakIndex = salesValues.indexOf(Math.max(...salesValues));
@@ -40,12 +41,13 @@ const peakIndex = salesValues.indexOf(Math.max(...salesValues));
 // 显式 itemStyle.color 的序列不消耗调色板槽位，会让后续继承色序列错位取 palette[0] 撞色）
 const palette = computed(() => getTheme(props.theme).palette);
 
-// 按序列名注入原生 echarts 序列字段：类型覆盖 + 右轴；峰值高亮用 itemStyle 回调（dataIndex 可用）。
+// 按序列寻址键（key ?? name）注入原生 echarts 序列字段：类型覆盖 + 右轴；
+// 峰值高亮用 itemStyle 回调（dataIndex 可用）。
 // ★ seriesOptions 是合并语义：关闭高亮不能靠「删掉 patch」——echarts 合并不删除已注入字段，
 //   必须显式恢复基色（开关型样式定制的通用写法：开 = 回调，关 = 常量基色）。
 const seriesOptions = computed<TSeriesOptions>(() => ({
-	利润率: { type: 'line', yAxisIndex: 1, smooth: true, color: palette.value[1] },
-	销售额: {
+	profitRate: { type: 'line', yAxisIndex: 1, smooth: true, color: palette.value[1] },
+	sales: {
 		itemStyle: {
 			color: highlight.value
 				? ({ dataIndex }: { dataIndex: number }) =>

@@ -13,9 +13,13 @@ export interface DataValidationResult {
 /** values 元素合法类型：number 或 null（null 表示断点/缺数） */
 const isNumberOrNull = (value: unknown): boolean => value === null || typeof value === 'number';
 
-/** 命名序列通用前置校验：取每条序列的 name 并查重；不合法直接返回结果，合法返回 null */
-const checkSeriesNames = (series: Array<{ name?: unknown }>): DataValidationResult | null => {
-	const names = new Set<string>();
+/**
+ * 命名序列通用前置校验：name 非空、key（可选）非空字符串、寻址键（key ?? name）查重；
+ * 不合法直接返回结果，合法返回 null。
+ * name 允许重名的前提是各序列用 key 消歧——寻址键才是 seriesOptions / 稳定 id 的依据，必须唯一。
+ */
+const checkSeriesNames = (series: Array<{ name?: unknown; key?: unknown }>): DataValidationResult | null => {
+	const addrs = new Set<string>();
 	for (const [index, item] of series.entries()) {
 		if (typeof item !== 'object' || item === null) {
 			return { valid: false, reason: `序列第 ${index} 项必须是对象` };
@@ -24,10 +28,18 @@ const checkSeriesNames = (series: Array<{ name?: unknown }>): DataValidationResu
 		if (typeof name !== 'string' || name === '') {
 			return { valid: false, reason: `序列第 ${index} 项的 name 必须为非空字符串` };
 		}
-		if (names.has(name)) {
-			return { valid: false, reason: `序列名称重复：${name}（name 是 series 稳定 id 的依据，必须唯一）` };
+		const key = (item as { key?: unknown }).key;
+		if (key !== undefined && (typeof key !== 'string' || key === '')) {
+			return { valid: false, reason: `序列第 ${index} 项的 key 必须为非空字符串（寻址标识，建议英文）` };
 		}
-		names.add(name);
+		const addr = (key as string | undefined) ?? name;
+		if (addrs.has(addr)) {
+			return {
+				valid: false,
+				reason: `序列标识重复：${addr}（seriesOptions 与稳定 id 依据 key ?? name 寻址，必须唯一；name 重名需用 key 消歧）`,
+			};
+		}
+		addrs.add(addr);
 	}
 	return null;
 };
@@ -65,7 +77,7 @@ export const validateCategoryChartData = (data: unknown): DataValidationResult =
 		return { valid: false, reason: 'data.series 必须为数组' };
 	}
 
-	const nameError = checkSeriesNames(series as Array<{ name?: unknown }>);
+	const nameError = checkSeriesNames(series as Array<{ name?: unknown; key?: unknown }>);
 	if (nameError) return nameError;
 	for (const [index, item] of (series as Array<Record<string, unknown>>).entries()) {
 		const { values } = item as { values?: unknown };
@@ -132,7 +144,7 @@ const validateRadarData = (data: unknown): DataValidationResult => {
 	if (!Array.isArray(series)) {
 		return { valid: false, reason: 'data.series 必须为数组' };
 	}
-	const nameError = checkSeriesNames(series as Array<{ name?: unknown }>);
+	const nameError = checkSeriesNames(series as Array<{ name?: unknown; key?: unknown }>);
 	if (nameError) return nameError;
 	for (const [index, item] of series.entries()) {
 		const { values } = item as { values?: unknown };
@@ -158,7 +170,7 @@ const validateHeatmapData = (data: unknown): DataValidationResult => {
 	if (!Array.isArray(series)) {
 		return { valid: false, reason: 'data.series 必须为数组' };
 	}
-	const nameError = checkSeriesNames(series as Array<{ name?: unknown }>);
+	const nameError = checkSeriesNames(series as Array<{ name?: unknown; key?: unknown }>);
 	if (nameError) return nameError;
 	for (const [index, item] of series.entries()) {
 		const { data: triples } = item as { data?: unknown };

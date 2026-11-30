@@ -18,7 +18,7 @@ import type {
 	TSeriesOptions,
 	TSeriesOptionsPatch,
 } from '../types/chart-option';
-import { buildOption } from '../utils/build-option';
+import { buildOption, resolveSeriesKey } from '../utils/build-option';
 import { deepClone, deepPatch } from '../utils/deep-assign';
 import { resolveChartState } from '../utils/state-machine';
 import { createRequestSequencer } from '../utils/request-sequencer';
@@ -34,7 +34,7 @@ export interface UseChartOptions {
 	config?: TChartConfig;
 	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体（dataset/encode 场景） */
 	mode?: TChartMode;
-	/** 按序列名注入的原生序列配置（仅 contract 模式生效；键为 initialData/setData 中的序列名）；同时作为运行期 setSeriesOptions/resetSeriesOptions 的初始快照 */
+	/** 按序列名注入的原生序列配置（仅 contract 模式生效；键为 initialData/setData 中序列的寻址键 key ?? name）；同时作为运行期 setSeriesOptions/resetSeriesOptions 的初始快照 */
 	seriesOptions?: TSeriesOptions;
 	/** 主题名，默认 light */
 	theme?: string;
@@ -62,7 +62,7 @@ export interface UseChartReturn {
 	data: Ref<ChartData>;
 	/** 整体替换数据（数据合同） */
 	setData: (next: ChartData) => void;
-	/** 按序列名更新单条序列的 values（类目/雷达型；其他类型请整体 setData） */
+	/** 按序列寻址键（key ?? name）更新单条序列的 values（类目/雷达型；其他类型请整体 setData） */
 	setSeriesData: (name: string, values: Array<number | null>) => void;
 	/** 取数并应用：内置时序控制，过期响应自动丢弃 */
 	applyData: (fetcher: () => Promise<ChartData>) => Promise<void>;
@@ -70,7 +70,7 @@ export interface UseChartReturn {
 	setConfig: (patch: TChartConfig) => void;
 	/** 运行期整体替换 config 快照（传参为完整 config）；不传 = 回滚到创建期 config */
 	resetConfig: (config?: TChartConfig) => void;
-	/** 运行期更新 seriesOptions：按序列名增量深合并进快照（未提及的序列/字段保留）；序列名显式传 null = 删除该序列的注入 */
+	/** 运行期更新 seriesOptions：按序列寻址键（key ?? name）增量深合并进快照（未提及的序列/字段保留）；键显式传 null = 删除该序列的注入 */
 	setSeriesOptions: (patch: TSeriesOptionsPatch) => void;
 	/** 运行期整体替换 seriesOptions 快照；不传 = 回滚到创建期 seriesOptions */
 	resetSeriesOptions: (seriesOptions?: TSeriesOptions) => void;
@@ -163,12 +163,12 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		data.value = next;
 	};
 
-	/** 按序列名更新单条序列的 values（仅类目/雷达型；其他类型数据载体为 data，请整体 setData） */
+	/** 按序列寻址键（key ?? name）更新单条序列的 values（仅类目/雷达型；其他类型数据载体为 data，请整体 setData） */
 	const setSeriesData = (name: string, values: Array<number | null>): void => {
-		const target = data.value.series.find((item) => item.name === name);
+		const target = data.value.series.find((item) => resolveSeriesKey(item) === name);
 		if (!target) {
 			if (import.meta.env.DEV) {
-				console.warn(`[chartPro] setSeriesData 未找到名为 "${name}" 的序列，请检查数据中的序列名。`);
+				console.warn(`[chartPro] setSeriesData 未找到标识为 "${name}" 的序列（按 key ?? name 寻址），请检查数据中的序列 key/name。`);
 			}
 			return;
 		}
@@ -184,7 +184,7 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 		data.value = {
 			...data.value,
 			series: data.value.series.map((item) =>
-				item.name === name && 'values' in item ? { ...item, values } : item,
+				resolveSeriesKey(item) === name && 'values' in item ? { ...item, values } : item,
 			),
 		} as ChartData;
 	};

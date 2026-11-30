@@ -66,6 +66,38 @@ describe('validateCategoryChartData', () => {
 		expect(result.valid).toBe(false);
 		expect(result.reason).toContain('重复');
 	});
+
+	it('key 非字符串或空串不通过', () => {
+		expect(
+			validateCategoryChartData({ x: [], series: [{ name: 'a', key: '', values: [1] }] }).reason,
+		).toContain('key');
+		expect(
+			validateCategoryChartData({ x: [], series: [{ name: 'a', key: 42, values: [1] }] }).valid,
+		).toBe(false);
+	});
+
+	it('寻址键（key ?? name）重复不通过：key 与另一序列的 name 撞车也拒绝', () => {
+		const result = validateCategoryChartData({
+			x: [],
+			series: [
+				{ name: 'x', key: 'a', values: [1] },
+				{ name: 'a', values: [2] },
+			],
+		});
+		expect(result.valid).toBe(false);
+		expect(result.reason).toContain('重复');
+	});
+
+	it('key 消歧后 name 允许重名（key 唯一即可）', () => {
+		const result = validateCategoryChartData({
+			x: [],
+			series: [
+				{ name: '同名', key: 'first', values: [1] },
+				{ name: '同名', key: 'second', values: [2] },
+			],
+		});
+		expect(result.valid).toBe(true);
+	});
 });
 
 describe('validateChartData（按类型分发）', () => {

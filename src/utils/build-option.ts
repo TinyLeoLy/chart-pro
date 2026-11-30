@@ -4,7 +4,7 @@
  *
  * 配置通道四档封顶（见 docs/architecture.md D8）：
  * - 数据合同（data）：管"数据是什么"；
- * - seriesOptions：管"每条序列怎么画"——按序列名寻址、逐序列合并的原生 echarts 字段；
+ * - seriesOptions：管"每条序列怎么画"——按序列标识（key ?? name）寻址、逐序列合并的原生 echarts 字段；
  * - config：管"整图怎么配"——原生 option 片段直通；
  * - mode='raw'：管"完全接管"——跳过数据生成，config 即 option 本体（预设/主题仍打底）。
  */
@@ -54,11 +54,18 @@ const warnDev = (message: string): void => {
 };
 
 /**
- * 依据序列名生成稳定 id：tab 切换/数据更新时同名序列按 id 匹配，
+ * 依据序列寻址键生成稳定 id：tab 切换/数据更新时同键序列按 id 匹配，
  * echarts 只更新数据而不销毁重建（避免闪烁与状态丢失）
- * @param name 序列名（合同约定唯一）
+ * @param addr 序列寻址键（key ?? name，见 resolveSeriesKey）
  */
-export const toSeriesId = (name: string): string => `cp-${name}`;
+export const toSeriesId = (addr: string): string => `cp-${addr}`;
+
+/**
+ * 序列寻址键解析：key 优先（展示文案与标识解耦，name 可随手改而配置不受影响），缺省回退 name。
+ * seriesOptions / setSeriesData 寻址与 id 生成统一走此口径。
+ * @param item 合同序列项（含可选 key）
+ */
+export const resolveSeriesKey = (item: { key?: string; name: string }): string => item.key ?? item.name;
 
 /** 参与「按位置合并」的组件数组字段（config 直通的例外，见 mergeComponentArrays） */
 const COMPONENT_ARRAY_KEYS = ['xAxis', 'yAxis'] as const;
@@ -136,9 +143,10 @@ const mergeComponentArrays = (
 };
 
 /**
- * 将 seriesOptions 按序列名合并进已生成的序列。
+ * 将 seriesOptions 按序列寻址键合并进已生成的序列。
  * - 逐序列对象级覆盖（deepAssign 语义：对象递归、数组仍整体替换）；
- * - id/name 由合同生成，注入值中的同名字段被剥离，防止破坏稳定 id 与 replaceMerge 匹配；
+ * - 寻址键为 data.series[].key ?? name，与生成序列的稳定 id 同源；
+ * - id/name/key 由合同生成，注入值中的同名字段被剥离，防止破坏稳定 id 与 replaceMerge 匹配；
  * - 未匹配的键开发期警告并忽略，不改变序列数量（收缩检测不受影响）；
  * - 注入 type 把序列切到另一已注册图表类型时，套用目标类型的序列预设（符号/平滑等），
  *   避免沿用原类型模板、落到 echarts 默认值（如折线默认的空心 emptyCircle）；注入的其他字段仍在预设之上覆盖。
@@ -149,14 +157,15 @@ const mergeSeriesOptions = (
 	tokens: TThemeTokens,
 ): Array<Record<string, unknown>> => {
 	if (!seriesOptions) return generatedSeries;
-	for (const [name, nativeConf] of Object.entries(seriesOptions)) {
-		const target = generatedSeries.find((item) => item.name === name);
+	for (const [addr, nativeConf] of Object.entries(seriesOptions)) {
+		// 生成序列的 id 即寻址键的同源产物，按 id 命中即「寻址键 === key ?? name」
+		const target = generatedSeries.find((item) => item.id === toSeriesId(addr));
 		if (!target) {
-			warnDev(`seriesOptions 中的 "${name}" 未匹配到任何序列名，已忽略。`);
+			warnDev(`seriesOptions 中的 "${addr}" 未匹配到任何序列（按 key ?? name 寻址），已忽略。`);
 			continue;
 		}
-		// id/name 是合同与 replaceMerge 匹配的根基，剥离注入值中的同名字段
-		const { id: _ignoredId, name: _ignoredName, ...rest } = nativeConf;
+		// id/name/key 是合同与 replaceMerge 匹配的根基，剥离注入值中的同名字段
+		const { id: _ignoredId, name: _ignoredName, key: _ignoredKey, ...rest } = nativeConf;
 		// 类型切换：目标类型预设打底，合同生成的 id/name/data 原样保留
 		if (typeof rest.type === 'string' && rest.type !== target.type && isChartType(rest.type)) {
 			const { id, name: seriesName, data } = target;
@@ -205,17 +214,17 @@ const DATA_MAPPERS: Record<
 	 * tooltip 注入统一工厂 + indicators 行名上下文（雷达的 params.dimensionNames 不透传维度名，
 	 * 无法走 params 劫持路线），按指标展开为「指标名: 数值」多行；业务自定义 formatter 经 config
 	 * 合并在后、优先级更高。
-	 * seriesOptions 按数据项名注入数据项级字段（如 itemStyle）。
+	 * seriesOptions 按数据项寻址键（key ?? name）注入数据项级字段（如 itemStyle）。
 	 */
 	radar: (data, preset, tokens, seriesOptions) => {
 		const d = data as RadarData;
 		const indicators = deepClone(d.indicators) as Array<{ name: string }>;
 		const dataItems = d.series.map((item) => {
 			const base: Record<string, unknown> = { value: [...item.values], name: item.name };
-			const patch = seriesOptions?.[item.name];
+			const patch = seriesOptions?.[resolveSeriesKey(item)];
 			if (patch) {
-				// 数据项的 value/name 由合同决定，剥离注入值中的同名字段
-				const { id: _i, name: _n, ...rest } = patch;
+				// 数据项的 value/name/key 由合同决定，剥离注入值中的同名字段
+				const { id: _i, name: _n, key: _k, ...rest } = patch;
 				Object.assign(base, deepAssign(base, rest));
 			}
 			return base;
@@ -242,26 +251,26 @@ const DATA_MAPPERS: Record<
 	},
 };
 
-/** 类目/雷达型序列装配：模板打底 + id/name/data 由数据决定 */
+/** 类目/雷达型序列装配：模板打底 + id/name/data 由数据决定（id 按寻址键 key ?? name 生成） */
 const categorySeries = (
-	series: Array<{ name: string; values: Array<number | null> }>,
+	series: Array<{ name: string; key?: string; values: Array<number | null> }>,
 	template: Record<string, unknown>,
 ): Array<Record<string, unknown>> =>
 	series.map((item) => ({
 		...template,
-		id: toSeriesId(item.name),
+		id: toSeriesId(resolveSeriesKey(item)),
 		name: item.name,
 		data: [...item.values],
 	}));
 
-/** 命名数据型序列装配（pie 扇区 / treemap 树 / heatmap 三元组）：data 整体拷贝直通 */
+/** 命名数据型序列装配（pie 扇区 / treemap 树 / heatmap 三元组）：data 整体拷贝直通（id 按寻址键生成） */
 const namedDataSeries = (
-	series: Array<{ name: string; data: Array<unknown> }>,
+	series: Array<{ name: string; key?: string; data: Array<unknown> }>,
 	template: Record<string, unknown>,
 ): Array<Record<string, unknown>> =>
 	series.map((item) => ({
 		...template,
-		id: toSeriesId(item.name),
+		id: toSeriesId(resolveSeriesKey(item)),
 		name: item.name,
 		data: deepClone(item.data),
 	}));

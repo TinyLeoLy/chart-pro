@@ -15,9 +15,10 @@ import type {
 export const genCategories = (n: number): string[] =>
 	Array.from({ length: n }, (_, index) => `${index + 1}日`);
 
-/** 生成一条有波动的命名序列 */
-export const genSeries = (name: string, n: number, base: number): ChartSeriesItem => ({
+/** 生成一条有波动的命名序列（key 可选：稳定寻址标识，演示按 key ?? name 寻址） */
+export const genSeries = (name: string, n: number, base: number, key?: string): ChartSeriesItem => ({
 	name,
+	key,
 	values: Array.from(
 		{ length: n },
 		(_, index) => Math.round(base + Math.sin(index / 2) * base * 0.35 + (index % 3) * 3),
@@ -28,15 +29,19 @@ export const genSeries = (name: string, n: number, base: number): ChartSeriesIte
 export const DIMENSIONS: Record<string, CategoryChartData> = {
 	单价: {
 		x: genCategories(8),
-		series: [genSeries('批发价', 8, 20), genSeries('零售价', 8, 26), genSeries('均价', 8, 23)],
+		series: [
+			genSeries('批发价', 8, 20, 'wholesale'),
+			genSeries('零售价', 8, 26, 'retail'),
+			genSeries('均价', 8, 23, 'avgPrice'),
+		],
 	},
 	营业额: {
 		x: genCategories(4),
-		series: [genSeries('门店营业额', 4, 300)],
+		series: [genSeries('门店营业额', 4, 300, 'storeTurnover')],
 	},
 	客流: {
 		x: genCategories(6),
-		series: [genSeries('购物人数', 6, 120), genSeries('会员人数', 6, 60)],
+		series: [genSeries('购物人数', 6, 120, 'visitors'), genSeries('会员人数', 6, 60, 'members')],
 	},
 };
 

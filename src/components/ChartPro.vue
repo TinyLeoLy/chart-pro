@@ -42,7 +42,7 @@ interface Props {
 	config?: TChartConfig;
 	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体 */
 	mode?: TChartMode;
-	/** 按序列名注入的原生 echarts 序列配置（仅 contract 模式生效；键为 data.series[].name） */
+	/** 按序列寻址键注入的原生 echarts 序列配置（仅 contract 模式生效；键为 data.series[].key ?? name） */
 	seriesOptions?: TSeriesOptions;
 	/** 主题名 */
 	theme?: string;

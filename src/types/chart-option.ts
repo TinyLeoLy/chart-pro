@@ -51,9 +51,9 @@ export interface GradientColorStop {
 }
 
 /**
- * 按序列名索引的原生序列配置：键为 data.series[].name（与 series 稳定 id 同源），
+ * 按序列寻址键索引的原生序列配置：键为 data.series[].key ?? name（与 series 稳定 id 同源），
  * 值为 echarts 序列级原生字段（stack / yAxisIndex / type / itemStyle 回调…），
- * 逐序列对象级合并进生成的序列；id/name 由合同管理，注入值中的同名字段被剥离。
+ * 逐序列对象级合并进生成的序列；id/name/key 由合同管理，注入值中的同名字段被剥离。
  */
 export type TSeriesOptions = Record<string, TChartConfig>;
 

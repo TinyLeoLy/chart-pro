@@ -29,17 +29,17 @@ import { genCategories, genSeries } from '../mock-data';
 
 const props = defineProps<{ theme: string }>();
 
-/** 数据量较大（缩放条有意义的场景） */
+/** 数据量较大（缩放条有意义的场景）；key 为稳定寻址标识，name 仅为展示 */
 const data = {
 	x: genCategories(14),
-	series: [genSeries('事件数量', 14, 60), genSeries('办结数量', 14, 40)],
+	series: [genSeries('事件数量', 14, 60, 'eventCount'), genSeries('办结数量', 14, 40, 'doneCount')],
 };
 
-// 创建期入参即初始快照：轴名（万）、「事件数量」注入柱宽 24
+// 创建期入参即初始快照：轴名（万）、「事件数量」按 key 注入柱宽 24
 const chart = useChart({
 	type: 'bar',
 	config: { yAxis: { name: '（万）' } },
-	seriesOptions: { 事件数量: { barMaxWidth: 24 } },
+	seriesOptions: { eventCount: { barMaxWidth: 24 } },
 	initialData: data,
 	theme: props.theme,
 });
@@ -77,7 +77,7 @@ const toggleZoom = () => {
 /** 序列类型切换：目标类型预设打底（折线自带 smooth/symbol）；null 删除该序列注入，回落柱状模板 */
 const toggleLine = () => {
 	lineOn.value = !lineOn.value;
-	chart.setSeriesOptions(lineOn.value ? { 事件数量: { type: 'line' } } : { 事件数量: null });
+	chart.setSeriesOptions(lineOn.value ? { eventCount: { type: 'line' } } : { eventCount: null });
 };
 
 /** 整体替换快照；不传 = 回滚创建期 config / seriesOptions */

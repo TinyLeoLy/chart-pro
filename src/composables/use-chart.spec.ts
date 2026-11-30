@@ -132,6 +132,30 @@ describe('useChart 数据更新', () => {
 		wrapper.unmount();
 	});
 
+	it('setSeriesData / setSeriesOptions 按寻址键（key ?? name）定位', async () => {
+		const keyedData: CategoryChartData = {
+			x: ['1月', '2月'],
+			series: [
+				{ key: 'event', name: '事件数量', values: [10, 20] },
+				{ name: '办结数量', values: [5, 8] }, // 无 key 回退 name
+			],
+		};
+		const { wrapper, chart } = await mountChart({ type: 'bar' });
+		chart.setData(keyedData);
+		await nextTick();
+		chart.setSeriesData('event', [99, 100]); // 有 key 按 key 定位
+		await nextTick();
+		chart.setSeriesOptions({ 办结数量: { stack: 'total' } }); // 无 key 按 name 定位
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0];
+		const target = option.series.find((item: { name: string }) => item.name === '事件数量');
+		expect(target).toMatchObject({ id: 'cp-event', data: [99, 100] });
+		expect(option.series.find((item: { name: string }) => item.name === '办结数量')).toMatchObject({
+			stack: 'total',
+		});
+		wrapper.unmount();
+	});
+
 	it('setSeriesData 未找到序列时开发警告且不触发更新', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const { wrapper, chart } = await mountChart({ type: 'bar' });

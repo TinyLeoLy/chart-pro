@@ -197,6 +197,20 @@ describe('ChartPro · seriesOptions（序列级原生配置）', () => {
 		wrapper.unmount();
 	});
 
+	it('数据声明 key 后按 key 注入（name 仅为展示），id 随寻址键生成', async () => {
+		const keyedData: CategoryChartData = {
+			x: ['1月', '2月'],
+			series: [{ key: 'event', name: '事件数量', values: [10, 20] }],
+		};
+		const wrapper = mount(ChartPro, { props: { type: 'bar', data: keyedData, seriesOptions: { event: { stack: 'total' } } } });
+		await nextTick();
+		fireResize(wrapper.element);
+		await nextTick();
+		const option = getChartStubs()[0].setOption.mock.calls.at(-1)?.[0]!;
+		expect(option.series[0]).toMatchObject({ id: 'cp-event', name: '事件数量', stack: 'total' });
+		wrapper.unmount();
+	});
+
 	it('未匹配的序列名开发期警告且不影响渲染', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const wrapper = await mountChart({ seriesOptions: { 不存在: { stack: 'x' } } });
