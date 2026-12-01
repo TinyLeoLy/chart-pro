@@ -42,7 +42,7 @@ import chartProApi from '../api/chart-pro.json';
 
 - **样式与行为的定制只写原生 echarts 字段**，例如 `config: { legend: { top: 66 }, yAxis: { name: '（辆）' } }`；
 - `config.xAxis` / `config.yAxis` 按位置与预设合并：对象简写如 `yAxis: { name: '（万）' }`，或使用数组。只覆盖给出的字段，其余预设默认值保留，多出的轴直接生效。`yAxis: null` 仍是显式删除组件；
-- 图例 icon 与 tooltip marker 按图表类型自动区分（自旧包迁移沿用的视觉约定，无需配置）：折线图图例为扁长条 icon，柱状图为圆角方块 icon，tooltip 默认 formatter 的 marker 形状与图例一致。需要覆盖时使用 `config: { legend: { icon: 'circle' } }`；
+- 图例 icon 与 tooltip marker 按图表类型自动区分（组件内置约定，无需配置）：折线图图例为扁长条 icon，柱状图为圆角方块 icon，tooltip 默认 formatter 的 marker 形状与图例一致。需要覆盖时使用 `config: { legend: { icon: 'circle' } }`；
 - 需要显式删除组件时传 `null`：`config: { dataZoom: null }` 会以 `replaceMerge` 移除该组件，而 `show: false` 只是隐藏 UI，组件仍在工作；
 - **`config.series` 会整体替换生成的序列**（高级用法，数据映射责任自负）；与 `series-options` 同时出现属于误用，此时整体替换生效，并伴随开发期警告；
 - 组件数组数量减少时（series 3→1、yAxis 2→1 等）框架自动 `replaceMerge`，无需任何额外处理。

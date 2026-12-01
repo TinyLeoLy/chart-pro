@@ -32,7 +32,7 @@ interface CategoryChartData {
 ### 空态规则
 
 - `series` 为空、辅助维度（x/y/indicators）为空、或所有序列的数据数组长度为 0 时，自动进入空态；`values` 全为 null 不算空，因为断点是合法值；
-- 空态展示「插图 + 文案」遮罩，视觉对齐旧包 `chart-area-empty`，配色取主题 token（`emptyBgColor` 底色、`emptyTextColor` 文案色）；插图可通过 `empty-image` 传自定义 URL 替换，或传 `false` 不显示；`useChart` 对应 `emptyImage` 选项。
+- 空态展示「插图 + 文案」遮罩，配色取主题 token（`emptyBgColor` 底色、`emptyTextColor` 文案色）；插图可通过 `empty-image` 传自定义 URL 替换，或传 `false` 不显示；`useChart` 对应 `emptyImage` 选项。
 
 ### 寻址键
 

@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress';
 
 /**
  * chartPro 文档站配置（docs-plan.md P1 骨架 + P3 版本化 + 信息架构改版）。
- * 信息架构三层：入门（快速上手/图表示例/基础概念）→ 组件（API 参考）→ 深入（场景/定制/主题/迁移）；
+ * 信息架构三层：入门（快速上手/图表示例/基础概念）→ 组件（API 参考）→ 深入（场景/定制/主题）+ 示例总览；
  * 版本下拉（破坏性版本时按 changelog 页流程启用 rewrites 快照）。
  */
 export default defineConfig({

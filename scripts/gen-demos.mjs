@@ -48,6 +48,15 @@ function extractDescription(source) {
 	return match[1].replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * 示例总览页 ### 标题覆写：同一落地页章节被多个 demo 引用（会产生重复标题），
+ * 或章节名不适合做总览标题（如 API 表格章节名）时，按 demo 名指定标题。
+ */
+const TITLE_OVERRIDES = {
+	Radar: '雷达图',
+	LegendToggle: '图例事件透传',
+};
+
 /** VitePress markdown 锚点：小写化英文、剔除符号、连续空格并为一、空格转 - */
 function slugify(title) {
 	return title
@@ -147,7 +156,8 @@ export function buildExamplesMd(demos) {
 		const where = demo.section
 			? `${demo.pageTitle} · ${demo.section}`
 			: (demo.pageTitle ?? '');
-		out += `### ${demo.section || demo.name}\n\n${demo.description}\n\n`;
+		const title = TITLE_OVERRIDES[demo.name] ?? demo.section ?? demo.name;
+		out += `### ${title}\n\n${demo.description}\n\n`;
 		out += `<DemoCard name="${demo.name}" page="${demo.page ?? ''}" anchor="${demo.anchor ?? ''}" where="${where}" />\n\n`;
 	}
 	out += `playground（\`npm run playground\`）与文档站复用同一批 demo 文件（单源在 \`docs/demos/\`），无需在两处重复维护。

@@ -5,7 +5,7 @@ description: 在本项目中使用 chartPro 渲染图表（柱状图/折线图/�
 
 # chartPro 图表开发
 
-本项目的图表统一使用 `src/chartPro`（声明式、数据合同驱动）。**旧 `src/chart` 包仅存量业务在用，新代码禁止引用**。
+本项目的图表统一使用 `src/chartPro`（声明式、数据合同驱动）。
 
 ## 第一步：选择入口与配置通道（决策树）
 
@@ -15,11 +15,11 @@ description: 在本项目中使用 chartPro 渲染图表（柱状图/折线图/�
 │   ├─ 整图样式定制（legend/tooltip/grid…）→ :config（原生 echarts 顶层字段直通）
 │   ├─ 某条序列怎么画（堆叠/双轴/柱线混合/数据项样式回调）→ :series-options（按序列名注入原生字段）
 │   └─ dataset / encode / transform / renderItem → mode="raw"（config 即 option 本体，预设与主题仍打底）
-└─ 需要主动编排取数/与其他命令式逻辑深度协作 → useChart（逃生舱）
+└─ 需要主动编排取数/与其他命令式逻辑深度协作 → useChart（命令式入口）
    └─ 仍不满足（极端定制）→ ChartEngine 直接使用（罕见，先想清楚）
 ```
 
-- 禁止：为了「拿实例 setOption」放弃组件入口——config 直通 + `getInstance()` 逃生舱已覆盖定制需求。
+- 禁止：为了「拿实例 setOption」放弃组件入口——config 直通 + `getInstance()`（命令式入口）已覆盖定制需求。
 - 配置通道按需升级、撞到哪层学哪层：`data`（数据）→ `series-options`（序列级）→ `config`（整图）→ `mode="raw"`（接管）；**四档封顶，合同之上全是原生 echarts 字段零翻译，禁止发明第五档语义配置**。
 
 ## ChartPro 标准用法
@@ -111,7 +111,7 @@ const seriesOptions = {
 />
 ```
 
-### useChart 逃生舱
+### useChart 命令式入口
 
 ```ts
 const chart = useChart({ type: 'line', config: { yAxis: { name: '（万）' } } });
@@ -136,7 +136,7 @@ await chart.applyData(() => fetchApi()); // 取数 + loading + 竞态控制一�
 ```
 src/
 ├── components/ChartPro.vue     推荐入口（props 单向）
-├── composables/use-chart.ts    逃生舱（el ref + applyData）
+├── composables/use-chart.ts    命令式入口（el ref + applyData）
 ├── core/chart-engine.ts        编排引擎（懒init/replaceMerge/三态/事件）
 ├── utils/                      build-option / state-machine / update-strategy / sequencer / tooltip-formatter
 ├── theme/                      light / dark / registerTheme

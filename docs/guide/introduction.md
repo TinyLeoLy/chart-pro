@@ -42,5 +42,3 @@ chartPro 从设计上解决了图表组件常见的四类问题：初始化竞�
 ## 交付形态
 
 chartPro 以源码目录交付（无 npm 包），将 `chartPro/` 目录拷贝到宿主项目，安装 `vue >= 3.2` 与 `echarts >= 5` 即可使用。安装步骤见[快速上手](/guide/quickstart)。
-
-项目内存在旧 `src/chart` 包仅供存量业务使用，新代码禁止引用；从旧包迁移的对照说明见[迁移参考](/guide/migration)。

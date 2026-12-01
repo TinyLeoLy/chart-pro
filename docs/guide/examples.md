@@ -34,7 +34,7 @@
 
 <DemoCard name="Heatmap" page="/guide/gallery" anchor="#热力图" where="图表示例 · 热力图" />
 
-### tooltip 内容定制
+### 雷达图
 
 雷达图：indicators 定义维度，多序列对比；tooltip 按指标展开，cb 定制与其他类型同构
 
@@ -124,7 +124,7 @@ useChart 运行期配置：config/seriesOptions 快照——增量合并、null 
 
 <DemoCard name="GetInstance" page="/guide/customization" anchor="#访问原生-echarts-实例" where="深度定制 · 访问原生 echarts 实例" />
 
-### Events
+### 图例事件透传
 
 图例事件透传：@legendselectchanged 拿到图例选择状态，payload 为 echarts 原始事件对象
 

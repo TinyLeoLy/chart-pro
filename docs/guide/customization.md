@@ -59,7 +59,7 @@ const seriesOptions = {
 
 ## tooltip 内容定制
 
-对齐旧包 `tooltipFormatterHelper` 的全部入参，用工厂产出 formatter 后经 config 注入：
+`createTooltipFormatter` 工厂覆盖默认 formatter 的全部场景，产出后经 config 注入：
 
 ```ts
 import { createTooltipFormatter, getTheme } from 'chart-pro';
