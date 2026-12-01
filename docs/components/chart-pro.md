@@ -22,7 +22,7 @@ import chartProApi from '../api/chart-pro.json';
 
 | 事件 | 回调参数 | 说明 |
 | --- | --- | --- |
-| ready | `(engine: ChartEngine)` | 引擎就绪（逃生舱入口，一般不需要） |
+| ready | `(engine: ChartEngine)` | 引擎就绪（命令式入口，一般不需要） |
 | click / dblclick / mousedown / mouseup / mouseover / mouseout / contextmenu | echarts 回调参数 | echarts 事件原样透传 |
 | legendselectchanged / legendunselected | echarts 回调参数 | 图例交互事件透传 |
 | datazoom | echarts 回调参数 | 数据缩放事件透传 |
@@ -35,7 +35,7 @@ import chartProApi from '../api/chart-pro.json';
 
 | 方法 | 说明 |
 | --- | --- |
-| `getInstance()` | 获取底层 `ChartEngine`（极端定制逃生舱）；再调 `getChart()` 可拿原生 echarts 实例（见[深度定制 · 访问原生实例](/guide/customization#访问原生-echarts-实例)） |
+| `getInstance()` | 获取底层 `ChartEngine`（极端定制时使用）；再调 `getChart()` 可拿原生 echarts 实例（见[深度定制 · 访问原生实例](/guide/customization#访问原生-echarts-实例)） |
 | `resize()` | 手动同步尺寸（`auto-fit=false` 或容器被动变化时使用） |
 
 ## config 约定（重要）
@@ -44,7 +44,7 @@ import chartProApi from '../api/chart-pro.json';
 - `config.xAxis` / `config.yAxis` 按位置与预设合并：对象简写如 `yAxis: { name: '（万）' }`，或使用数组。只覆盖给出的字段，其余预设默认值保留，多出的轴直接生效。`yAxis: null` 仍是显式删除组件；
 - 图例 icon 与 tooltip marker 按图表类型自动区分（自旧包迁移沿用的视觉约定，无需配置）：折线图图例为扁长条 icon，柱状图为圆角方块 icon，tooltip 默认 formatter 的 marker 形状与图例一致。需要覆盖时使用 `config: { legend: { icon: 'circle' } }`；
 - 需要显式删除组件时传 `null`：`config: { dataZoom: null }` 会以 `replaceMerge` 移除该组件，而 `show: false` 只是隐藏 UI，组件仍在工作；
-- **`config.series` 会整体替换生成的序列**（逃生舱，数据映射责任自负）；与 `series-options` 同时出现属于误用，此时整体替换生效，并伴随开发期警告；
+- **`config.series` 会整体替换生成的序列**（高级用法，数据映射责任自负）；与 `series-options` 同时出现属于误用，此时整体替换生效，并伴随开发期警告；
 - 组件数组数量减少时（series 3→1、yAxis 2→1 等）框架自动 `replaceMerge`，无需任何额外处理。
 
 配置分层的概念（data → seriesOptions → config → raw）见[基础概念 · 配置分层](/guide/concepts#配置分层)；序列级定制、tooltip 内容定制、raw 模式、扩展图表等深度用法与可运行示例见[深度定制](/guide/customization)。

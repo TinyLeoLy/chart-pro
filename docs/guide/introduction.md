@@ -26,7 +26,7 @@ chartPro 从设计上解决了图表组件常见的四类问题：初始化竞�
 | `ChartPro` 组件 | 常规业务图表，props 单向数据流 | [ChartPro 图表组件](/components/chart-pro) |
 | `useChart` 组合式函数 | 需要主动编排取数、与其他命令式逻辑协作 | [useChart](/components/use-chart) |
 
-绝大多数场景使用 `ChartPro` 组件即可；`useChart` 是需要命令式控制时的逃生舱。选择入口时可以按下面的路径判断：
+绝大多数场景使用 `ChartPro` 组件即可；`useChart` 用于需要命令式控制取数与实例方法的场景。选择入口时可以按下面的路径判断：
 
 ```
 需要渲染一张图表？

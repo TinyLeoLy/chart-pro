@@ -51,7 +51,17 @@ export default defineConfig({
 						{ text: '交互场景', link: '/guide/scenarios' },
 						{ text: '深度定制', link: '/guide/customization' },
 						{ text: '主题与扩展', link: '/guide/theme' },
-						{ text: '从旧 chart 包迁移', link: '/guide/migration' },
+					],
+				},
+				{
+					// 与入门/深入平级的示例索引：分组为二级菜单（锚点直达），demo 名在页面右侧 outline
+					text: '示例总览',
+					link: '/guide/examples',
+					items: [
+						{ text: '数据与序列', link: '/guide/examples#数据与序列' },
+						{ text: '配置分层', link: '/guide/examples#配置分层' },
+						{ text: '状态与布局', link: '/guide/examples#状态与布局' },
+						{ text: '入口与运行期', link: '/guide/examples#入口与运行期' },
 					],
 				},
 			],

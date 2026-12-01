@@ -4,7 +4,7 @@
 
 ```
 业务（90% 场景）   ChartPro.vue          props 单向：data/config/theme/loading → option → 引擎
-业务（10% 场景）   useChart              逃生舱：el ref + setData/setSeriesData/applyData
+业务（10% 场景）   useChart              命令式入口：el ref + setData/setSeriesData/applyData
 编排              core/ChartEngine      懒 init / applyOption(replaceMerge 决策) / 三态 / 事件 / dispose
 支撑              utils（纯函数）        buildOption / deepAssign / state-machine / update-strategy / sequencer / validate
 支撑              theme / types         主题 token schema / 数据合同与配置类型

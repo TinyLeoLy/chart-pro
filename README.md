@@ -30,8 +30,8 @@ chartPro/
 │   ├── types/          # 数据合同 / 配置类型 / 主题 schema
 │   └── index.ts        # 统一出口
 ├── tests/              # setup（echarts 模块级 mock / RO stub）+ 集成测试
-├── playground/         # 演示页（柱状/折线实践，未接入业务）
-├── docs/               # 使用文档 / 架构决策 / 文档站计划
+├── playground/         # 演示页（demo 单源复用 docs/demos/，经 @demos 别名引用）
+├── docs/               # 使用文档 / docs/demos demo 单源 / 架构决策 / 文档站计划
 ├── reference/chart/    # 旧版 src/chart 包快照，仅供实现参考（不参与构建/测试/类型检查）
 └── skill/              # AI 使用技能（SKILL.md）
 ```

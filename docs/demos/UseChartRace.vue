@@ -1,4 +1,4 @@
-<!-- useChart 逃生舱：applyData 内置请求时序，慢接口响应自动丢弃 -->
+<!-- useChart 命令式入口：applyData 内置请求时序，慢接口响应自动丢弃 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">

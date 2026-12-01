@@ -12,7 +12,11 @@
 		"esModuleInterop": true,
 		"isolatedModules": true,
 		"useDefineForClassFields": true,
-		"types": ["node", "vite/client"]
+		"types": ["node", "vite/client"],
+		"baseUrl": ".",
+		"paths": {
+			"@demos/*": ["docs/demos/*"]
+		}
 	},
 	"include": [
 		"src/**/*.ts",
@@ -20,6 +24,9 @@
 		"tests/**/*.ts",
 		"playground/**/*.ts",
 		"playground/**/*.vue",
+		"docs/demos/**/*.vue",
+		"docs/.vitepress/theme/**/*.ts",
+		"docs/.vitepress/theme/**/*.vue",
 		"vitest.config.ts"
 	]
 }

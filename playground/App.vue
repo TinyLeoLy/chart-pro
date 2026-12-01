@@ -36,26 +36,27 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import BarBasicDemo from './demos/BarBasicDemo.vue';
-import LineDimensionDemo from './demos/LineDimensionDemo.vue';
-import BarZoomDemo from './demos/BarZoomDemo.vue';
-import SeriesOptionsDemo from './demos/SeriesOptionsDemo.vue';
-import GradientDemo from './demos/GradientDemo.vue';
-import RawModeDemo from './demos/RawModeDemo.vue';
-import RegisterDemo from './demos/RegisterDemo.vue';
-import PieDemo from './demos/PieDemo.vue';
-import DonutSummaryDemo from './demos/DonutSummaryDemo.vue';
-import RadarDemo from './demos/RadarDemo.vue';
-import HeatmapDemo from './demos/HeatmapDemo.vue';
-import TreemapDemo from './demos/TreemapDemo.vue';
-import StateThemeDemo from './demos/StateThemeDemo.vue';
-import UseChartDemo from './demos/UseChartDemo.vue';
-import RuntimeConfigDemo from './demos/RuntimeConfigDemo.vue';
-import TooltipFormatterDemo from './demos/TooltipFormatterDemo.vue';
-import LegendToggleDemo from './demos/LegendToggleDemo.vue';
-import GetInstanceDemo from './demos/GetInstanceDemo.vue';
-import LegendIconsDemo from './demos/LegendIconsDemo.vue';
-import HiddenTabDemo from './demos/HiddenTabDemo.vue';
+// demo 单源在 docs/demos/（与文档站共用同一份文件，禁止复制副本），@demos 由 vite.config alias 指向
+import BarBasicDemo from '@demos/BarBasic.vue';
+import LineDimensionDemo from '@demos/LineDimension.vue';
+import BarZoomDemo from '@demos/BarZoom.vue';
+import SeriesOptionsDemo from '@demos/SeriesOptionsMixed.vue';
+import GradientDemo from '@demos/Gradient.vue';
+import RawModeDemo from '@demos/RawMode.vue';
+import RegisterDemo from '@demos/RegisterExtend.vue';
+import PieDemo from '@demos/PieRingToggle.vue';
+import DonutSummaryDemo from '@demos/DonutSummary.vue';
+import RadarDemo from '@demos/Radar.vue';
+import HeatmapDemo from '@demos/Heatmap.vue';
+import TreemapDemo from '@demos/Treemap.vue';
+import StateThemeDemo from '@demos/ThreeStates.vue';
+import UseChartDemo from '@demos/UseChartRace.vue';
+import RuntimeConfigDemo from '@demos/UseChartRuntimeConfig.vue';
+import TooltipFormatterDemo from '@demos/TooltipFormatter.vue';
+import LegendToggleDemo from '@demos/LegendToggle.vue';
+import GetInstanceDemo from '@demos/GetInstance.vue';
+import LegendIconsDemo from '@demos/LegendIcons.vue';
+import HiddenTabDemo from '@demos/HiddenTab.vue';
 
 const theme = ref<'light' | 'dark'>('light');
 const toggleTheme = () => {

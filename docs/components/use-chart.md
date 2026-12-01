@@ -1,4 +1,4 @@
-# useChart 逃生舱
+# useChart
 
 useChart 是命令式入口，约占全部场景的 10%，适合需要主动编排取数节奏、或与其他命令式逻辑深度协作的情况：
 
@@ -16,6 +16,8 @@ chart.resize();                               // 手动同步尺寸
 // 原生实例：chart.instance.value?.getChart()（未 init 时为 undefined/null）
 // 卸载自动 dispose；loading 状态由 chart.loading 驱动（applyData 自动维护）
 ```
+
+## applyData 竞态控制
 
 `applyData` 内置请求时序控制：先点「慢请求(1.5s)」再立刻点「快请求(0.3s)」，慢的旧响应到达后会被自动丢弃，图表最终呈现最后一次点击对应的数据：
 
