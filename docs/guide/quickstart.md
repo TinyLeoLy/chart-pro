@@ -1,18 +1,24 @@
 # 快速上手
 
-> 本文档与组件能力同步迭代：新增 props / 事件 / 图表类型时，同步更新对应表格与示例。
+本页介绍安装、渲染图表与基础定制三个步骤，深度定制、主题扩展等进阶内容见文末指引。
 
-chartPro 的核心用法：**数据合同 + 配置直通**。业务只负责把后端数据转成合同形状，样式定制写原生 echarts 字段。
+## 1. 安装
+
+chartPro 以源码目录交付（无 npm 包），拷贝 `chartPro/` 到宿主项目，安装 peer 依赖即可：
+
+```bash
+npm install vue@^3.2 echarts@^5
+```
+
+包内只使用相对导入，不依赖宿主别名；样式全部内联，无外部 CSS 依赖。
+
+## 2. 渲染图表
+
+只需传 `type` 和 `data` 两个 props，loading、空态、主题切换、容器自适应都已内置：
 
 ```vue
 <template>
-	<ChartPro
-		type="bar"
-		:data="chartData"
-		:loading="loading"
-		:config="{ yAxis: { name: '（次）' } }"
-		@legendselectchanged="onLegendChange"
-	/>
+	<ChartPro type="bar" :data="chartData" />
 </template>
 
 <script setup lang="ts">
@@ -20,29 +26,44 @@ import { ref } from 'vue';
 import { ChartPro } from '@/chartPro/src';
 import type { CategoryChartData } from '@/chartPro/src';
 
-const loading = ref(false);
-const chartData = ref<CategoryChartData>({ x: [], series: [] });
-
-// ① 适配函数：把「本项目」的后端返回转换为数据合同（项目私有，库不感知后端格式）
-const toChartData = (resp: { labels?: string[]; names?: string[]; values?: number[][] }): CategoryChartData => ({
-	x: resp.labels ?? [],
-	series: (resp.names ?? []).map((name, i) => ({ name, values: resp.values?.[i] ?? [] })),
+const chartData = ref<CategoryChartData>({
+	x: ['1月', '2月', '3月', '4月'],
+	series: [{ name: '销售额', values: [120, 200, 150, 180] }],
 });
-
-// ② 取数：loading 声明式驱动，改 data 即重渲染（tab/筛选场景请配合时序控制，见「常见场景」）
-const fetch = async () => {
-	loading.value = true;
-	try {
-		chartData.value = toChartData(await api());
-	} finally {
-		loading.value = false;
-	}
-};
 </script>
 ```
 
+<DemoContainer src="./demos/BarBasic.vue" />
+
+chartPro 用「数据合同」约定数据的形状（`x` + `series`）：每种图表类型对应一种形状，与后端格式解耦。完整定义见[基础概念](/guide/concepts)。
+
+## 3. 基础定制
+
+整图样式写在 `config` 中（原生 echarts 字段直通，预设打底），传入即生效：
+
+```vue
+<ChartPro
+	type="bar"
+	:data="chartData"
+	:config="{ yAxis: { name: '（万元）' }, legend: { top: 10 } }"
+/>
+```
+
+数据变化时图表自动重渲染，业务侧不需要操作图表实例：
+
+- 更换 `data` 后图表自动更新，序列数量增减自愈、无残留；
+- 取数期间传 `:loading="true"`，显示加载遮罩；
+- 数据为空时自动展示空态遮罩。
+
+如果后端数据格式与合同不一致，可以写一个项目私有的适配函数，将其转换为合同形状（见[基础概念 · 适配函数模式](/guide/concepts#与后端解耦-适配函数模式)）。
+
 ## 下一步
 
-- [数据合同](/guide/data-contract)——各图表类型的数据形状与空态规则
-- [ChartPro 组件](/components/chart-pro)——Props / Events / config 约定
-- [常见场景](/guide/scenarios)——tab 切换、dataZoom、序列定制、raw 模式等
+| 我想… | 去哪 |
+| --- | --- |
+| 看看能画什么图 | [图表示例](/guide/gallery) |
+| 理解数据合同 / 配置分层 / 状态管理 | [基础概念](/guide/concepts) |
+| 查 props / 事件参数 | [ChartPro 组件](/components/chart-pro) |
+| 学 tab 切换 / dataZoom / 状态切换 | [交互场景](/guide/scenarios) |
+| 序列样式 / tooltip / raw 模式 | [深度定制](/guide/customization) |
+| 命令式编排取数、运行期改配置 | [useChart](/components/use-chart) |

@@ -1,4 +1,5 @@
 import DefaultTheme from 'vitepress/theme';
+import './custom.css';
 import ApiTable from './components/ApiTable.vue';
 import DemoContainer from './components/DemoContainer.vue';
 

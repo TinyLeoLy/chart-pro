@@ -5,6 +5,7 @@
 - src 按文件名在 docs/demos/ 下定位 demo 组件（相对写法随意，取 basename 匹配）；
 - 渲染态自动跟随站点暗色模式（demo 声明 theme?: string prop 即可接收 light/dark 切换）；
 - 源码区默认折叠，展开后与渲染同屏（element-plus 同款交互）；
+- 源码区 UI：文件名 chip + 复制按钮 + shiki 语法高亮（首次展开动态加载，双主题跟随站点暗色）；
 - demo 与 playground/demos 共用 mock 数据（相对导入 playground/mock-data）。
 -->
 <template>
@@ -16,11 +17,28 @@
 			</p>
 		</div>
 		<div class="demo-block__source">
-			<button class="demo-block__toggle" type="button" @click="expanded = !expanded">
-				<span class="demo-block__arrow" :class="{ 'is-open': expanded }">▸</span>
-				{{ expanded ? '收起源码' : '查看源码' }}
+			<button
+				class="demo-block__toggle"
+				type="button"
+				:aria-expanded="expanded"
+				@click="toggle"
+			>
+				<span class="demo-block__arrow" :class="{ 'is-open': expanded }" />
+				<span class="demo-block__file">{{ fileName }}</span>
+				<span class="demo-block__toggle-text">{{ expanded ? '收起源码' : '查看源码' }}</span>
 			</button>
-			<pre v-show="expanded" class="demo-block__code"><code>{{ source }}</code></pre>
+			<div class="demo-block__panel" :class="{ 'is-open': expanded }">
+				<div class="demo-block__panel-inner">
+					<div class="demo-block__toolbar">
+						<button class="demo-block__copy" type="button" @click="copySource">
+							{{ copied ? '已复制' : '复制源码' }}
+						</button>
+					</div>
+					<!-- 高亮就绪前先展示明文，避免闪空 -->
+					<div v-if="codeHtml" class="demo-block__code" v-html="codeHtml" />
+					<pre v-else class="demo-block__code"><code>{{ source }}</code></pre>
+				</div>
+			</div>
 		</div>
 	</div>
 </template>
@@ -59,15 +77,95 @@ const source = computed(() => {
 const { isDark } = useData();
 const chartTheme = computed(() => (isDark.value ? 'dark' : 'light'));
 
+// ===== 源码区：shiki 双主题懒高亮 =====
+// 细粒度加载（shiki/core + JS 引擎 + 仅 vue 语言与两个 github 主题），
+// 避免完整版 shiki 把全部语言 grammar 打进构建产物。
+// 双主题输出 CSS 变量，html.dark 下自动切换（见样式区全局段）。
+// highlighter 单例缓存：所有 demo 共享一次加载。
+let highlighterPromise: Promise<{
+	codeToHtml: (code: string, options: any) => string;
+}> | null = null;
+
+const getHighlighter = () => {
+	highlighterPromise ??= Promise.all([
+		import('shiki/core'),
+		import('shiki/engine/javascript'),		import('@shikijs/themes/github-light'),
+		import('@shikijs/themes/github-dark'),
+		import('@shikijs/langs/vue'),
+	]).then(
+		([
+			{ createHighlighterCore },
+			{ createJavaScriptRegexEngine },
+			{ default: light },
+			{ default: dark },
+			{ default: vue },
+		]) =>
+			createHighlighterCore({
+				themes: [light, dark],
+				langs: [vue],
+				engine: createJavaScriptRegexEngine(),
+			}),
+	);
+	return highlighterPromise;
+};
+
 const expanded = ref(false);
+const codeHtml = ref('');
+const highlighted = ref(false);
+
+const highlight = async () => {
+	if (highlighted.value || !source.value) return;
+	highlighted.value = true;
+	try {
+		const { codeToHtml } = await getHighlighter();
+		codeHtml.value = codeToHtml(source.value, {
+			lang: 'vue',
+			themes: { light: 'github-light', dark: 'github-dark' },
+		});
+	} catch (err) {
+		// 加载失败时保持明文 fallback，并输出原因便于排查
+		console.warn('[DemoContainer] shiki 高亮加载失败，源码以明文展示：', err);
+	}
+};
+
+const toggle = () => {
+	expanded.value = !expanded.value;
+	if (expanded.value) highlight();
+};
+
+// ===== 复制 =====
+const copied = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+const copySource = async () => {
+	if (!source.value) return;
+	try {
+		await navigator.clipboard.writeText(source.value);
+		copied.value = true;
+		clearTimeout(copiedTimer);
+		copiedTimer = setTimeout(() => (copied.value = false), 2000);
+	} catch {
+		// 剪贴板不可用（非安全上下文等）时静默失败
+	}
+};
 </script>
 
 <style scoped>
 .demo-block {
-	border: 1px solid var(--vp-c-border);
-	border-radius: 8px;
+	border: 1px solid var(--vp-c-divider);
+	border-radius: 12px;
 	margin: 16px 0;
 	overflow: hidden;
+	transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.demo-block:hover {
+	border-color: var(--vp-c-brand-soft);
+	box-shadow: 0 4px 16px rgba(91, 95, 232, 0.08);
+}
+
+.dark .demo-block:hover {
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
 .demo-block__render {
@@ -85,20 +183,21 @@ const expanded = ref(false);
 }
 
 .demo-block__source {
-	border-top: 1px solid var(--vp-c-border);
+	border-top: 1px solid var(--vp-c-divider);
 }
 
 .demo-block__toggle {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: 8px;
 	width: 100%;
-	padding: 8px 16px;
+	padding: 10px 16px;
 	border: none;
 	background: transparent;
 	color: var(--vp-c-text-2);
 	font-size: 13px;
 	cursor: pointer;
+	transition: background-color 0.2s, color 0.2s;
 }
 
 .demo-block__toggle:hover {
@@ -106,24 +205,104 @@ const expanded = ref(false);
 	background: var(--vp-c-default-soft);
 }
 
+/* chevron：CSS 绘制，展开时右向转下向 */
 .demo-block__arrow {
-	display: inline-block;
+	flex-shrink: 0;
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: rotate(-45deg);
 	transition: transform 0.2s;
-	font-size: 12px;
+	margin-right: 2px;
 }
 
 .demo-block__arrow.is-open {
-	transform: rotate(90deg);
+	transform: rotate(45deg);
+}
+
+/* 文件名 chip */
+.demo-block__file {
+	padding: 1px 8px;
+	border-radius: 5px;
+	background: var(--vp-c-default-soft);
+	font-family: var(--vp-font-family-mono);
+	font-size: 12px;
+	color: var(--vp-c-text-1);
+}
+
+.demo-block__toggle-text {
+	margin-left: auto;
+}
+
+/* 展开动画：grid 0fr → 1fr */
+.demo-block__panel {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.25s ease-out;
+}
+
+.demo-block__panel.is-open {
+	grid-template-rows: 1fr;
+}
+
+.demo-block__panel-inner {
+	overflow: hidden;
+	min-height: 0;
+}
+
+.demo-block__toolbar {
+	display: flex;
+	justify-content: flex-end;
+	padding: 8px 16px 0;
+	background: var(--vp-c-bg-soft);
+}
+
+.demo-block__copy {
+	padding: 2px 10px;
+	border: 1px solid var(--vp-c-divider);
+	border-radius: 6px;
+	background: var(--vp-c-bg);
+	color: var(--vp-c-text-2);
+	font-size: 12px;
+	cursor: pointer;
+	transition: color 0.2s, border-color 0.2s;
+}
+
+.demo-block__copy:hover {
+	color: var(--vp-c-brand-1);
+	border-color: var(--vp-c-brand-1);
 }
 
 .demo-block__code {
 	margin: 0;
-	padding: 16px;
+	padding: 12px 16px 16px;
 	max-height: 480px;
 	overflow: auto;
 	font-size: 13px;
 	line-height: 1.6;
 	background: var(--vp-c-bg-soft);
-	border-top: 1px solid var(--vp-c-border);
+	/* demo 源码为 tab 缩进，收紧显示宽度（默认 8 过大） */
+	tab-size: 2;
+}
+
+/* shiki 输出的 pre 内边距对齐（覆盖 shiki 默认 padding） */
+.demo-block__code :deep(pre),
+.demo-block__code:deep(pre) {
+	margin: 0;
+	padding: 0;
+	background: transparent !important;
+}
+</style>
+
+<style>
+/* shiki 双主题：暗色模式下切换到 dark 主题 CSS 变量（shiki dual-theme 官方用法） */
+.dark .shiki,
+.dark .shiki span {
+	color: var(--shiki-dark) !important;
+	background-color: transparent !important;
+	font-style: var(--shiki-dark-font-style) !important;
+	font-weight: var(--shiki-dark-font-weight) !important;
+	text-decoration: var(--shiki-dark-text-decoration) !important;
 }
 </style>

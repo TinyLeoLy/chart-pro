@@ -1,6 +1,6 @@
 # 主题与扩展
 
-内置 `light` / `dark` 两套主题，`registerTheme` 可注册业务主题。token 即文档——每个字段的含义与默认值如下。
+内置 `light` / `dark` 两套主题，也可通过 `registerTheme` 注册业务主题。各 token 字段的含义与默认值如下。
 
 ## 注册自定义主题
 
@@ -30,17 +30,26 @@ registerTheme('brand', {
 
 ## 切换主题
 
-`<ChartPro :theme="isDark ? 'dark' : 'light'" ... />` 运行时切换，不重建实例；`useChart` 对应 `setTheme(name)`。
+通过 `<ChartPro :theme="isDark ? 'dark' : 'light'" ... />` 可在运行时切换主题，切换过程不会重建实例；`useChart` 对应 `setTheme(name)`。
 
 ## token 说明
 
 | token | 用途 |
 | --- | --- |
 | `palette` | 序列调色板（非空数组，业务未显式声明序列色时按序注入） |
-| `legendTextColor` / `legendIconBorderColor` | 图例文字 / icon 描边色 |
-| `axisLabelColor` / `axisNameColor` / `axisLineColor` | 坐标轴标签、轴名、轴线 |
-| `seriesLabelColor` | 数据标签与引导线（当前用于饼图） |
-| `splitLineColor` | 分隔线 |
-| `tooltipBgColor` / `tooltipTextColor` / `tooltipBorderColor` / `tooltipExtraCssText` | tooltip 浮层底色、文字、边框与额外 CSS（阴影） |
-| `emptyBgColor` / `emptyTextColor` | 空态遮罩底色与文案 |
-| `loadingColor` / `loadingTextColor` / `loadingMaskColor` | loading 遮罩 spinner、文案与底色 |
+| `legendTextColor` | 图例文字颜色 |
+| `legendIconBorderColor` | 图例 icon 描边色 |
+| `axisLabelColor` | 坐标轴标签颜色 |
+| `axisNameColor` | 坐标轴名称颜色 |
+| `axisLineColor` | 坐标轴轴线颜色 |
+| `seriesLabelColor` | 数据标签与引导线颜色（当前用于饼图） |
+| `splitLineColor` | 分隔线颜色 |
+| `tooltipBgColor` | tooltip 浮层底色 |
+| `tooltipTextColor` | tooltip 文字颜色 |
+| `tooltipBorderColor` | tooltip 边框颜色 |
+| `tooltipExtraCssText` | tooltip 浮层额外 CSS（阴影） |
+| `emptyBgColor` | 空态遮罩底色 |
+| `emptyTextColor` | 空态遮罩文案颜色 |
+| `loadingColor` | loading 遮罩 spinner 颜色 |
+| `loadingTextColor` | loading 遮罩文案颜色 |
+| `loadingMaskColor` | loading 遮罩底色 |

@@ -1,6 +1,6 @@
 # useChart 逃生舱
 
-命令式入口，适合需要主动编排取数节奏、与其他命令式逻辑深度协作的场景（约 10% 场景）：
+useChart 是命令式入口，约占全部场景的 10%，适合需要主动编排取数节奏、或与其他命令式逻辑深度协作的情况：
 
 ```ts
 const chart = useChart({ type: 'bar', config: { yAxis: { name: '（万）' } } });
@@ -17,13 +17,13 @@ chart.resize();                               // 手动同步尺寸
 // 卸载自动 dispose；loading 状态由 chart.loading 驱动（applyData 自动维护）
 ```
 
-`applyData` 内置请求时序控制：先点「慢请求(1.5s)」再立刻点「快请求(0.3s)」，慢的旧响应到达后被自动丢弃，图表始终呈现最后一次点击的数据——
+`applyData` 内置请求时序控制：先点「慢请求(1.5s)」再立刻点「快请求(0.3s)」，慢的旧响应到达后会被自动丢弃，图表最终呈现最后一次点击对应的数据：
 
 <DemoContainer src="./demos/UseChartRace.vue" />
 
 ## config / seriesOptions 快照语义
 
-创建期入参作为初始快照（与入参对象隔离引用），运行期通过 setter 更新并自动重建 option——
+创建期入参作为初始快照（与入参对象隔离引用）；运行期通过 setter 更新，组件会自动重建 option：
 
 ```ts
 chart.setConfig({ yAxis: { name: '（个）' } });   // 增量合并：只改轴名，grid 等已设字段保留
@@ -35,12 +35,12 @@ chart.resetConfig({ tooltip: { trigger: 'item' } }); // 传参 = 整体替换快
 chart.resetSeriesOptions();                       // 同上，对应序列注入快照
 ```
 
-- `setXxx` 传增量（未提及 = 保留），`resetXxx` 传全量（不传 = 回创建期）；要「换掉一部分、保留其余」时先增量后按需 reset；
-- 删除只能显式传 `null`——增量里「没提」永远表示保留，不存在隐式清除；
+- `setXxx` 接收增量，未提及的字段保留；`resetXxx` 接收全量，不传参数则回滚到创建期快照。需要换掉一部分、保留其余时，先增量更新，再按需调用 reset。
+- 删除只能显式传 `null`：增量中未提及的字段按保留处理，框架不做隐式清除；
 - seriesOptions 的键按数据合同的 `key ?? name` 解析：数据声明了 `key` 就用 key 寻址（推荐英文标识，业务代码不出现中文键），未声明回退 name（向后兼容）；
 - 注入切换序列类型（如 `{ type: 'line' }`）时，原类型专属字段（如 barMaxWidth）会随快照残留（无害但脏），要干净切换先 `setSeriesOptions({ 该序列键: null })` 再重注。
 
-下方示例把快照语义走一遍：改轴名后开关缩放条（轴名不丢）、`null` 显式删除、序列柱→线互切、reset 回滚创建期——
+下方示例演示了上述快照语义：修改轴名后开关缩放条（轴名不会丢失）、用 `null` 显式删除、序列在柱状图与折线图之间互切、reset 回滚到创建期配置：
 
 <DemoContainer src="./demos/UseChartRuntimeConfig.vue" />
 

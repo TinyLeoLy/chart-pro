@@ -1,30 +1,56 @@
 import { defineConfig } from 'vitepress';
 
 /**
- * chartPro 文档站配置（docs-plan.md P1 骨架 + P3 版本化）。
- * 导航：指南 / 组件 / 主题 / 更新日志 + 版本下拉（破坏性版本时按 changelog 页流程启用 rewrites 快照）。
+ * chartPro 文档站配置（docs-plan.md P1 骨架 + P3 版本化 + 信息架构改版）。
+ * 信息架构三层：入门（快速上手/图表示例/基础概念）→ 组件（API 参考）→ 深入（场景/定制/主题/迁移）；
+ * 版本下拉（破坏性版本时按 changelog 页流程启用 rewrites 快照）。
  */
 export default defineConfig({
-	title: 'chartPro',
+	title: 'ChartPro',
 	description: '基于 echarts 的 Vue3 声明式图表组件：数据合同 + 配置直通 + 三态管理 + 增删组件自愈',
 	lang: 'zh-CN',
 	cleanUrls: true,
+	head: [['link', { rel: 'icon', type: 'image/png', href: '/images/logo.png' }]],
 	themeConfig: {
+		search: {
+			provider: 'local',
+			options: {
+				// 关闭后关键词不写入 sessionStorage，弹窗关闭即清空（默认会跨次打开保留）
+				disableQueryPersistence: true,
+				translations: {
+					button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
+					modal: {
+						noResultsText: '没有找到相关结果',
+						resetButtonTitle: '清空关键词',
+						footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
+					},
+				},
+			},
+		},
+		logo: '/images/logo.png',
 		nav: [
-			{ text: '指南', link: '/guide/quickstart', activeMatch: '/guide/' },
+			{ text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },
 			{ text: '组件', link: '/components/chart-pro', activeMatch: '/components/' },
-			{ text: '主题', link: '/theme', activeMatch: '/theme' },
 			{ text: '更新日志', link: '/changelog', activeMatch: '/changelog' },
 			{ text: 'v0.1', items: [{ text: 'v0.1（当前）', link: '/' }] },
 		],
 		sidebar: {
 			'/guide/': [
 				{
-					text: '指南',
+					text: '入门',
 					items: [
+						{ text: '简介', link: '/guide/introduction' },
 						{ text: '快速上手', link: '/guide/quickstart' },
-						{ text: '数据合同', link: '/guide/data-contract' },
-						{ text: '常见场景', link: '/guide/scenarios' },
+						{ text: '图表示例', link: '/guide/gallery' },
+						{ text: '基础概念', link: '/guide/concepts' },
+					],
+				},
+				{
+					text: '深入',
+					items: [
+						{ text: '交互场景', link: '/guide/scenarios' },
+						{ text: '深度定制', link: '/guide/customization' },
+						{ text: '主题与扩展', link: '/guide/theme' },
 						{ text: '从旧 chart 包迁移', link: '/guide/migration' },
 					],
 				},
@@ -34,14 +60,8 @@ export default defineConfig({
 					text: '组件',
 					items: [
 						{ text: 'ChartPro 图表组件', link: '/components/chart-pro' },
-						{ text: 'useChart 逃生舱', link: '/components/use-chart' },
+						{ text: 'useChart', link: '/components/use-chart' },
 					],
-				},
-			],
-			'/theme': [
-				{
-					text: '主题',
-					items: [{ text: '主题与扩展', link: '/theme' }],
 				},
 			],
 		},

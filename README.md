@@ -63,8 +63,8 @@ npm run playground
 
 ## 更多文档
 
-- 文档站（VitePress）：`npm run docs:dev` 本地预览；入口 [docs/usage.md](./docs/usage.md) 为索引页
-- [docs/guide/](./docs/guide) — 快速上手 / 数据合同 / 常见场景 / 迁移参考
+- 文档站（VitePress）：`npm run docs:dev` 本地预览，信息架构三层：**入门**（快速上手 / 图表示例 / 基础概念）→ **组件**（API 参考）→ **深入**（交互场景 / 深度定制 / 主题 / 迁移）
+- [docs/guide/](./docs/guide) — 快速上手 / 图表示例 / 基础概念 / 交互场景 / 深度定制 / 主题 / 迁移参考
 - [docs/components/](./docs/components) — ChartPro 与 useChart 组件页
 - [docs/architecture.md](./docs/architecture.md) — 架构分层与关键决策记录
 - [docs/docs-plan.md](./docs/docs-plan.md) — element-plus 风格文档站实施计划

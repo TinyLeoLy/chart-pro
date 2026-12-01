@@ -128,7 +128,7 @@ await chart.applyData(() => fetchApi()); // 取数 + loading + 竞态控制一�
 3. **注册**：`src/core/echarts-setup.ts` 按需注册 echarts 组件（如 FunnelChart）；
 4. **测试**：同目录 `*.spec.ts`（合同校验/预设/构建/组件），`npm test` 全绿；防御性代码只校验系统边界（props/registerTheme），模块间信任 TS 类型；
 5. **demo**：`playground/demos/` 演示 + `docs/demos/` 文档示例（复用 `playground/mock-data.ts`）；
-6. **文档页**：`docs/guide/data-contract.md` 补合同形状；组件页 `<DemoContainer src="./demos/Xxx.vue" />` 接入示例；新增 props 时充实 `ChartPro.vue` 的 JSDoc 并跑 `npm run docs:api`（漏更新会被 `tests/unit/docs-api.spec.ts` 同步校验拦截）；
+6. **文档页**：`docs/guide/concepts.md` 补合同形状、`docs/guide/gallery.md` 补类型示例；组件页 `<DemoContainer src="./demos/Xxx.vue" />` 接入示例；新增 props 时充实 `ChartPro.vue` 的 JSDoc 并跑 `npm run docs:api`（漏更新会被 `tests/unit/docs-api.spec.ts` 同步校验拦截）；
 7. **skill 更新与回归**：更新本文件的相关类型/能力列举；`npm run coverage`（阈值 utils 95 / composables 90(分支 85) / components 75）+ `npm run typecheck` + `npm run docs:build`；`CHANGELOG.md`「未发布」段补一行。
 
 ## 文件地图
@@ -142,7 +142,7 @@ src/
 ├── theme/                      light / dark / registerTheme
 └── types/                      数据合同 / config 类型
 docs/（VitePress 文档站，npm run docs:dev）
-├── guide/                       快速上手 / 数据合同 / 常见场景 / 迁移对照
+├── guide/                       入门（快速上手/图表示例/基础概念）+ 深入（交互场景/深度定制/主题/迁移对照）
 ├── components/                  ChartPro 与 useChart 组件页（Props 表由 JSDoc 自动生成）
 ├── demos/                       文档站可运行示例（DemoContainer 按 demo 文件名接入）
 ├── changelog.md                 更新日志页（单源为仓库根 CHANGELOG.md）

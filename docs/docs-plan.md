@@ -50,6 +50,10 @@ chartPro/
 - 定稿「新增图表类型七步清单」（types → preset → 注册 → 测试 → demo → 文档页 → skill 更新），沉淀进 SKILL.md 供 AI/新人执行。
   - 落地：SKILL.md「修改库本身时」七步清单；SKILL.md 文件地图中指向 usage.md 的旧约定已更新为文档站结构。
 
+### 信息架构改版（已完成）
+
+用户反馈「新手吃力、分区混乱」后重组为三层：**入门**（快速上手重写为渐进路径 / 新增图表示例画廊 gallery / 新增基础概念 concepts，吸收合并 data-contract）/ **组件**（chart-pro API 参考化瘦身，深度用法移出）/ **深入**（scenarios 重定位为交互场景 / 新增深度定制 customization 收拢散落内容 / theme 并入 guide / 迁移）；usage.md 索引页退役删除（首页 + 导航即入口），README / SKILL.md 指向同步更新。
+
 ## 组件文档页模板（P1 起生效）
 
 ```md

@@ -10,6 +10,7 @@
 		</header>
 
 		<main class="page-body">
+			<BarBasicDemo :theme="theme" />
 			<LineDimensionDemo :theme="theme" />
 			<BarZoomDemo :theme="theme" />
 			<SeriesOptionsDemo :theme="theme" />
@@ -25,12 +26,17 @@
 			<UseChartDemo :theme="theme" />
 			<RuntimeConfigDemo :theme="theme" />
 			<TooltipFormatterDemo :theme="theme" />
+			<LegendToggleDemo :theme="theme" />
+			<GetInstanceDemo :theme="theme" />
+			<LegendIconsDemo :theme="theme" />
+			<HiddenTabDemo :theme="theme" />
 		</main>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import BarBasicDemo from './demos/BarBasicDemo.vue';
 import LineDimensionDemo from './demos/LineDimensionDemo.vue';
 import BarZoomDemo from './demos/BarZoomDemo.vue';
 import SeriesOptionsDemo from './demos/SeriesOptionsDemo.vue';
@@ -46,6 +52,10 @@ import StateThemeDemo from './demos/StateThemeDemo.vue';
 import UseChartDemo from './demos/UseChartDemo.vue';
 import RuntimeConfigDemo from './demos/RuntimeConfigDemo.vue';
 import TooltipFormatterDemo from './demos/TooltipFormatterDemo.vue';
+import LegendToggleDemo from './demos/LegendToggleDemo.vue';
+import GetInstanceDemo from './demos/GetInstanceDemo.vue';
+import LegendIconsDemo from './demos/LegendIconsDemo.vue';
+import HiddenTabDemo from './demos/HiddenTabDemo.vue';
 
 const theme = ref<'light' | 'dark'>('light');
 const toggleTheme = () => {
