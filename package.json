@@ -1,9 +1,9 @@
 {
 	"name": "chart-pro",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
 	"type": "module",
-	"description": "基于 echarts 的 Vue3 声明式图表组件：数据合同 + 配置直通 + 三态管理 + 增删组件自愈",
+	"description": "基于 echarts 的 Vue3 声明式图表组件：数据合同 + 配置直通 + 状态管理 + 增删组件自愈",
 	"main": "src/index.ts",
 	"scripts": {
 		"test": "vitest run",
