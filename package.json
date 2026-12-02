@@ -1,6 +1,6 @@
 {
 	"name": "chart-pro",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"private": true,
 	"type": "module",
 	"description": "基于 echarts 的 Vue3 声明式图表组件：数据格式 + 配置直通 + 状态管理 + 组件增删自动同步",

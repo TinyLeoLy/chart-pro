@@ -35,7 +35,7 @@ export default defineConfig({
 			{ text: '指南', link: '/guide/introduction', activeMatch: '/guide/' },
 			{ text: '组件', link: '/components/chart-pro', activeMatch: '/components/' },
 			{ text: '更新日志', link: '/changelog', activeMatch: '/changelog' },
-			{ text: 'v0.2', items: [{ text: 'v0.2（当前）', link: '/' }] },
+			{ text: 'v0.3', items: [{ text: 'v0.3（当前）', link: '/' }] },
 		],
 		sidebar: {
 			'/': [
