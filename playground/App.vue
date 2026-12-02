@@ -1,9 +1,9 @@
-<!-- chartPro playground：柱状图/折线图实践演示（未接入业务代码） -->
+<!-- ChartPro Playground：柱状图/折线图实践演示（未接入业务代码） -->
 <template>
 	<div class="page" :class="`page--${theme}`">
 		<header class="page-header">
 			<div>
-				<h1>chartPro Playground</h1>
+				<h1>ChartPro Playground</h1>
 				<p>声明式图表实践场：数据格式 + 配置直通 + 状态管理 + 增删自动同步 + 请求时序控制</p>
 			</div>
 			<button class="demo-btn" @click="toggleTheme">主题：{{ theme }}</button>

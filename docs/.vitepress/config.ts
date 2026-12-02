@@ -45,6 +45,7 @@ export default defineConfig({
 						{ text: '简介', link: '/guide/introduction' },
 						{ text: '快速上手', link: '/guide/quickstart' },
 						{ text: '图表示例', link: '/guide/gallery' },
+						{ text: '演练场', link: '/guide/playground' },
 					],
 				},
 				{

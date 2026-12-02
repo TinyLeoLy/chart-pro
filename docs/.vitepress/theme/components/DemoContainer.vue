@@ -17,16 +17,28 @@
 			</p>
 		</div>
 		<div class="demo-block__source">
-			<button
-				class="demo-block__toggle"
-				type="button"
-				:aria-expanded="expanded"
-				@click="toggle"
-			>
-				<span class="demo-block__arrow" :class="{ 'is-open': expanded }" />
-				<span class="demo-block__file">{{ fileName }}</span>
-				<span class="demo-block__toggle-text">{{ expanded ? '收起源码' : '查看源码' }}</span>
-			</button>
+			<div class="demo-block__head">
+				<button
+					class="demo-block__toggle"
+					type="button"
+					:aria-expanded="expanded"
+					@click="toggle"
+				>
+					<span class="demo-block__arrow" :class="{ 'is-open': expanded }" />
+					<span class="demo-block__file">{{ fileName }}</span>
+					<span class="demo-block__toggle-text">{{ expanded ? '收起源码' : '查看源码' }}</span>
+				</button>
+				<!-- 演练场入口：仅纯展示型 demo（有对应演练场模板）显示，新 tab 打开独立编辑页 -->
+				<a
+					v-if="playgroundHref"
+					class="demo-block__playground"
+					:href="playgroundHref"
+					target="_blank"
+					rel="noopener"
+				>
+					在演练场编辑
+				</a>
+			</div>
 			<div class="demo-block__panel" :class="{ 'is-open': expanded }">
 				<div class="demo-block__panel-inner">
 					<div class="demo-block__toolbar">
@@ -46,6 +58,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { useData } from 'vitepress';
+import { demoTemplateMap } from './playground-templates';
 
 // glob 双通道：异步组件（渲染用，按需加载）+ raw 文本（源码展示，构建期内联）。
 // 相对路径：本组件位于 docs/.vitepress/theme/components/，向上 3 级到 docs/，
@@ -61,6 +74,12 @@ const props = defineProps<{ src: string }>();
 
 // src 只按文件名定位，md 中 ./demos/BarBasic.vue、../demos/BarBasic.vue 等写法均可
 const fileName = computed(() => props.src.split('/').pop() ?? props.src);
+
+// 演练场入口：demo 名命中演练场模板映射时，跳转 /guide/playground?t=<模板id>（新 tab 打开独立编辑页）
+const playgroundHref = computed(() => {
+	const tplId = demoTemplateMap[fileName.value.replace(/\.vue$/, '')];
+	return tplId ? `/guide/playground?t=${tplId}` : '';
+});
 const findKey = (keys: string[]): string | undefined =>
 	keys.find((key) => key.endsWith(`/${fileName.value}`));
 
@@ -186,11 +205,20 @@ const copySource = async () => {
 	border-top: 1px solid var(--vp-c-divider);
 }
 
+/* 操作行：toggle 按钮占满剩余宽度，演练场入口固定在右 */
+.demo-block__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-right: 16px;
+}
+
 .demo-block__toggle {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	width: 100%;
+	flex: 1;
+	min-width: 0;
 	padding: 10px 16px;
 	border: none;
 	background: transparent;
@@ -233,6 +261,25 @@ const copySource = async () => {
 
 .demo-block__toggle-text {
 	margin-left: auto;
+}
+
+/* 演练场编辑入口（链接）：与复制按钮同款底子，文字用主题色标识可跳转 */
+.demo-block__playground {
+	flex-shrink: 0;
+	padding: 3px 10px;
+	border: 1px solid var(--vp-c-divider);
+	border-radius: 6px;
+	background: var(--vp-c-bg);
+	color: var(--vp-c-brand-1);
+	font-size: 12px;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: border-color 0.2s, background-color 0.2s;
+}
+
+.demo-block__playground:hover {
+	border-color: var(--vp-c-brand-1);
+	color: var(--vp-c-brand-2);
 }
 
 /* 展开动画：grid 0fr → 1fr */

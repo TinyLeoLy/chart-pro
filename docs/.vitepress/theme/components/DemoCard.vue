@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /**
  * 示例总览单卡片：真实 demo 组件懒加载渲染（与落地页 DemoContainer 的渲染区同款交互），
- * 不带源码区；卡片本身不可点，仅底部来源行链接到示例所在的落地页章节。
+ * 不带源码区；卡片本身不可点，底部来源行链接到示例所在的落地页章节；
+ * 纯展示型 demo（命中演练场模板映射）另提供「在演练场编辑」入口，新 tab 打开。
  * demo 名与描述由 examples.md 的 ### 标题与正文提供（进右侧 outline 目录），
  * 来源行由 gen-demos.mjs 生成进 examples.md。
  */
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useData } from 'vitepress';
+import { demoTemplateMap } from './playground-templates';
 
 const props = defineProps<{
 	/** demo 名（与 docs/demos 文件名一致，按名定位组件） */
@@ -51,6 +53,12 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect());
 
 const target = computed(() => (props.page ? props.page + props.anchor : ''));
+
+// 演练场入口：demo 名命中演练场模板映射（纯展示型 demo）时显示，新 tab 打开独立编辑页
+const playgroundHref = computed(() => {
+	const tplId = demoTemplateMap[props.name];
+	return tplId ? `/guide/playground?t=${tplId}` : '';
+});
 </script>
 
 <template>
@@ -61,9 +69,20 @@ const target = computed(() => (props.page ? props.page + props.anchor : ''));
 				未找到示例 <code>{{ name }}.vue</code>（请在 docs/demos/ 下创建对应组件）
 			</p>
 		</div>
-		<div v-if="where" class="demo-card__where">
-			<a v-if="target" class="demo-card__link" :href="target">{{ where }}</a>
-			<span v-else>{{ where }}</span>
+		<div v-if="where || playgroundHref" class="demo-card__where">
+			<span v-if="where" class="demo-card__source">
+				<a v-if="target" class="demo-card__link" :href="target">{{ where }}</a>
+				<span v-else>{{ where }}</span>
+			</span>
+			<a
+				v-if="playgroundHref"
+				class="demo-card__playground"
+				:href="playgroundHref"
+				target="_blank"
+				rel="noopener"
+			>
+				在演练场编辑
+			</a>
 		</div>
 	</div>
 </template>
@@ -100,10 +119,36 @@ const target = computed(() => (props.page ? props.page + props.anchor : ''));
 }
 
 .demo-card__where {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 	padding: 10px 14px;
 	border-top: 1px solid var(--vp-c-divider);
 	font-size: 12px;
 	color: var(--vp-c-text-3);
+}
+
+.demo-card__source {
+	min-width: 0;
+}
+
+/* 演练场入口（与 DemoContainer 的入口同款 chip）：主题色文字标识可跳转 */
+.demo-card__playground {
+	flex-shrink: 0;
+	padding: 2px 10px;
+	border: 1px solid var(--vp-c-divider);
+	border-radius: 6px;
+	background: var(--vp-c-bg);
+	color: var(--vp-c-brand-1);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: border-color 0.2s;
+}
+
+.demo-card__playground:hover {
+	border-color: var(--vp-c-brand-1);
+	color: var(--vp-c-brand-2);
 }
 
 .demo-card__link {
