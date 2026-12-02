@@ -37,9 +37,9 @@ export const CHART_EVENTS = [
 export type TChartEventName = (typeof CHART_EVENTS)[number];
 
 /**
- * 图表运行模式（配置通道四档封顶，见 docs/architecture.md D8）：
- * - 'contract'（默认）：数据合同驱动，seriesOptions/config 提供原生定制；
- * - 'raw'：专家接管——跳过数据合同生成，config 即 option 本体
+ * 图表运行模式（配置分层，见 docs/architecture.md D8）：
+ * - 'contract'（默认）：数据格式驱动，seriesOptions/config 提供原生定制；
+ * - 'raw'：专家接管——跳过数据格式生成，config 即 option 本体
  *   （dataset / encode / transform / renderItem 场景），预设与主题仍打底。
  */
 export type TChartMode = 'contract' | 'raw';

@@ -134,7 +134,7 @@
 			"name": "ThreeStates",
 			"file": "ThreeStates.vue",
 			"group": "状态与布局",
-			"description": "三态与容器自适应：loading/空态声明式切换 + 拖动滑杆验证 ResizeObserver 自愈",
+			"description": "三态与容器自适应：loading/空态声明式切换 + 拖动滑杆验证 ResizeObserver 自动恢复",
 			"page": "/guide/scenarios",
 			"pageTitle": "交互场景",
 			"section": "状态切换与自定义 loading 遮罩",

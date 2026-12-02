@@ -3,7 +3,7 @@
  *
  * 分层约定（见 docs/architecture.md）：
  * - 日常业务：ChartPro 组件（props 单向，覆盖 90% 场景）；
- * - 命令式/复杂编排：useChart（逃生舱）；
+ * - 命令式/复杂编排：useChart（命令式入口）；
  * - 极端定制：ChartEngine（底层引擎，通常不直接使用）。
  */
 export { default as ChartPro } from './components/ChartPro.vue';

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitepress';
  */
 export default defineConfig({
 	title: 'ChartPro',
-	description: '基于 echarts 的 Vue3 声明式图表组件：数据合同 + 配置直通 + 三态管理 + 增删组件自愈',
+	description: '基于 echarts 的 Vue3 声明式图表组件：数据格式 + 配置直通 + 状态管理 + 组件增删自动同步',
 	lang: 'zh-CN',
 	cleanUrls: true,
 	head: [['link', { rel: 'icon', type: 'image/png', href: '/images/logo.png' }]],

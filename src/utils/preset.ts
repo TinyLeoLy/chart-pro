@@ -73,7 +73,7 @@ const piePreset = (tokens: TThemeTokens): ChartPreset => ({
 });
 
 /**
- * 雷达图预设：radar 组件的 indicator 由数据合同注入
+ * 雷达图预设：radar 组件的 indicator 由数据格式注入
  * @param tokens 主题 token
  */
 const radarPreset = (tokens: TThemeTokens): ChartPreset => ({

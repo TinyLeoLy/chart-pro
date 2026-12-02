@@ -1,10 +1,10 @@
 # 基础概念
 
-本页解释 chartPro 的三个设计决策：数据如何进入组件（数据合同）、样式如何配置（配置分层）、状态如何管理（loading / 空态 / 图表互斥）。查具体 props / 事件参数请看 [ChartPro 组件](/components/chart-pro)。
+本页解释 chartPro 的三个设计决策：数据如何进入组件（数据格式）、样式如何配置（配置分层）、状态如何管理（loading / 空态 / 图表互斥）。查具体 props / 事件参数请看 [ChartPro 组件](/components/chart-pro)。
 
-## 数据合同（ChartData）
+## 数据格式（ChartData）
 
-数据合同是业务与图表库之间唯一的数据接口，与后端格式解耦。每种图表类型对应一种形状：
+数据格式是业务与图表库之间唯一的数据接口，与后端格式解耦。每种图表类型对应一种形状：
 
 | type | 合同形状 | 说明 |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ chart.setSeriesData('revenue', [60, 82, 70]);
 
 | 层级 | 管什么 | 寻址方式 | 对应 echarts 概念 |
 | --- | --- | --- | --- |
-| `data` | 数据是什么 | 数据合同 | series[].data / xAxis.data |
+| `data` | 数据是什么 | 数据格式 | series[].data / xAxis.data |
 | `series-options` | 每条序列怎么画 | 按序列寻址键（key ?? name） | `series[i]`（i 会变，名字/key 不会） |
 | `config` | 整图怎么配 | 顶层字段 | option 顶层 |
 | `mode="raw"` | 完全接管 | — | 就是在写 echarts |
@@ -106,7 +106,7 @@ chart.setSeriesData('revenue', [60, 82, 70]);
 
 ## 与后端解耦：适配函数模式
 
-后端返回的形态各不相同，chartPro 不感知后端格式。每个项目写一个适配函数，把本项目的后端返回转换为数据合同，图表侧只处理合同：
+后端返回的形态各不相同，chartPro 不感知后端格式。每个项目写一个适配函数，把本项目的后端返回转换为数据格式，图表侧只处理数据格式：
 
 ```vue
 <template>
@@ -127,7 +127,7 @@ import type { CategoryChartData } from '@/chartPro/src';
 const loading = ref(false);
 const chartData = ref<CategoryChartData>({ x: [], series: [] });
 
-// ① 适配函数：把「本项目」的后端返回转换为数据合同（项目私有，库不感知后端格式）
+// ① 适配函数：把「本项目」的后端返回转换为数据格式（项目私有，库不感知后端格式）
 const toChartData = (resp: { labels?: string[]; names?: string[]; values?: number[][] }): CategoryChartData => ({
 	x: resp.labels ?? [],
 	series: (resp.names ?? []).map((name, i) => ({ name, values: resp.values?.[i] ?? [] })),

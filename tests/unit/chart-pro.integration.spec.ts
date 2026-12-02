@@ -59,7 +59,7 @@ describe('ChartPro 集成流', () => {
 		await wrapper.setProps({ data: singleData });
 		expect(wrapper.find('.chart-pro-empty').exists()).toBe(false);
 
-		// 5. 容器再次 resize → 节流 trailing 到期后引擎 resize（自愈）
+		// 5. 容器再次 resize → 节流 trailing 到期后引擎 resize（自动恢复）
 		vi.useFakeTimers();
 		fireResize(wrapper.element);
 		await vi.advanceTimersByTimeAsync(200);

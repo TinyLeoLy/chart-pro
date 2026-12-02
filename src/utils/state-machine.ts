@@ -11,7 +11,7 @@ export type TChartState = 'loading' | 'empty' | 'chart';
  * 判断类目型数据是否应视为「无数据」
  * 约定：x / series 为空，或所有序列的 values 长度为 0 即为空；
  * values 全为 null 不算空——断点是合法业务值，交给 tooltip/断点渲染处理。
- * @param data 类目型数据合同
+ * @param data 类目型数据格式
  */
 export const isEmptyCategoryData = (data: CategoryChartData): boolean =>
 	data.x.length === 0 || data.series.length === 0 || data.series.every((item) => item.values.length === 0);
@@ -20,7 +20,7 @@ export const isEmptyCategoryData = (data: CategoryChartData): boolean =>
  * 各类型通用的空数据判定。
  * 通用规则：series 为空，或每条序列的数据数组（values / data）均为空；
  * 辅助维度（类目 x / y、雷达 indicators）任一为空也算空。
- * @param data 任意类型的数据合同
+ * @param data 任意类型的数据格式
  */
 export const isEmptyChartData = (data: ChartData): boolean => {
 	if (data.series.length === 0) return true;

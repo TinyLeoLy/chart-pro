@@ -33,7 +33,7 @@ const gaugeOption = computed(() => {
 		series: [
 			{
 				type: 'gauge',
-				// raw 模式下序列名不会由数据合同生成：预设 tooltip 输出「数据项名 + 序列名: 值」，缺 name 会显示 echarts 兜底的 series[0]
+				// raw 模式下序列名不会由数据格式生成：预设 tooltip 输出「数据项名 + 序列名: 值」，缺 name 会显示 echarts 兜底的 series[0]
 				name: '完成率',
 				startAngle: 210,
 				endAngle: -30,

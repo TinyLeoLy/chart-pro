@@ -1,4 +1,4 @@
-/** build-option 纯函数测试：数据合同 + config + 预设 → 完整 echarts option（唯一转换点） */
+/** build-option 纯函数测试：数据格式 + config + 预设 → 完整 echarts option（唯一转换点） */
 import { describe, it, expect, vi } from 'vitest';
 import { buildOption, toSeriesId } from './build-option';
 import type {
@@ -18,7 +18,7 @@ const data: CategoryChartData = {
 };
 
 describe('buildOption', () => {
-	it('数据合同映射：x → xAxis[0].data，series → 命名序列 + 稳定 id', () => {
+	it('数据格式映射：x → xAxis[0].data，series → 命名序列 + 稳定 id', () => {
 		const option = buildOption({ type: 'line', data });
 		expect(option.xAxis[0].data).toEqual(data.x);
 		expect(option.series).toHaveLength(2);
@@ -62,7 +62,7 @@ describe('buildOption', () => {
 		expect(option.color).toEqual(['#000']);
 	});
 
-	it('config.series 整体替换生成的序列（逃生舱，文档声明的边界行为）', () => {
+	it('config.series 整体替换生成的序列（文档声明的边界行为）', () => {
 		const option = buildOption({
 			type: 'line',
 			data,

@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * API 表格自动生成（docs-plan.md P2）。
  *

@@ -29,7 +29,7 @@ const mountChart = async (props: Record<string, unknown> = {}) => {
 };
 
 describe('ChartPro 渲染契约', () => {
-	it('props → option：数据合同映射为完整 option，注入主题调色板', async () => {
+	it('props → option：数据格式映射为完整 option，注入主题调色板', async () => {
 		const wrapper = await mountChart();
 		const option = getChartStubs()[0].setOption.mock.calls[0][0];
 		expect(option.xAxis[0].data).toEqual(data.x);
@@ -153,7 +153,7 @@ describe('ChartPro 边界警告（仅开发期）', () => {
 		warn.mockRestore();
 	});
 
-	it('data 序列重名时给出可定位的数据合同警告', async () => {
+	it('data 序列重名时给出可定位的数据格式警告', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const wrapper = mount(ChartPro, {
 			props: {
@@ -262,7 +262,7 @@ describe('ChartPro · raw 模式（专家接管）', () => {
 		wrapper.unmount();
 	});
 
-	it('contract 模式的数据合同校验在 raw 模式下跳过', async () => {
+	it('contract 模式的数据格式校验在 raw 模式下跳过', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const wrapper = await mountRaw();
 		expect(warn).not.toHaveBeenCalled();

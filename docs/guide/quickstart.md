@@ -35,7 +35,7 @@ const chartData = ref<CategoryChartData>({
 
 <DemoContainer src="./demos/BarBasic.vue" />
 
-chartPro 用「数据合同」约定数据的形状（`x` + `series`）：每种图表类型对应一种形状，与后端格式解耦。完整定义见[基础概念](/guide/concepts)。
+chartPro 用「数据格式」约定数据的形状（`x` + `series`）：每种图表类型对应一种形状，与后端格式解耦。完整定义见[基础概念](/guide/concepts)。
 
 ## 3. 基础定制
 
@@ -51,7 +51,7 @@ chartPro 用「数据合同」约定数据的形状（`x` + `series`）：每种
 
 数据变化时图表自动重渲染，业务侧不需要操作图表实例：
 
-- 更换 `data` 后图表自动更新，序列数量增减自愈、无残留；
+- 更换 `data` 后图表自动更新，序列数量增减自动同步、无残留；
 - 取数期间传 `:loading="true"`，显示加载遮罩；
 - 数据为空时自动展示空态遮罩。
 
@@ -62,7 +62,7 @@ chartPro 用「数据合同」约定数据的形状（`x` + `series`）：每种
 | 我想… | 去哪 |
 | --- | --- |
 | 看看能画什么图 | [图表示例](/guide/gallery) |
-| 理解数据合同 / 配置分层 / 状态管理 | [基础概念](/guide/concepts) |
+| 理解数据格式 / 配置分层 / 状态管理 | [基础概念](/guide/concepts) |
 | 查 props / 事件参数 | [ChartPro 组件](/components/chart-pro) |
 | 学 tab 切换 / dataZoom / 状态切换 | [交互场景](/guide/scenarios) |
 | 序列样式 / tooltip / raw 模式 | [深度定制](/guide/customization) |

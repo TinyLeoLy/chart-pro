@@ -1,5 +1,5 @@
 /**
- * 数据合同校验：仅在系统边界（组件 props / 对外注册 API）调用。
+ * 数据格式校验：仅在系统边界（组件 props / 对外注册 API）调用。
  * 内部函数间不重复校验——信任 TS 类型系统（见 docs/architecture.md 的防御性代码约定）。
  */
 import type { TChartType } from '../types/chart-option';
@@ -60,7 +60,7 @@ const takeSeries = (
 };
 
 /**
- * 校验类目型数据合同的形状
+ * 校验类目型数据格式的形状
  * @param data 任意输入（通常来自组件 props）
  * @returns 校验结果；不合法时 reason 指向第一个错误
  */
@@ -230,7 +230,7 @@ const validateTreemapData = (data: unknown): DataValidationResult => {
 };
 
 /**
- * 按图表类型分发数据合同校验（系统边界入口）
+ * 按图表类型分发数据格式校验（系统边界入口）
  * @param data 任意输入（通常来自组件 props）
  * @param type 图表类型
  */

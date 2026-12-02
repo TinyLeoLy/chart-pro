@@ -23,17 +23,17 @@ features:
   - icon:
       src: /images/feature-data-contract.png
       wrap: true
-    title: 数据合同
+    title: 数据格式
     details: 每种图表类型一个数据形状（bar / line / pie / radar / heatmap / treemap），与后端格式解耦，序列名唯一、id 稳定。
   - icon:
       src: /images/feature-config-tiers.png
       wrap: true
     title: 配置分层
-    details: data → seriesOptions → config → mode="raw"，按需逐级选用；合同之上全部使用原生 echarts 字段，组件不做配置翻译，也不引入自有 DSL。
+    details: data → seriesOptions → config → mode="raw"，按需逐级选用；数据格式之上全部使用原生 echarts 字段，组件不做配置翻译，也不引入自有 DSL。
   - icon:
       src: /images/feature-self-healing.png
       wrap: true
-    title: 增删自愈
+    title: 增删自动同步
     details: 组件数量收缩时自动触发 replaceMerge，tab 切换、序列增删后不会残留旧组件或产生脏渲染，无需手动清理。
   - icon:
       src: /images/feature-lazy-init.png

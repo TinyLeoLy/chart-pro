@@ -1,5 +1,5 @@
 /**
- * useChart：命令式/复杂场景的逃生舱入口。
+ * useChart：命令式/复杂场景的入口。
  *
  * 与 ChartPro 组件（props 单向）互补：适合需要主动控制取数节奏、
  * 与其他命令式逻辑深度编排的场景。内部同样是单向数据流——
@@ -32,7 +32,7 @@ export interface UseChartOptions {
 	type?: TChartType;
 	/** 原生 echarts 配置片段（直通合并）；同时作为运行期 setConfig/resetConfig 的初始快照 */
 	config?: TChartConfig;
-	/** 运行模式：contract=数据合同驱动（默认）；raw=专家接管，config 即 option 本体（dataset/encode 场景） */
+	/** 运行模式：contract=数据格式驱动（默认）；raw=专家接管，config 即 option 本体（dataset/encode 场景） */
 	mode?: TChartMode;
 	/** 按序列名注入的原生序列配置（仅 contract 模式生效；键为 initialData/setData 中序列的寻址键 key ?? name）；同时作为运行期 setSeriesOptions/resetSeriesOptions 的初始快照 */
 	seriesOptions?: TSeriesOptions;
@@ -60,7 +60,7 @@ export interface UseChartReturn {
 	loading: Ref<boolean>;
 	/** 当前数据（只读语义；更新请使用 setData / setSeriesData / applyData） */
 	data: Ref<ChartData>;
-	/** 整体替换数据（数据合同） */
+	/** 整体替换数据（数据格式） */
 	setData: (next: ChartData) => void;
 	/** 按序列寻址键（key ?? name）更新单条序列的 values（类目/雷达型；其他类型请整体 setData） */
 	setSeriesData: (name: string, values: Array<number | null>) => void;

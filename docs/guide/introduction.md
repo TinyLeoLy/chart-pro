@@ -12,12 +12,12 @@ chartPro 从设计上解决了图表组件常见的四类问题：初始化竞�
 
 ## 核心特性
 
-- **数据合同**：每种图表类型对应一种数据形状（`x` + `series`），与后端格式解耦，按名更新序列数据，不依赖数组下标。见[基础概念](/guide/concepts)。
+- **数据格式**：每种图表类型对应一种数据形状（`x` + `series`），与后端格式解耦，按名更新序列数据，不依赖数组下标。见[基础概念](/guide/concepts)。
 - **配置分层**：样式定制分四个入口（data / series-options / config / raw），全部直接透传原生 echarts 字段，不做二次封装。见[配置分层](/guide/concepts#配置分层)。
 - **状态管理**：loading / empty / chart 三种显示状态自动互斥切换，业务只传数据，不写遮罩逻辑。见[状态管理](/guide/concepts#状态管理)。
 - **主题系统**：内置 light / dark 两套主题，支持 `registerTheme` 扩展，预设配色统一从主题 token 取色。见[主题与扩展](/guide/theme)。
 - **懒初始化**：ResizeObserver 驱动「有尺寸才 init」，弹性布局与隐藏 tab 的容器不需要任何额外处理。
-- **增删自愈**：组件数量收缩自动检测并 replaceMerge，tab 切换、序列增减无残留。
+- **增删自动同步**：组件数量收缩自动检测并 replaceMerge，tab 切换、序列增减无残留。
 
 ## 两种使用入口
 

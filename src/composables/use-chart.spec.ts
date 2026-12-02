@@ -1,5 +1,5 @@
 /**
- * useChart 行为契约测试（逃生舱入口）：
+ * useChart 行为契约测试（命令式入口）：
  * 引擎懒初始化、setData/setSeriesData/applyData（竞态丢弃）、config/seriesOptions 快照（增量合并/null 删除/reset）、
  * 状态同步、卸载清理。
  */
@@ -98,7 +98,7 @@ describe('useChart.setTheme', () => {
 });
 
 describe('useChart 数据更新', () => {
-	it('setData 整体替换数据并按数据合同重建 option', async () => {
+	it('setData 整体替换数据并按数据格式重建 option', async () => {
 		const { wrapper, chart } = await mountChart({ type: 'line' });
 		chart.setData(dataA);
 		await nextTick();

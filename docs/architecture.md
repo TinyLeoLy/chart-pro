@@ -7,13 +7,13 @@
 业务（10% 场景）   useChart              命令式入口：el ref + setData/setSeriesData/applyData
 编排              core/ChartEngine      懒 init / applyOption(replaceMerge 决策) / 三态 / 事件 / dispose
 支撑              utils（纯函数）        buildOption / deepAssign / state-machine / update-strategy / sequencer / validate
-支撑              theme / types         主题 token schema / 数据合同与配置类型
+支撑              theme / types         主题 token schema / 数据格式与配置类型
 ```
 
 数据流（单向，无回流）：
 
 ```
-后端格式（各项目不同） --业务侧适配函数--> ChartData 合同
+后端格式（各项目不同） --业务侧适配函数--> ChartData 数据格式
     --> buildOption（预设补全 → 数据映射(稳定 id) → config 覆盖）
     --> ChartEngine.applyOption（收缩检测 → merge / replaceMerge）
     --> echarts
@@ -24,7 +24,7 @@
 
 ### D1 数据与配置分离，配置层直通 echarts
 - **决策**：自有格式只覆盖数据（`CategoryChartData`）；config 即原生 echarts option 片段，不发明配置语言。
-- **理由**：避免「第二语言」陷阱（映射表维护成本、抽象泄漏、用户学两套概念）。数据合同描述「画图所需最小信息」，与后端格式无关；后端适配函数住在业务侧，换项目库零改动。
+- **理由**：避免「第二语言」陷阱（映射表维护成本、抽象泄漏、用户学两套概念）。数据格式描述「画图所需最小信息」，与后端格式无关；后端适配函数住在业务侧，换项目库零改动。
 
 ### D2 增删语义交还 echarts（replaceMerge 自动决策）
 - **决策**：`applyOption` 前对比前后 option 的组件数量（series/xAxis/yAxis/dataZoom/visualMap），收缩即对该类型 `replaceMerge`；未收缩走普通合并。
@@ -40,10 +40,10 @@
 
 ### D5 懒初始化 + ResizeObserver，删掉 window resize 与全屏 hack
 - **决策**：容器有非零尺寸才 `echarts.init`；由 RO 驱动 init/resize，节流 200ms（leading + trailing）。
-- **理由**：`echarts.init` 只在调用瞬间读尺寸，为 0 时静默定格为兜底尺寸——旧包「弹性布局竞态」根因。RO 首帧回调天然自愈该竞态；监听容器本身后全屏、侧边栏、tab 显隐全部覆盖，`fullscreenchange` hack 与其监听泄漏一并消失。init 前的 option/状态/事件在引擎内排队，时序无关。
+- **理由**：`echarts.init` 只在调用瞬间读尺寸，为 0 时静默定格为兜底尺寸——旧包「弹性布局竞态」根因。RO 首帧回调天然规避该竞态；监听容器本身后全屏、侧边栏、tab 显隐全部覆盖，`fullscreenchange` hack 与其监听泄漏一并消失。init 前的 option/状态/事件在引擎内排队，时序无关。
 
 ### D6 防御性代码边界约定
-- **只在系统边界校验**：组件 props（数据合同形状、必填缺失）、`registerTheme`（token 形状）。
+- **只在系统边界校验**：组件 props（数据格式形状、必填缺失）、`registerTheme`（token 形状）。
 - **信任内部类型**：模块间调用不做 null 兜底、不为「不可能为空」的数组写空数组兜底；`throttle` 中理论不可达的「清理挂起定时器」分支按此原则删除（最坏情形是 no-op 的 trailing 触发）。
 - **注**：组件内 `if (!props.data) return` 不属于防御性冗余——必填 prop 在运行时仍可能缺失，watchEffect 内抛错会崩溃整棵组件树，这是边界守卫。
 
@@ -53,11 +53,11 @@
 - 覆盖率阈值：utils ≥95%、composables ≥90%（分支 ≥85%）、components ≥75%，排除 index 导出与类型文件；
 - 实际结果：statements 100% / branches ≥95% / functions 100%（见 `npm run coverage`）。
 
-### D8 配置通道四档封顶（seriesOptions 与 raw 的定位）
-- **决策**：配置通道固定四档——`data`（数据合同）/ `seriesOptions`（按序列标识 key ?? name 寻址、逐序列合并的原生 echarts 序列字段）/ `config`（整图原生字段直通）/ `mode='raw'`（跳过数据生成，config 即 option 本体）。**合同之上全部是原生 echarts 字段、零翻译；永不新增第五档语义配置**——这是反 DSL 的架构承诺，今后任何新需求（含数据项级样式）都回到这四档安放。
-- **动机**：per-series / per-item 定制（stack、双轴、柱线混合、数据项高亮）是 echarts 原生能力，塞进合同会把合同撑成第二语言；而 config 的数组整体替换语义堵死了"修改生成结果"的路，原生能力被迫挤到全量接管一档。`seriesOptions` 用「按标识寻址（key ?? name，key 为业务声明的稳定标识，缺省回退展示名） + 对象级合并」补上中间层——寻址键与稳定 id 同源，心智与 `setSeriesData` 一致；`raw` 给 dataset / transform / 自定义 encode 一个不与生成器打架的入口。
+### D8 配置分层（seriesOptions 与 raw 的定位）
+- **决策**：配置通道固定为四层——`data`（数据格式）/ `seriesOptions`（按序列标识 key ?? name 寻址、逐序列合并的原生 echarts 序列字段）/ `config`（整图原生字段直通）/ `mode='raw'`（跳过数据生成，config 即 option 本体）。**数据格式之上全部是原生 echarts 字段、零翻译；永不新增第五层语义配置**——这是反 DSL 的架构承诺，今后任何新需求（含数据项级样式）都回到这四层安放。
+- **动机**：per-series / per-item 定制（stack、双轴、柱线混合、数据项高亮）是 echarts 原生能力，塞进数据格式会把数据格式撑成第二语言；而 config 的数组整体替换语义堵死了"修改生成结果"的路，原生能力被迫挤到全量接管一层。`seriesOptions` 用「按标识寻址（key ?? name，key 为业务声明的稳定标识，缺省回退展示名） + 对象级合并」补上中间层——寻址键与稳定 id 同源，心智与 `setSeriesData` 一致；`raw` 给 dataset / transform / 自定义 encode 一个不与生成器打架的入口。
 - **合并语义**：seriesOptions 逐序列 `deepAssign`（对象递归、数组整体替换），**不触碰组件数组的合并语义**（不重返双层合并器）；`id` / `name` 由合同管理，注入值中的同名字段被剥离（防破坏 replaceMerge 匹配）；未匹配键开发期警告并忽略、不改变序列数量（收缩检测不受影响）；`config.series` 整体替换优先于 seriesOptions 注入（同时出现为误用，开发期警告；空对象视为未配置，不误告警）。
-- **raw 语义**：`buildOption` 跳过数据部件生成，`deepAssign(preset.base, config)`——预设与主题仍打底（统一配色/grid/tooltip 不失效）；`data` 可选，传入仅用于组件层空态判定；hook 侧 `applyData` 无效并开发期警告（数据不经过合同）。
+- **raw 语义**：`buildOption` 跳过数据部件生成，`deepAssign(preset.base, config)`——预设与主题仍打底（统一配色/grid/tooltip 不失效）；`data` 可选，传入仅用于组件层空态判定；hook 侧 `applyData` 无效并开发期警告（数据不经过数据格式链路）。
 - **机制与图表类型解耦**：四层中只有合同与预设按类型扩展（注册「合同形状 + 预设工厂」对），seriesOptions/config/raw 的合并机械对任何图表类型通用；heatmap/treemap 等数据形状不适合类目合同的类型，raw 即正解。
 
 ## 已知边界

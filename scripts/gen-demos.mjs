@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * 示例总览数据自动生成（docs/api/demos.json + docs/guide/examples.md）。
  *

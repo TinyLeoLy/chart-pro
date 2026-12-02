@@ -1,6 +1,6 @@
 /**
  * 演示用 mock 数据：模拟各项目形态各异的后端返回，
- * 统一由适配函数转换为 chartPro 的数据合同（库不感知后端格式）。
+ * 统一由适配函数转换为 chartPro 的数据格式（库不感知后端格式）。
  */
 import type {
 	CategoryChartData,

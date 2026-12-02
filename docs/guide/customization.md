@@ -85,7 +85,7 @@ const formatter = createTooltipFormatter(getTheme(theme), {
 
 <DemoContainer src="./demos/TooltipFormatter.vue" />
 
-雷达（数组值形态）默认 tooltip 自动按指标展开为「指标名: 数值」多行。自定义雷达 tooltip 时 `createTooltipFormatter` 必须传 `indicators`（行名上下文，取自数据合同的 indicators），缺失时维度数组会退化为逗号拼接展示：
+雷达（数组值形态）默认 tooltip 自动按指标展开为「指标名: 数值」多行。自定义雷达 tooltip 时 `createTooltipFormatter` 必须传 `indicators`（行名上下文，取自数据格式的 indicators），缺失时维度数组会退化为逗号拼接展示：
 
 ```ts
 createTooltipFormatter(getTheme(theme), {

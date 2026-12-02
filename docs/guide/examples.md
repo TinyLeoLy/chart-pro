@@ -88,7 +88,7 @@ raw 模式：dataset + encode —— config 即 option 本体，预设网格/too
 
 ### 状态切换与自定义 loading 遮罩
 
-三态与容器自适应：loading/空态声明式切换 + 拖动滑杆验证 ResizeObserver 自愈
+三态与容器自适应：loading/空态声明式切换 + 拖动滑杆验证 ResizeObserver 自动恢复
 
 <DemoCard name="ThreeStates" page="/guide/scenarios" anchor="#状态切换与自定义-loading-遮罩" where="交互场景 · 状态切换与自定义 loading 遮罩" />
 

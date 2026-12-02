@@ -28,7 +28,7 @@
 
 ## 矩形树图
 
-层级数据直接透传给 echarts 树结构（数据合同本身就是它的最小形态），面积按 `value` 映射：
+层级数据直接透传给 echarts 树结构（数据格式本身就是它的最小形态），面积按 `value` 映射：
 
 <DemoContainer src="./demos/Treemap.vue" />
 

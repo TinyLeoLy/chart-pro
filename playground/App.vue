@@ -4,7 +4,7 @@
 		<header class="page-header">
 			<div>
 				<h1>chartPro Playground</h1>
-				<p>声明式图表实践场：数据合同 + 配置直通 + 三态内置 + 增删组件自愈 + 请求时序控制</p>
+				<p>声明式图表实践场：数据格式 + 配置直通 + 状态管理 + 增删自动同步 + 请求时序控制</p>
 			</div>
 			<button class="demo-btn" @click="toggleTheme">主题：{{ theme }}</button>
 		</header>

@@ -5,7 +5,7 @@ description: 在本项目中使用 chartPro 渲染图表（柱状图/折线图/�
 
 # chartPro 图表开发
 
-本项目的图表统一使用 `src/chartPro`（声明式、数据合同驱动）。
+本项目的图表统一使用 `src/chartPro`（声明式、数据格式驱动）。
 
 ## 第一步：选择入口与配置通道（决策树）
 
@@ -20,7 +20,7 @@ description: 在本项目中使用 chartPro 渲染图表（柱状图/折线图/�
 ```
 
 - 禁止：为了「拿实例 setOption」放弃组件入口——config 直通 + `getInstance()`（命令式入口）已覆盖定制需求。
-- 配置通道按需升级、撞到哪层学哪层：`data`（数据）→ `series-options`（序列级）→ `config`（整图）→ `mode="raw"`（接管）；**四档封顶，合同之上全是原生 echarts 字段零翻译，禁止发明第五档语义配置**。
+- 配置通道按需升级、撞到哪层学哪层：`data`（数据）→ `series-options`（序列级）→ `config`（整图）→ `mode="raw"`（接管）；**配置分层，数据格式之上全是原生 echarts 字段零翻译，禁止发明第五层语义配置**。
 
 ## ChartPro 标准用法
 
@@ -36,7 +36,7 @@ description: 在本项目中使用 chartPro 渲染图表（柱状图/折线图/�
 />
 ```
 
-后端数据先经**项目私有适配函数**转换为数据合同（后端格式各异且会变，库不感知后端）：
+后端数据先经**项目私有适配函数**转换为数据格式（后端格式各异且会变，库不感知后端）：
 
 ```ts
 import type { CategoryChartData } from '@/chartPro/src';
@@ -123,7 +123,7 @@ await chart.applyData(() => fetchApi()); // 取数 + loading + 竞态控制一�
 
 「新增图表类型七步清单」（全程 TDD，先写测试再写实现）：
 
-1. **类型**：`src/types/chart-data.ts` 新增数据合同（若形状不同）+ `TChartType` 扩展；
+1. **类型**：`src/types/chart-data.ts` 新增数据格式（若形状不同）+ `TChartType` 扩展；
 2. **预设**：`src/utils/preset.ts` 新增预设工厂并注册进 `PRESET_FACTORIES`（配色一律取主题 token，不写死色值）；
 3. **注册**：`src/core/echarts-setup.ts` 按需注册 echarts 组件（如 FunnelChart）；
 4. **测试**：同目录 `*.spec.ts`（合同校验/预设/构建/组件），`npm test` 全绿；防御性代码只校验系统边界（props/registerTheme），模块间信任 TS 类型；
@@ -140,13 +140,13 @@ src/
 ├── core/chart-engine.ts        编排引擎（懒init/replaceMerge/三态/事件）
 ├── utils/                      build-option / state-machine / update-strategy / sequencer / tooltip-formatter
 ├── theme/                      light / dark / registerTheme
-└── types/                      数据合同 / config 类型
+└── types/                      数据格式 / config 类型
 docs/（VitePress 文档站，npm run docs:dev）
 ├── guide/                       入门（快速上手/图表示例/基础概念）+ 深入（交互场景/深度定制/主题/迁移对照）
 ├── components/                  ChartPro 与 useChart 组件页（Props 表由 JSDoc 自动生成）
 ├── demos/                       文档站可运行示例（DemoContainer 按 demo 文件名接入）
 ├── changelog.md                 更新日志页（单源为仓库根 CHANGELOG.md）
 └── .vitepress/                  站点配置 + DemoContainer / ApiTable 组件
-docs/architecture.md            分层与决策记录（改库前必读，D8 = 配置通道四档封顶）
+docs/architecture.md            分层与决策记录（改库前必读，D8 = 配置分层）
 CHANGELOG.md                    仓库根版本记录（合入改动时「未发布」段补一行）
 ```

@@ -8,7 +8,7 @@
 
 ### 新增
 
-- **文档站信息架构三层改版**：入门（简介 / 快速上手渐进路径 / 图表示例画廊 / 基础概念）→ 组件（chart-pro / use-chart API 参考）→ 深入（交互场景 / 深度定制 / 主题）；原 usage、数据合同独立页删除，内容并入 concepts；
+- **文档站信息架构三层改版**：入门（简介 / 快速上手渐进路径 / 图表示例画廊 / 基础概念）→ 组件（chart-pro / use-chart API 参考）→ 深入（交互场景 / 深度定制 / 主题）；原 usage、数据格式独立页删除，内容并入 concepts；
 - **示例总览页**：全部示例以真实渲染的迷你图表卡片预览（IntersectionObserver 进入视口才初始化，避免首屏卡顿），卡片底部来源行跳转对应章节；
 - **demo 单源机制**：`docs/demos/` 为唯一 demo 源，playground 经 `@demos` 别名复用同一批文件；`scripts/gen-demos.mjs` 扫描 demo 首行注释自动生成示例元数据，`tests/unit/docs-demos.spec.ts` 校验 JSON 同步与 md 引用完整；
 - **新增交互示例**：访问原生 echarts 实例（GetInstance）、隐藏 tab 中的图表自动初始化（HiddenTab）、柱线混合图的图例图标（LegendIcons）、图例事件透传（LegendToggle）；
@@ -30,9 +30,9 @@
 
 ### 新增
 
-- **声明式入口 ChartPro**：props 单向驱动（type/data/config/seriesOptions/theme/loading/…），数据或配置变化自动重渲染，组件增删自愈（series/yAxis/dataZoom 收缩自动 `replaceMerge`，显式删除用 `null`）；
-- **数据合同**：每类型一个形状（`CategoryChartData` / `PieData` / `RadarData` / `HeatmapData` / `TreemapData`），序列按 `name`（或可选 `key`）稳定寻址，杜绝下标驱动；
-- **配置分层**：`data`（数据）→ `seriesOptions`（按序列名注入原生字段）→ `config`（整图原生字段直通）→ `mode="raw"`（专家接管，dataset/encode/transform 场景），合同之上零翻译；
+- **声明式入口 ChartPro**：props 单向驱动（type/data/config/seriesOptions/theme/loading/…），数据或配置变化自动重渲染，组件增删自动同步（series/yAxis/dataZoom 收缩自动 `replaceMerge`，显式删除用 `null`）；
+- **数据格式**：每类型一个形状（`CategoryChartData` / `PieData` / `RadarData` / `HeatmapData` / `TreemapData`），序列按 `name`（或可选 `key`）稳定寻址，杜绝下标驱动；
+- **配置分层**：`data`（数据）→ `seriesOptions`（按序列名注入原生字段）→ `config`（整图原生字段直通）→ `mode="raw"`（专家接管，dataset/encode/transform 场景），数据格式之上零翻译；
 - **状态管理**：`loading > empty > chart` 声明式驱动；loading 遮罩（文案/字号/spinner 配色）、空态文案与插图（内置/自定义 URL/关闭）均可配置；
 - **主题体系**：内置 light/dark，`registerTheme` 扩展；配色全部 token 化（调色板/组件色，含轴名色、序列 label 色、tooltip 阴影等），图例 icon 与 tooltip marker 按图表类型自动区分；
 - **useChart 命令式入口**：`applyData` 取数编排（loading + 竞态丢弃一步完成）+ 运行期 `setConfig` / `setSeriesOptions`（增量合并、`null` 删除字段、`reset*` 回滚创建期配置）；

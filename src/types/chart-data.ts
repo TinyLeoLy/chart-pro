@@ -1,5 +1,5 @@
 /**
- * 图表数据合同：业务与图表库之间唯一的数据接口。
+ * 图表数据格式：业务与图表库之间唯一的数据接口。
  *
  * 设计原则：合同描述「画一张图所需的最小信息」，与任何后端接口格式无关；
  * 后端数据由业务侧适配函数转换为该合同（见 docs/usage.md）。
@@ -23,7 +23,7 @@ export interface ChartSeriesItem extends SeriesKeyMixin {
 	values: Array<number | null>;
 }
 
-/** 类目型图表（柱状图/折线图）的数据合同 */
+/** 类目型图表（柱状图/折线图）的数据格式 */
 export interface CategoryChartData {
 	/** x 轴类目 */
 	x: string[];
@@ -102,5 +102,5 @@ export interface TreemapData {
 	>;
 }
 
-/** 所有图表类型数据合同的联合 */
+/** 所有图表类型数据格式的联合 */
 export type ChartData = CategoryChartData | PieData | RadarData | HeatmapData | TreemapData;

@@ -3,11 +3,11 @@ ChartPro：声明式图表组件（推荐入口，覆盖绝大多数业务场景
 
 设计要点（与 docs/architecture.md 对应）：
 - 单向数据流：props(data/seriesOptions/config/theme/loading) → buildOption → engine，业务永远不需要接触 option 内部；
-- 配置通道四档封顶（D8）：数据合同管数据、seriesOptions 管序列级原生字段、config 管整图原生字段、
-  mode='raw' 管完全接管（dataset/encode/transform 场景）——合同之上全是原生 echarts 字段，零翻译；
-- 三态自动化：loading > empty > chart 由 resolveChartState 判定，业务不做互斥编排；
-- 自适应：autoFit 时由 ResizeObserver 驱动懒 init 与 resize（弹性布局竞态自愈）；
-- 事件透传：CHART_EVENTS 统一订阅并原样 emit；ready 事件暴露引擎作为逃生舱；
+- 配置分层（D8）：数据格式管数据、seriesOptions 管序列级原生字段、config 管整图原生字段、
+  mode='raw' 管完全接管（dataset/encode/transform 场景）——数据格式之上全是原生 echarts 字段，零翻译；
+- 状态管理：loading > empty > chart 由 resolveChartState 判定，业务不做互斥编排；
+- 自适应：autoFit 时由 ResizeObserver 驱动懒 init 与 resize（弹性布局竞态自动修复）；
+- 事件透传：CHART_EVENTS 统一订阅并原样 emit；ready 事件暴露引擎作为命令式入口；
 - 资源回收：组件卸载自动 dispose（作用域托管，业务无需手动清理）。
 -->
 <template>
@@ -43,7 +43,7 @@ interface Props {
 	 */
 	type: TChartType;
 	/**
-	 * 数据合同（形状随 type 而异）；contract 模式必填（序列 name 需唯一），整体替换赋值即触发重渲染；
+	 * 数据格式（形状随 type 而异）；contract 模式必填（序列 name 需唯一），整体替换赋值即触发重渲染；
 	 * raw 模式可选（传入仅用于空态判定）
 	 */
 	data?: ChartData;
@@ -53,7 +53,7 @@ interface Props {
 	 */
 	config?: TChartConfig;
 	/**
-	 * 运行模式：`contract`=数据合同驱动（默认）；`raw`=专家接管：跳过数据生成，
+	 * 运行模式：`contract`=数据格式驱动（默认）；`raw`=专家接管：跳过数据生成，
 	 * config 即 option 本体（dataset/encode/transform 场景），预设与主题仍打底
 	 */
 	mode?: TChartMode;
@@ -105,12 +105,12 @@ const emit = defineEmits<{
 const rootEl = ref<HTMLElement | null>(null);
 const engine = shallowRef<ChartEngine | null>(null);
 
-// 系统边界校验（仅开发期）：contract 模式按图表类型校验数据合同，给出可定位的警告；
+// 系统边界校验（仅开发期）：contract 模式按图表类型校验数据格式，给出可定位的警告；
 // raw 模式下 data 可选且不经合同，跳过校验
 watchEffect(() => {
 	if (!import.meta.env.DEV || props.mode === 'raw') return;
 	if (!props.data) {
-		console.warn('[chartPro] contract 模式必须传入 data props（对应类型的数据合同）。');
+		console.warn('[chartPro] contract 模式必须传入 data props（对应类型的数据格式）。');
 		return;
 	}
 	const result = validateChartData(props.data, props.type);
@@ -183,7 +183,7 @@ watchEffect(() => {
 // 卸载自动回收（引擎销毁 echarts 实例、遮罩与事件；RO 由其自身的作用域清理托管）
 onScopeDispose(() => engine.value?.dispose());
 
-/** 逃生舱：获取底层引擎（极端定制场景使用，日常业务不应依赖） */
+/** 获取底层引擎（极端定制场景使用，日常业务不应依赖） */
 const getInstance = (): ChartEngine | null => engine.value;
 
 /** 手动同步尺寸（autoFit 关闭或容器尺寸被动变化时使用） */

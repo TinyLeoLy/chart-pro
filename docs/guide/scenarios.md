@@ -42,7 +42,7 @@ const config = computed(() =>
 
 ## 状态切换与自定义 loading 遮罩
 
-loading 与空态由 props 声明式驱动（互斥逻辑已内置），容器尺寸变化由 ResizeObserver 自愈：
+loading 与空态由 props 声明式驱动（互斥逻辑已内置），容器尺寸变化由 ResizeObserver 自动恢复：
 
 <DemoContainer src="./demos/ThreeStates.vue" />
 

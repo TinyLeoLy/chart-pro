@@ -1,9 +1,9 @@
 /**
- * option 构建器：数据合同 + config + 预设 → 一份完整、合法的 echarts option。
+ * option 构建器：数据格式 + config + 预设 → 一份完整、合法的 echarts option。
  * 这是全包唯一的数据→配置转换点（单向：业务数据永远不会再从 option 流出）。
  *
- * 配置通道四档封顶（见 docs/architecture.md D8）：
- * - 数据合同（data）：管"数据是什么"；
+ * 配置分层（见 docs/architecture.md D8）：
+ * - 数据格式（data）：管"数据是什么"；
  * - seriesOptions：管"每条序列怎么画"——按序列标识（key ?? name）寻址、逐序列合并的原生 echarts 字段；
  * - config：管"整图怎么配"——原生 option 片段直通；
  * - mode='raw'：管"完全接管"——跳过数据生成，config 即 option 本体（预设/主题仍打底）。
@@ -34,7 +34,7 @@ import type { ChartPreset } from './preset';
 export interface BuildOptionParams {
 	/** 图表类型 */
 	type: TChartType;
-	/** 数据合同；raw 模式忽略（组件/组合式层仅将其用于空态判定） */
+	/** 数据格式；raw 模式忽略（组件/组合式层仅将其用于空态判定） */
 	data?: ChartData;
 	/** 原生 echarts 配置片段，直通合并，优先级最高 */
 	config?: TChartConfig;
@@ -108,7 +108,7 @@ const mergeComponentArray = (
  * 组件数组的按位置归并：xAxis/yAxis 以对象（或数组）给出时，各覆盖层（数据部件 → config）
  * 依次在预设同名数组上按位置深合并，而不是整体替换——只改单字段（如加个轴名）不应摧毁预设的
  * axisLabel/splitLine 等默认值，数据部件注入的 x 类目也不应冲掉预设轴样式（回落 echarts 默认主题）。
- * series 除外：它是数据合同的产物，config.series 数组仍为整体替换（文档声明的逃生舱语义）。
+ * series 除外：它是数据格式的产物，config.series 数组仍为整体替换（文档声明的整体替换语义）。
  * @param presetBase 预设（数组打底）
  * @param layers 覆盖层，按优先级从低到高
  * @returns 归并后的组件数组（未涉及的键不出现；显式置 null 的键为 null，保持「删除组件」语义）
@@ -285,7 +285,7 @@ export const buildOption = (params: BuildOptionParams): TChartOption => {
 	const tokens = getTheme(theme ?? 'light');
 	const preset = getPreset(type, tokens);
 
-	// raw 模式：跳过数据合同生成（dataset/encode/transform 场景），config 即 option 本体；
+	// raw 模式：跳过数据格式生成（dataset/encode/transform 场景），config 即 option 本体；
 	// 预设与主题仍打底，grid/tooltip/配色等默认体验不失效；xAxis/yAxis 对象简写与 contract
 	// 模式同语义（按位置合并进预设）——空简写/局部覆盖不应摧毁轴的虚线分隔线等默认值
 	if (mode === 'raw') {
@@ -305,7 +305,7 @@ export const buildOption = (params: BuildOptionParams): TChartOption => {
 		);
 	}
 
-	// 数据合同 → echarts 数据部件：模板字段打底，id/name/data 由数据决定（contract 模式必填，
+	// 数据格式 → echarts 数据部件：模板字段打底，id/name/data 由数据决定（contract 模式必填，
 	// 组件/组合式层已按模式守卫，此处信任内部类型与类型分发）
 	const dataPart = DATA_MAPPERS[type](data as ChartData, preset, tokens, seriesOptions);
 	const withSeriesOptions = {
