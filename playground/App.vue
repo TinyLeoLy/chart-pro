@@ -84,11 +84,26 @@ body {
 .page--light {
 	background: #f5f7fa;
 	color: #1d2129;
+	--card-bg: #fff;
+	/* demo 单源自 docs/demos/，样式依赖 VitePress 主题变量；playground 无站点主题，在此映射为本地配色 */
+	--vp-c-bg: #ffffff;
+	--vp-c-divider: #e2e2e3;
+	--vp-c-border: #c2c2c4;
+	--vp-c-text-2: rgba(60, 60, 67, 0.78);
+	--vp-c-brand-1: #3370ff;
+	--vp-c-brand-soft: rgba(51, 112, 255, 0.14);
 }
 
 .page--dark {
 	background: #171e29;
 	color: #dcdee9;
+	--card-bg: #232a35;
+	--vp-c-bg: #2e3644;
+	--vp-c-divider: rgba(255, 255, 255, 0.12);
+	--vp-c-border: rgba(255, 255, 255, 0.2);
+	--vp-c-text-2: rgba(235, 235, 245, 0.6);
+	--vp-c-brand-1: #6694ff;
+	--vp-c-brand-soft: rgba(102, 148, 255, 0.28);
 }
 
 .page-header {
@@ -114,7 +129,8 @@ body {
 	gap: 16px;
 }
 
-.demo-card {
+/* demo 根类统一为 .demo（BEM），卡片壳在此补齐：demo 的 scoped 样式只管内部布局 */
+.page-body > .demo {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -125,38 +141,8 @@ body {
 	min-height: 380px;
 }
 
-.page--light .demo-card {
-	--card-bg: #fff;
-}
-
-.page--dark .demo-card {
-	--card-bg: #232a35;
+.page--dark > .page-body > .demo {
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.demo-header h3 {
-	font-size: 15px;
-	margin-bottom: 4px;
-}
-
-.demo-header p {
-	font-size: 12px;
-	opacity: 0.65;
-	line-height: 1.6;
-}
-
-.demo-header code {
-	padding: 1px 5px;
-	border-radius: 3px;
-	background: rgba(51, 112, 255, 0.12);
-	color: #3370ff;
-}
-
-.demo-toolbar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 8px;
 }
 
 .demo-btn {
@@ -176,15 +162,5 @@ body {
 
 .demo-btn:hover {
 	opacity: 0.85;
-}
-
-.demo-tag {
-	font-size: 12px;
-	opacity: 0.7;
-}
-
-.demo-chart {
-	flex: 1;
-	min-height: 240px;
 }
 </style>
