@@ -1,4 +1,4 @@
-<!-- raw 模式：dataset + encode —— config 即 option 本体，预设网格/tooltip 与主题配色仍打底 -->
+<!-- raw 模式：dataset + encode，config 即 option 本体，预设网格 / tooltip 与主题配色仍然生效 -->
 <template>
 	<div class="demo">
 		<div class="demo__chart">

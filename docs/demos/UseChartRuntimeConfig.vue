@@ -1,4 +1,4 @@
-<!-- useChart 运行期配置：config/seriesOptions 快照——增量合并、null 删除、reset 回滚 -->
+<!-- useChart 运行期配置：config / seriesOptions 为快照，支持增量合并、null 删除、reset 回滚 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">

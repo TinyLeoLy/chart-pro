@@ -1,6 +1,6 @@
 # ChartPro 图表组件
 
-ChartPro 组件是声明式入口，适合大多数常见图表场景（约 90%）：通过 props 单向传入数据与配置，数据或配置变化时自动重渲染，组件增删由框架自动同步，无需手动处理。快速上手见[快速上手](/guide/quickstart)。
+ChartPro 组件是声明式入口，适合大多数常见图表场景（约 90%）：通过 props 单向传入数据与配置，数据或配置变化时自动重渲染，组件增删由框架自动同步。快速上手见[快速上手](/guide/quickstart)。
 
 <script setup>
 import chartProApi from '../api/chart-pro.json';
@@ -8,7 +8,7 @@ import chartProApi from '../api/chart-pro.json';
 
 ## 基础用法
 
-传入 `type` 和 `data` 两个 props 即可渲染基础图表，状态管理、主题、容器自适应能力开箱即用；需要定制细节时通过 `config` 注入原生 echarts 字段：
+传入 `type` 和 `data` 渲染基础图表；细节定制通过 `config` 注入原生 echarts 字段，预设仍然生效：
 
 <DemoContainer src="./demos/BarBasic.vue" />
 

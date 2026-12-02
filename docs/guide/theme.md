@@ -1,6 +1,6 @@
 # 主题与扩展
 
-内置 `light` / `dark` 两套主题，也可通过 `registerTheme` 注册业务主题。各 token 字段的含义与默认值如下。
+chartPro 内置 `light` / `dark` 两套主题，切换时不重建图表实例；业务主题通过 `registerTheme` 注册。图表的预设配色（序列调色板、坐标轴、tooltip、遮罩）都从主题 token 取值，注册自定义主题就是在定义这批 token。
 
 ## 注册自定义主题
 
@@ -30,7 +30,7 @@ registerTheme('brand', {
 
 ## 切换主题
 
-通过 `<ChartPro :theme="isDark ? 'dark' : 'light'" ... />` 可在运行时切换主题，切换过程不会重建实例；`useChart` 对应 `setTheme(name)`。
+通过 `<ChartPro :theme="isDark ? 'dark' : 'light'" ... />` 在运行时切换主题，切换过程不会重建实例；`useChart` 对应 `setTheme(name)`。
 
 ## token 说明
 
@@ -53,3 +53,10 @@ registerTheme('brand', {
 | `loadingColor` | loading 遮罩 spinner 颜色 |
 | `loadingTextColor` | loading 遮罩文案颜色 |
 | `loadingMaskColor` | loading 遮罩底色 |
+
+token 只管配色。tooltip 的内容定制（显示名 / 单位 / marker）是另一回事，见[深度定制 · tooltip 内容定制](/guide/customization#tooltip-内容定制)；渐变、序列级样式同样见[深度定制](/guide/customization)。
+
+## 接下来
+
+- [ChartPro 组件](/components/chart-pro)：完整 props / events / 实例方法
+- [示例总览](/guide/examples)：按能力浏览全部可运行示例

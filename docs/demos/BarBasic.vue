@@ -1,4 +1,4 @@
-<!-- 基础柱状图：type + data 两个 props 即成图（三态/主题/自适应开箱即用），config 注入 y 轴单位 -->
+<!-- 基础柱状图：只传 type 和 data 两个 props；y 轴单位经 config 注入 -->
 <template>
 	<div class="demo">
 		<div class="demo__chart">

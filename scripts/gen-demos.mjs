@@ -24,7 +24,7 @@ const EXAMPLES_PATH = resolve(root, 'docs/guide/examples.md');
 const GROUPS = [
 	{
 		text: '数据与序列',
-		items: ['BarBasic', 'LineDimension', 'PieRingToggle', 'Treemap', 'Heatmap', 'Radar', 'DonutSummary'],
+		items: ['BarBasic', 'LineBasic', 'LineDimension', 'PieRingToggle', 'Treemap', 'Heatmap', 'Radar', 'DonutSummary'],
 	},
 	{
 		text: '配置分层',
@@ -52,17 +52,27 @@ function extractDescription(source) {
  * 或章节名不适合做总览标题（如 API 表格章节名）时，按 demo 名指定标题。
  */
 const TITLE_OVERRIDES = {
+	BarBasic: '基础柱状图',
+	LineBasic: '基础折线图',
 	Radar: '雷达图',
 	LegendToggle: '图例事件透传',
 };
 
-/** VitePress markdown 锚点：小写化英文、剔除符号、连续空格并为一、空格转 - */
+/**
+ * VitePress 标题锚点算法（复刻 vitepress 1.6 的 slugify，见 vitepress/dist/node 内 slugify 实现）：
+ * NFKD 归一化（全角（）: 等转半角）→ 删除组合符号与控制字符 → 空白与 ASCII 标点连块替换为单个 - →
+ * 压缩连续 -、去首尾 -、开头数字加 _、小写化。顿号、间隔号 · 等 CJK 标点不在替换集，原样保留。
+ */
 function slugify(title) {
 	return title
-		.toLowerCase()
-		.replace(/[^\p{L}\p{N}\s-]/gu, '')
-		.trim()
-		.replace(/\s+/g, '-');
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036F]/g, '')
+		.replace(/[\u0000-\u001f]/g, '')
+		.replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g, '-')
+		.replace(/-{2,}/g, '-')
+		.replace(/^-+|-+$/g, '')
+		.replace(/^(\d)/, '_$1')
+		.toLowerCase();
 }
 
 /** md 相对 docs 根的页面路径：guide/customization.md → /guide/customization */
@@ -143,7 +153,7 @@ export function parseDemos() {
 export function buildExamplesMd(demos) {
 	let out = `# 示例总览
 
-本页汇总 chartPro 的全部可运行示例，按能力分组。左侧「示例总览」菜单可直达各分组，右侧目录可跳到具体示例；点击卡片底部来源行跳到示例所在的文档章节，源码展开、主题联动等都在该章节内体验。图表类型视角的浏览见[图表示例](/guide/gallery)。
+本页按能力分组汇总全部可运行示例，每个卡片都是真实渲染的图表，可以直接交互。点击卡片底部的来源行可以跳到该示例所在的文档章节，源码展开与主题切换都在章节页内。按图表类型浏览见[图表示例](/guide/gallery)。
 
 `;
 	let currentGroup = '';
@@ -159,7 +169,7 @@ export function buildExamplesMd(demos) {
 		out += `### ${title}\n\n${demo.description}\n\n`;
 		out += `<DemoCard name="${demo.name}" page="${demo.page ?? ''}" anchor="${demo.anchor ?? ''}" where="${where}" />\n\n`;
 	}
-	out += `playground（\`npm run playground\`）与文档站复用同一批 demo 文件（单源在 \`docs/demos/\`），无需在两处重复维护。
+	out += `以上示例的源文件都在 \`docs/demos/\` 目录下，可以直接拷贝到业务项目里修改使用。
 `;
 	return out;
 }

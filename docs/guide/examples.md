@@ -1,18 +1,24 @@
 # 示例总览
 
-本页汇总 chartPro 的全部可运行示例，按能力分组。左侧「示例总览」菜单可直达各分组，右侧目录可跳到具体示例；点击卡片底部来源行跳到示例所在的文档章节，源码展开、主题联动等都在该章节内体验。图表类型视角的浏览见[图表示例](/guide/gallery)。
+本页按能力分组汇总全部可运行示例，每个卡片都是真实渲染的图表，可以直接交互。点击卡片底部的来源行可以跳到该示例所在的文档章节，源码展开与主题切换都在章节页内。按图表类型浏览见[图表示例](/guide/gallery)。
 
 ## 数据与序列
 
-### 基础用法
+### 基础柱状图
 
-基础柱状图：type + data 两个 props 即成图（三态/主题/自适应开箱即用），config 注入 y 轴单位
+基础柱状图：只传 type 和 data 两个 props；y 轴单位经 config 注入
 
 <DemoCard name="BarBasic" page="/components/chart-pro" anchor="#基础用法" where="ChartPro 图表组件 · 基础用法" />
 
+### 基础折线图
+
+基础折线图：type="line" 与柱状图共用同一种数据格式，多条序列自动分配调色板配色
+
+<DemoCard name="LineBasic" page="/guide/gallery" anchor="#柱状图-折线图" where="图表示例 · 柱状图 / 折线图" />
+
 ### tab 切换不同数据维度
 
-折线图 · tab 切换维度：序列数量 3→1→2 与 x 轴长度同时变化，验证无残留/无脏数据
+折线图 · tab 切换数据维度：序列数量 3→1→2、x 轴长度同时变化，旧序列与旧类目自动清除
 
 <DemoCard name="LineDimension" page="/guide/scenarios" anchor="#tab-切换不同数据维度" where="交互场景 · tab 切换不同数据维度" />
 
@@ -24,7 +30,7 @@
 
 ### 矩形树图
 
-矩形树图：层级数据直通（合同即 echarts 树结构的最小形态）
+矩形树图：层级数据直接作为序列 data 使用，节点面积按 value 映射
 
 <DemoCard name="Treemap" page="/guide/gallery" anchor="#矩形树图" where="图表示例 · 矩形树图" />
 
@@ -36,27 +42,27 @@
 
 ### 雷达图
 
-雷达图：indicators 定义维度，多序列对比；tooltip 按指标展开，cb 定制与其他类型同构
+雷达图：indicators 定义维度，多序列对比；tooltip 按指标逐行展开，formatter 定制写法与其他类型一致
 
 <DemoCard name="Radar" page="/guide/customization" anchor="#tooltip-内容定制" where="深度定制 · tooltip 内容定制" />
 
 ### 环形图 · 中心总量与图例清单
 
-环形图 · 中心总量与图例清单（大屏常用形态）： 中心总量 = createCenterTotalLabel 生成圆心 label（echarts 原生定位圆心，随 center/radius 自动跟随）； 右侧清单 = createSummaryLegend 构造器（纵向 + 富文本三列：名称 / 数值 / 占比，定宽对齐）； 联动（hover 高亮、点击显隐）为原生行为。无内容测量、无布局计算
+环形图 · 中心总量与图例清单（大屏常用形态）：createCenterTotalLabel 生成圆心总量文案， createSummaryLegend 生成右侧清单图例（名称 / 数值 / 占比三列对齐）
 
-<DemoCard name="DonutSummary" page="/guide/customization" anchor="#环形图-中心总量与图例清单" where="深度定制 · 环形图 · 中心总量与图例清单" />
+<DemoCard name="DonutSummary" page="/guide/customization" anchor="#环形图-·-中心总量与图例清单" where="深度定制 · 环形图 · 中心总量与图例清单" />
 
 ## 配置分层
 
 ### 序列级定制（seriesOptions）
 
-序列级配置 seriesOptions：柱线混合（按寻址键 key 覆盖 type/yAxisIndex）+ itemStyle 回调高亮峰值柱
+序列级配置 seriesOptions：按寻址键 key 覆盖 type / yAxisIndex 实现柱线混合，itemStyle 回调高亮峰值柱
 
-<DemoCard name="SeriesOptionsMixed" page="/guide/customization" anchor="#序列级定制seriesoptions" where="深度定制 · 序列级定制（seriesOptions）" />
+<DemoCard name="SeriesOptionsMixed" page="/guide/customization" anchor="#序列级定制-seriesoptions" where="深度定制 · 序列级定制（seriesOptions）" />
 
 ### 渐变配色
 
-渐变 · 原生渐变配色（linearGradient 工具）：柱体纵向渐变（本色 → 半透明）； 产物为 echarts 原生渐变对象，经 seriesOptions 注入序列级字段； 开关切换「纯色 ↔ 渐变」对照——两种状态都是显式赋值（合并语义：覆盖即生效）
+渐变配色：linearGradient 生成 echarts 原生渐变对象，经 seriesOptions 注入柱体颜色； 开关对照纯色与渐变两种赋值
 
 <DemoCard name="Gradient" page="/guide/customization" anchor="#渐变配色" where="深度定制 · 渐变配色" />
 
@@ -68,27 +74,27 @@
 
 ### tooltip 内容定制
 
-Tooltip formatter 定制工厂：cb 逐项覆盖 / colorImportant / hideTitle / hideMarker（切换组合查看效果）
+tooltip 内容定制：createTooltipFormatter 逐项覆盖显示名 / 用色 / 单位 / marker，切换示例按钮查看各选项效果
 
 <DemoCard name="TooltipFormatter" page="/guide/customization" anchor="#tooltip-内容定制" where="深度定制 · tooltip 内容定制" />
 
 ### dataset / encode（raw 模式）
 
-raw 模式：dataset + encode —— config 即 option 本体，预设网格/tooltip 与主题配色仍打底
+raw 模式：dataset + encode，config 即 option 本体，预设网格 / tooltip 与主题配色仍然生效
 
-<DemoCard name="RawMode" page="/guide/customization" anchor="#dataset-encoderaw-模式" where="深度定制 · dataset / encode（raw 模式）" />
+<DemoCard name="RawMode" page="/guide/customization" anchor="#dataset-encode-raw-模式" where="深度定制 · dataset / encode（raw 模式）" />
 
 ### 扩展图表（仪表盘、漏斗、桑基等）
 
 扩展图表：registerECharts 注册库未内置的 echarts 模块（须在首次渲染前）， 配合 mode="raw" 传原生 option；预设图例与主题调色板仍然生效
 
-<DemoCard name="RegisterExtend" page="/guide/customization" anchor="#扩展图表仪表盘漏斗桑基等" where="深度定制 · 扩展图表（仪表盘、漏斗、桑基等）" />
+<DemoCard name="RegisterExtend" page="/guide/customization" anchor="#扩展图表-仪表盘、漏斗、桑基等" where="深度定制 · 扩展图表（仪表盘、漏斗、桑基等）" />
 
 ## 状态与布局
 
 ### 状态切换与自定义 loading 遮罩
 
-三态与容器自适应：loading/空态声明式切换 + 拖动滑杆验证 ResizeObserver 自动恢复
+状态切换与容器自适应：loading / 空态由 props 声明式驱动，拖动滑杆改变尺寸验证自动恢复
 
 <DemoCard name="ThreeStates" page="/guide/scenarios" anchor="#状态切换与自定义-loading-遮罩" where="交互场景 · 状态切换与自定义 loading 遮罩" />
 
@@ -100,7 +106,7 @@ raw 模式：dataset + encode —— config 即 option 本体，预设网格/too
 
 ### 数据量决定是否展示 dataZoom
 
-柱状图 · 数据量切换：>12 条自动出现 dataZoom，减少时通过 dataZoom:null 移除（不再过滤数据）
+柱状图 · 数据量切换：超过 12 条出现 dataZoom，切回少量数据时传 dataZoom: null 移除
 
 <DemoCard name="BarZoom" page="/guide/scenarios" anchor="#数据量决定是否展示-datazoom" where="交互场景 · 数据量决定是否展示 dataZoom" />
 
@@ -114,7 +120,7 @@ useChart 命令式入口：applyData 内置请求时序，慢接口响应自动�
 
 ### config / seriesOptions 快照语义
 
-useChart 运行期配置：config/seriesOptions 快照——增量合并、null 删除、reset 回滚
+useChart 运行期配置：config / seriesOptions 为快照，支持增量合并、null 删除、reset 回滚
 
 <DemoCard name="UseChartRuntimeConfig" page="/components/use-chart" anchor="#config-seriesoptions-快照语义" where="useChart · config / seriesOptions 快照语义" />
 
@@ -130,4 +136,4 @@ useChart 运行期配置：config/seriesOptions 快照——增量合并、null 
 
 <DemoCard name="LegendToggle" page="/components/chart-pro" anchor="#events" where="ChartPro 图表组件 · Events" />
 
-playground（`npm run playground`）与文档站复用同一批 demo 文件（单源在 `docs/demos/`），无需在两处重复维护。
+以上示例的源文件都在 `docs/demos/` 目录下，可以直接拷贝到业务项目里修改使用。

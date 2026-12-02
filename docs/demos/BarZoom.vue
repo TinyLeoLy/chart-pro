@@ -1,4 +1,4 @@
-<!-- 柱状图 · 数据量切换：>12 条自动出现 dataZoom，减少时通过 dataZoom:null 移除（不再过滤数据） -->
+<!-- 柱状图 · 数据量切换：超过 12 条出现 dataZoom，切回少量数据时传 dataZoom: null 移除 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">

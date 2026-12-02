@@ -1,4 +1,4 @@
-<!-- 序列级配置 seriesOptions：柱线混合（按寻址键 key 覆盖 type/yAxisIndex）+ itemStyle 回调高亮峰值柱 -->
+<!-- 序列级配置 seriesOptions：按寻址键 key 覆盖 type / yAxisIndex 实现柱线混合，itemStyle 回调高亮峰值柱 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">

@@ -1,16 +1,20 @@
 # 图表示例
 
-本页列出 chartPro 支持的图表类型：六种内置类型与扩展图表，均通过 `type` 和 `data` 两个 props 使用，状态切换、主题、容器自适应已内置；每类示例均可展开查看源码。
+本页按图表类型组织，回答「chartPro 能画哪些图」：六种内置类型与扩展图表都只需要 `type` 和 `data`，每类附一个可运行的示例，源码可展开。按能力（序列定制、tooltip、raw 模式等）浏览示例见[示例总览](/guide/examples)。
 
 ## 柱状图 / 折线图
 
-类目型数据（`x` + `series`）。柱线混合无需独立类型，用 `seriesOptions` 按序列覆盖 `type` 即可（见[深度定制](/guide/customization#序列级定制-seriesoptions)）：
+柱状图和折线图共用类目型数据（`x` + `series`），换个 `type` 就是另一种形态：
 
 <DemoContainer src="./demos/BarBasic.vue" />
 
+<DemoContainer src="./demos/LineBasic.vue" />
+
+柱线混合不需要单独的图表类型：用 `seriesOptions` 把某条序列覆盖成折线即可，写法见[深度定制 · 序列级定制](/guide/customization#序列级定制-seriesoptions)。
+
 ## 饼图
 
-饼图数据为扇区集合，对应一条序列的 `data`；环形效果通过 `seriesOptions` 注入原生 `radius` 字段实现：
+饼图的数据是扇区集合，对应一条序列的 `data`；环形效果通过 `seriesOptions` 注入原生 `radius` 字段实现：
 
 <DemoContainer src="./demos/PieRingToggle.vue" />
 
@@ -34,6 +38,11 @@
 
 ## 扩展图表（仪表盘、漏斗、桑基等）
 
-内置类型不满足时，先用 `registerECharts` 注册需要的 echarts 模块，再用 `mode="raw"` 传原生 option；预设与主题仍然生效。详见[深度定制 · 扩展图表](/guide/customization#扩展图表-仪表盘-漏斗-桑基等)：
+内置类型不够用时，先用 `registerECharts` 注册需要的 echarts 模块，再用 `mode="raw"` 传原生 option；预设与主题仍然生效。详见[深度定制 · 扩展图表](/guide/customization#扩展图表-仪表盘、漏斗-桑基等)：
 
 <DemoContainer src="./demos/RegisterExtend.vue" />
+
+## 接下来
+
+- [基础概念](/guide/concepts)：数据格式、配置分层、状态管理的完整定义
+- [交互场景](/guide/scenarios)：tab 切换、dataZoom、隐藏 tab 等实际交互的处理方式

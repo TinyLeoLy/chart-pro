@@ -1,10 +1,10 @@
 # 深度定制
 
-本页按定制层级组织：序列级定制（seriesOptions）、整图配置（config）、完全接管（raw 模式）。配置分层的概念与寻址方式见[基础概念 · 配置分层](/guide/concepts#配置分层)。
+本页按定制层级组织：序列级定制（seriesOptions）、整图配置（config）、raw 模式。四个入口的概念与寻址方式见[基础概念 · 配置分层](/guide/concepts#配置分层)。
 
 ## 序列级定制（seriesOptions）
 
-seriesOptions 用于堆叠、双 y 轴、柱线混合、数据项级高亮等定制：按序列寻址键（key ?? name）注入原生字段，逐序列合并进生成的序列。
+seriesOptions 按序列寻址键注入原生 echarts 字段，堆叠、双 y 轴、柱线混合、数据项级高亮这类序列级定制都走这里：
 
 数据侧声明稳定标识（推荐，业务代码不再依赖中文展示文案做键）：
 
@@ -50,9 +50,9 @@ const seriesOptions = {
 
 ## 环形图 · 中心总量与图例清单
 
-大屏常用形态：环形 + 中心总量 + 右侧纵向清单图例，全部由构造器生成、无内容测量：
+大屏上常见的组合形态：环形图中心显示总量，右侧配一份清单式图例，分别由两个构造器生成：
 
-- 环形中心总量：`label: createCenterTotalLabel({ total, labelName: '接入总量(条)', color })` 生成居中于圆心的两行文案（说明 + 千分位总量），echarts 原生定位圆心、随 center / radius 自动跟随；数据项无需冗余携带总量；
+- 环形中心总量：`label: createCenterTotalLabel({ total, labelName: '接入总量(条)', color })` 生成居中于圆心的两行文案（说明 + 千分位总量），echarts 原生定位圆心、随 center / radius 自动跟随，数据里不用重复带总量字段；
 - 清单式图例：`legend: createSummaryLegend(tokens, slices, { itemGap: 14 })` 生成右侧纵向图例（富文本三列：名称 / 数值 / 占比，列宽固定对齐、数字右对齐），hover 高亮、点击显隐联动为原生行为；占比小数位可用 `percentDigits` 覆盖；
 
 <DemoContainer src="./demos/DonutSummary.vue" />
@@ -81,7 +81,7 @@ const formatter = createTooltipFormatter(getTheme(theme), {
 // <ChartPro :config="{ tooltip: { formatter } }" ... />
 ```
 
-未知序列类型的 marker 回退 echarts 默认 `item.marker`；全空值数据不展示 tooltip，空值行自动过滤。切换下方示例的组合按钮并悬停图表，查看各定制项效果（默认形态无需任何配置）：
+未知序列类型的 marker 回退 echarts 默认 `item.marker`；全空值数据不展示 tooltip，空值行自动过滤。tooltip 浮层的底色、文字色、边框色由主题 token 控制（`tooltipBgColor` / `tooltipTextColor` / `tooltipBorderColor`），调整配色见[主题与扩展](/guide/theme)。切换下方示例的组合按钮并悬停图表，查看各定制项效果（默认形态不需要任何配置）：
 
 <DemoContainer src="./demos/TooltipFormatter.vue" />
 
@@ -103,7 +103,7 @@ createTooltipFormatter(getTheme(theme), {
 <DemoContainer src="./demos/RawMode.vue" />
 
 - raw 模式下 `data` 可选：传入（如 `{ x: [], series: [] }`）仍可驱动空态判定；未传时空态由业务自理；
-- 预设 tooltip formatter 对 dataset 模式天然兼容：`params.value` 为整行数据时按 `encode.y` 解析出该序列的标量值展示（业务侧自定义 formatter 同理，需自行按 encode 取维度）；
+- 预设 tooltip formatter 同样适用于 dataset 模式：`params.value` 为整行数据时按 `encode.y` 解析出该序列的标量值展示（业务侧自定义 formatter 同理，需自行按 encode 取维度）；
 - raw 模式下 `config.xAxis` / `config.yAxis` 的对象简写与 contract 模式同语义（按位置合并进预设），因此 `yAxis: {}` 这类空简写不会清掉预设的虚线分隔线等默认值；`yAxis: null` 仍为显式删除；
 - `useChart` 对应 `mode: 'raw'` 选项；此模式下 `applyData` 无效（数据不经过合同），开发期警告。
 
@@ -141,7 +141,7 @@ engine.getChart()?.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex
 
 `getChart()` 在图表初始化前和销毁后返回 `null`。**获取到的实例只用于读取和交互，不要在外部调用 `setOption`**：外部 `setOption` 会绕过引擎的组件收缩检测，造成旧序列残留。需要改数据时，请走 `data` 或 `applyOption`。
 
-注意 `dispatchAction` 的 highlight 触发的是 echarts 的 emphasis 状态，与鼠标 hover 是同一个状态：hover 任意柱子也会临时高亮，而已固定高亮的柱子在 hover 移开后会被 downplay 一起清掉（echarts 原生行为）。需要与 hover 解耦的固定高亮，用 select 状态：系列配 `selectedMode` 与 `select.itemStyle`，派发 `select` / `unselect` 动作（上方示例的做法）。另外两种状态的样式都很轻微时效果不明显，注入原生 `emphasis` / `select` 字段即可获得明显的可见效果。
+注意 `dispatchAction` 的 highlight 触发的是 echarts 的 emphasis 状态，与鼠标 hover 是同一个状态：hover 任意柱子也会临时高亮，而已固定高亮的柱子在 hover 移开后会被 downplay 一起清掉（echarts 原生行为）。需要与 hover 解耦的固定高亮，用 select 状态：系列配 `selectedMode` 与 `select.itemStyle`，派发 `select` / `unselect` 动作（上方示例的做法）。两种状态默认的样式差异比较轻微，注入原生 `emphasis` / `select` 字段可以加大差异。
 
 ## 柱线混合图的图例图标
 
@@ -155,3 +155,8 @@ import { LEGEND_ICONS } from '@/chartPro/src';
 下方示例中「利润率」已被 seriesOptions 覆盖为折线，图例图标通过 `LEGEND_ICONS.line` 显示为线条：
 
 <DemoContainer src="./demos/LegendIcons.vue" />
+
+## 接下来
+
+- [主题与扩展](/guide/theme)：注册业务主题、配色 token 说明
+- [ChartPro 组件](/components/chart-pro)：完整 props / events / 实例方法

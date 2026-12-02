@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitepress';
 
 /**
- * chartPro 文档站配置（docs-plan.md P1 骨架 + P3 版本化 + 信息架构改版）。
- * 信息架构三层：入门（快速上手/图表示例/基础概念）→ 组件（API 参考）→ 深入（场景/定制/主题）+ 示例总览；
+ * chartPro 文档站配置。
+ * 侧边栏按学习顺序递进：快速接入（装好能用）→ 进阶（概念/场景/定制/主题）→ API 参考 → 示例总览；
+ * 全站共用一条侧边栏，nav 的「指南 / 组件」只是不同落地入口；
  * 版本下拉（破坏性版本时按 changelog 页流程启用 rewrites 快照）。
  */
 export default defineConfig({
@@ -10,6 +11,8 @@ export default defineConfig({
 	description: '基于 echarts 的 Vue3 声明式图表组件：数据格式 + 配置直通 + 状态管理 + 组件增删自动同步',
 	lang: 'zh-CN',
 	cleanUrls: true,
+	// 内部架构说明不参与站点构建（不发布、不进搜索索引），仅在仓库内维护
+	srcExclude: ['architecture.md'],
 	head: [['link', { rel: 'icon', type: 'image/png', href: '/images/logo.png' }]],
 	themeConfig: {
 		search: {
@@ -35,26 +38,33 @@ export default defineConfig({
 			{ text: 'v0.2', items: [{ text: 'v0.2（当前）', link: '/' }] },
 		],
 		sidebar: {
-			'/guide/': [
+			'/': [
 				{
-					text: '入门',
+					text: '快速接入',
 					items: [
 						{ text: '简介', link: '/guide/introduction' },
 						{ text: '快速上手', link: '/guide/quickstart' },
 						{ text: '图表示例', link: '/guide/gallery' },
-						{ text: '基础概念', link: '/guide/concepts' },
 					],
 				},
 				{
-					text: '深入',
+					text: '进阶',
 					items: [
+						{ text: '基础概念', link: '/guide/concepts' },
 						{ text: '交互场景', link: '/guide/scenarios' },
 						{ text: '深度定制', link: '/guide/customization' },
 						{ text: '主题与扩展', link: '/guide/theme' },
 					],
 				},
 				{
-					// 与入门/深入平级的示例索引：分组为二级菜单（锚点直达），demo 名在页面右侧 outline
+					text: 'API 参考',
+					items: [
+						{ text: 'ChartPro 图表组件', link: '/components/chart-pro' },
+						{ text: 'useChart', link: '/components/use-chart' },
+					],
+				},
+				{
+					// 示例索引：分组为二级菜单（锚点直达），demo 名在页面右侧 outline
 					text: '示例总览',
 					link: '/guide/examples',
 					items: [
@@ -62,15 +72,6 @@ export default defineConfig({
 						{ text: '配置分层', link: '/guide/examples#配置分层' },
 						{ text: '状态与布局', link: '/guide/examples#状态与布局' },
 						{ text: '入口与运行期', link: '/guide/examples#入口与运行期' },
-					],
-				},
-			],
-			'/components/': [
-				{
-					text: '组件',
-					items: [
-						{ text: 'ChartPro 图表组件', link: '/components/chart-pro' },
-						{ text: 'useChart', link: '/components/use-chart' },
 					],
 				},
 			],

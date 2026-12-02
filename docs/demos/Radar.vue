@@ -1,4 +1,4 @@
-<!-- 雷达图：indicators 定义维度，多序列对比；tooltip 按指标展开，cb 定制与其他类型同构 -->
+<!-- 雷达图：indicators 定义维度，多序列对比；tooltip 按指标逐行展开，formatter 定制写法与其他类型一致 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">

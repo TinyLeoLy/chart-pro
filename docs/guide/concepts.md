@@ -1,12 +1,12 @@
 # 基础概念
 
-本页解释 chartPro 的三个设计决策：数据如何进入组件（数据格式）、样式如何配置（配置分层）、状态如何管理（loading / 空态 / 图表互斥）。查具体 props / 事件参数请看 [ChartPro 组件](/components/chart-pro)。
+这一页解释 chartPro 的三个基础设计：数据怎么进入组件（数据格式）、样式怎么配置（配置分层）、状态怎么切换（loading / 空态 / 图表）。查具体 props 与事件参数见 [ChartPro 组件](/components/chart-pro)。
 
 ## 数据格式（ChartData）
 
 数据格式是业务与图表库之间唯一的数据接口，与后端格式解耦。每种图表类型对应一种形状：
 
-| type | 合同形状 | 说明 |
+| type | 数据形状 | 说明 |
 | --- | --- | --- |
 | bar / line | `CategoryChartData { x, series: [{ name, key?, values }] }` | 类目型；柱线混合无需独立类型，用 seriesOptions 按序列 key 覆盖序列 `type` |
 | pie | `PieData { series: [{ name, key?, data: [{ name, value }] }] }` | 扇区集合即一条序列的 data；多条序列可做嵌套环 |
@@ -16,7 +16,7 @@
 
 各类型的可运行示例见[图表示例](/guide/gallery)。
 
-### 类目型合同完整定义
+### 类目型数据格式完整定义
 
 ```ts
 interface CategoryChartData {
@@ -94,6 +94,8 @@ chart.setSeriesData('revenue', [60, 82, 70]);
 
 序列级定制、渐变、tooltip 工厂、raw 模式等各层级的可运行示例见[深度定制](/guide/customization)。
 
+删除组件要显式传 `null`：`config: { dataZoom: null }` 会以 `replaceMerge` 移除该组件；`show: false` 只是隐藏 UI，组件仍在工作（隐藏的 dataZoom 还会继续过滤数据）。增删自动同步处理的是数量减少的场景，删除单个组件则由 `null` 显式声明。
+
 ## 状态管理
 
 图表有三种显示状态：加载中、空数据、正常图表。chartPro 自动处理三者的互斥切换，业务只传数据，不写遮罩显示逻辑：`loading` 为 true 显示加载遮罩；数据为空（判定规则见上方空态规则）自动展示空态；其余时间渲染图表。
@@ -145,6 +147,11 @@ const fetch = async () => {
 </script>
 ```
 
-- 适配函数是项目私有资产：后端改字段只改这一处，图表代码不动；
+- 适配函数写在业务项目里，后端改字段时只改这一个函数，图表代码不用动；
 - `loading` 声明式驱动，改 `data` 即重渲染；tab / 筛选连点场景配合时序控制（见[交互场景 · 取数与竞态控制](/guide/scenarios#取数与竞态控制)）；
-- 数据已经是合同形状时无需适配，直接传。
+- 后端返回已经是数据格式的形状时，直接传给 `data`，不用写适配函数。
+
+## 接下来
+
+- [交互场景](/guide/scenarios)：tab 切换、dataZoom、隐藏 tab、取数竞态的处理方式
+- [深度定制](/guide/customization)：序列级定制、tooltip、raw 模式与扩展图表

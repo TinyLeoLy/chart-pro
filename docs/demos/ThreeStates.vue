@@ -1,4 +1,4 @@
-<!-- 三态与容器自适应：loading/空态声明式切换 + 拖动滑杆验证 ResizeObserver 自动恢复 -->
+<!-- 状态切换与容器自适应：loading / 空态由 props 声明式驱动，拖动滑杆改变尺寸验证自动恢复 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">

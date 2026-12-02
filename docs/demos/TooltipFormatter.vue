@@ -1,4 +1,4 @@
-<!-- Tooltip formatter 定制工厂：cb 逐项覆盖 / colorImportant / hideTitle / hideMarker（切换组合查看效果） -->
+<!-- tooltip 内容定制：createTooltipFormatter 逐项覆盖显示名 / 用色 / 单位 / marker，切换示例按钮查看各选项效果 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">

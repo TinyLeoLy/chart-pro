@@ -4,7 +4,7 @@ layout: home
 hero:
   name: ChartPro
   text: 基于 echarts 的 Vue3 声明式图表组件
-  tagline: 传入 type 和 data 即可渲染图表，状态管理、主题切换、容器自适应开箱即用
+  tagline: 传入 type 和 data 渲染图表，loading、空态、主题切换、容器自适应都由组件处理
   image:
     src: /images/logo.png
     alt: ChartPro 图表组件
@@ -34,17 +34,17 @@ features:
       src: /images/feature-self-healing.png
       wrap: true
     title: 增删自动同步
-    details: 组件数量收缩时自动触发 replaceMerge，tab 切换、序列增删后不会残留旧组件或产生脏渲染，无需手动清理。
+    details: 序列或轴的数量减少时自动触发 replaceMerge，tab 切换、序列增减不会残留旧组件。
   - icon:
       src: /images/feature-lazy-init.png
       wrap: true
     title: 懒初始化
-    details: ResizeObserver 驱动「有尺寸才 init」，容器有实际尺寸后才初始化；弹性布局与隐藏 tab 场景下的初始化竞态由此自动规避，无需额外处理。
+    details: 容器有实际尺寸后才初始化（ResizeObserver 驱动），弹性布局与隐藏 tab 不会遇到初始化竞态。
   - icon:
       src: /images/feature-three-states-solid.png
       wrap: true
     title: 状态管理
-    details: loading / empty / chart 三种状态声明式互斥，遮罩的显示与隐藏由组件内部处理，业务代码无需编排状态切换逻辑。
+    details: loading / empty / chart 三种状态声明式互斥，遮罩显隐由组件内部处理，业务只传数据。
   - icon:
       src: /images/feature-theme-system.png
       wrap: true

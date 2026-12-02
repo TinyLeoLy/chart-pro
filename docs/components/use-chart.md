@@ -52,7 +52,7 @@ chart.resetSeriesOptions();                       // 同上，对应序列注入
 | --- | --- | --- | --- |
 | type | `TChartType` | `'line'` | 图表类型 |
 | config | `TChartConfig` | `{}` | 原生 echarts 配置片段；同时作为运行期 setConfig/resetConfig 的初始快照 |
-| mode | `'contract' \| 'raw'` | `'contract'` | raw=专家接管，config 即 option 本体；此模式下 `applyData` 无效（开发期警告） |
+| mode | `'contract' \| 'raw'` | `'contract'` | raw 模式下 config 即 option 本体；此模式下 `applyData` 无效（开发期警告） |
 | seriesOptions | `TSeriesOptions` | `{}` | 按序列寻址键注入；同时作为运行期 setSeriesOptions/resetSeriesOptions 的初始快照 |
 | theme | `string` | `'light'` | 主题名 |
 | emptyText | `string` | `'暂无数据'` | 空态文案 |

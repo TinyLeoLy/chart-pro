@@ -1,7 +1,5 @@
-<!-- 环形图 · 中心总量与图例清单（大屏常用形态）：
-     中心总量 = createCenterTotalLabel 生成圆心 label（echarts 原生定位圆心，随 center/radius 自动跟随）；
-     右侧清单 = createSummaryLegend 构造器（纵向 + 富文本三列：名称 / 数值 / 占比，定宽对齐）；
-     联动（hover 高亮、点击显隐）为原生行为。无内容测量、无布局计算 -->
+<!-- 环形图 · 中心总量与图例清单（大屏常用形态）：createCenterTotalLabel 生成圆心总量文案，
+     createSummaryLegend 生成右侧清单图例（名称 / 数值 / 占比三列对齐） -->
 <template>
 	<div class="demo">
 		<div class="demo__chart">

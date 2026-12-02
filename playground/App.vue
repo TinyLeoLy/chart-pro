@@ -11,6 +11,7 @@
 
 		<main class="page-body">
 			<BarBasicDemo :theme="theme" />
+			<LineBasicDemo :theme="theme" />
 			<LineDimensionDemo :theme="theme" />
 			<BarZoomDemo :theme="theme" />
 			<SeriesOptionsDemo :theme="theme" />
@@ -38,6 +39,7 @@
 import { ref } from 'vue';
 // demo 单源在 docs/demos/（与文档站共用同一份文件，禁止复制副本），@demos 由 vite.config alias 指向
 import BarBasicDemo from '@demos/BarBasic.vue';
+import LineBasicDemo from '@demos/LineBasic.vue';
 import LineDimensionDemo from '@demos/LineDimension.vue';
 import BarZoomDemo from '@demos/BarZoom.vue';
 import SeriesOptionsDemo from '@demos/SeriesOptionsMixed.vue';

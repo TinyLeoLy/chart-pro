@@ -1,6 +1,6 @@
 # 交互场景
 
-图表与用户交互、与页面布局协作的常见场景。序列样式 / tooltip / raw 模式等深度定制见[深度定制](/guide/customization)。
+本页收集图表与用户交互、与页面布局协作的常见场景。序列样式 / tooltip / raw 模式等样式定制见[深度定制](/guide/customization)。
 
 ## tab 切换不同数据维度
 
@@ -68,3 +68,8 @@ tab / 筛选连点时，先发出的慢响应可能后到达，把新数据覆�
 
 - 声明式：业务侧用 `createRequestSequencer()` 做时序控制，写法见上方 [tab 切换不同数据维度](#tab-切换不同数据维度) 示例；
 - 命令式：`useChart` 的 `applyData` 内置时序控制与 loading 驱动，过期响应自动丢弃，可运行示例见 [useChart](/components/use-chart) 的慢 / 快请求竞态示例。
+
+## 接下来
+
+- [深度定制](/guide/customization)：序列级定制、tooltip、raw 模式与扩展图表
+- [主题与扩展](/guide/theme)：注册业务主题、配色 token 说明

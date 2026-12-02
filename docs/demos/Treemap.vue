@@ -1,4 +1,4 @@
-<!-- 矩形树图：层级数据直通（合同即 echarts 树结构的最小形态） -->
+<!-- 矩形树图：层级数据直接作为序列 data 使用，节点面积按 value 映射 -->
 <template>
 	<div class="demo">
 		<div class="demo__chart">

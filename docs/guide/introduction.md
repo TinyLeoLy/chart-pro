@@ -18,12 +18,12 @@ chartPro 里这些都不用管：
 
 ## 核心特性
 
-- **数据格式**：每种图表类型对应一种数据形状（`x` + `series`），与后端格式解耦，按名更新序列数据，不依赖数组下标。见[基础概念](/guide/concepts)。
-- **配置分层**：样式定制分四个入口（data / series-options / config / raw），全部直接透传原生 echarts 字段，不做二次封装。见[配置分层](/guide/concepts#配置分层)。
-- **状态管理**：loading / empty / chart 三种显示状态自动互斥切换，业务只传数据，不写遮罩逻辑。见[状态管理](/guide/concepts#状态管理)。
-- **主题系统**：内置 light / dark 两套主题，支持 `registerTheme` 扩展，预设配色统一从主题 token 取色。见[主题与扩展](/guide/theme)。
-- **懒初始化**：ResizeObserver 驱动「有尺寸才 init」，弹性布局与隐藏 tab 的容器不需要任何额外处理。
-- **增删自动同步**：组件数量收缩自动检测并 replaceMerge，tab 切换、序列增减无残留。
+- 数据进入组件前先整理成数据格式（`x` + `series`，每种图表类型对应一种形状），与后端返回解耦；序列按 name 寻址，不依赖数组下标。见[数据格式](/guide/concepts#数据格式-chartdata)。
+- 样式定制分四个入口（data / series-options / config / raw），全部直接使用原生 echarts 字段，chartPro 不做转换。见[配置分层](/guide/concepts#配置分层)。
+- loading、空态、图表三种状态自动互斥切换，业务只传数据。见[状态管理](/guide/concepts#状态管理)。
+- 内置 light / dark 两套主题，也可以用 `registerTheme` 注册业务主题，预设配色统一从主题 token 取色。见[主题与扩展](/guide/theme)。
+- 容器有实际尺寸后才初始化（ResizeObserver 驱动），弹性布局与隐藏 tab 不需要额外处理。
+- 序列数量减少时自动检测并 replaceMerge，tab 切换、序列增删没有残留。
 
 ## 两种使用入口
 
@@ -32,7 +32,7 @@ chartPro 里这些都不用管：
 | `ChartPro` 组件 | 常规业务图表，props 单向数据流 | [ChartPro 图表组件](/components/chart-pro) |
 | `useChart` 组合式函数 | 需要主动编排取数、与其他命令式逻辑协作 | [useChart](/components/use-chart) |
 
-绝大多数场景使用 `ChartPro` 组件即可；`useChart` 用于需要命令式控制取数与实例方法的场景。选择入口时可以按下面的路径判断：
+绝大多数场景使用 `ChartPro` 组件即可；需要主动控制取数节奏、直接操作实例时选 `useChart`。选择入口可以按下面的路径判断：
 
 ```
 需要渲染一张图表？
@@ -48,3 +48,8 @@ chartPro 里这些都不用管：
 ## 交付形态
 
 chartPro 以源码目录交付（无 npm 包），将 `chartPro/` 目录拷贝到宿主项目，安装 `vue >= 3.2` 与 `echarts >= 5` 即可使用。安装步骤见[快速上手](/guide/quickstart)。
+
+## 接下来
+
+- [快速上手](/guide/quickstart)：安装并渲染第一张图表
+- [图表示例](/guide/gallery)：按图表类型浏览可运行的示例

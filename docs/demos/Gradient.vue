@@ -1,6 +1,5 @@
-<!-- 渐变 · 原生渐变配色（linearGradient 工具）：柱体纵向渐变（本色 → 半透明）；
-     产物为 echarts 原生渐变对象，经 seriesOptions 注入序列级字段；
-     开关切换「纯色 ↔ 渐变」对照——两种状态都是显式赋值（合并语义：覆盖即生效） -->
+<!-- 渐变配色：linearGradient 生成 echarts 原生渐变对象，经 seriesOptions 注入柱体颜色；
+     开关对照纯色与渐变两种赋值 -->
 <template>
 	<div class="demo">
 		<div class="demo__toolbar">
