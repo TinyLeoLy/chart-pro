@@ -15,6 +15,8 @@ import type { MockInstance } from 'vitest';
 export interface EChartsStub {
 	/** init 时传入的容器 DOM */
 	dom: HTMLElement;
+	/** 联动分组名（引擎 joinGroup / setGroup 赋值） */
+	group: string;
 	setOption: MockInstance;
 	resize: MockInstance;
 	dispose: MockInstance;
@@ -61,12 +63,14 @@ class RadialGradientStub {
 // ---- echarts/core 模块级 mock ----
 vi.mock('echarts/core', () => ({
 	use: vi.fn(),
+	connect: vi.fn(),
 	init: vi.fn((dom: HTMLElement) => {
 		// 对齐真实 zrender 行为：Painter 构造会清空容器（root.innerHTML = ''），
 		// 懒 init 前挂载的空态遮罩会被移除——引擎必须在该时序下自动恢复（见 chart-engine init）
 		dom.innerHTML = '';
 		const stub: EChartsStub = {
 			dom,
+			group: '',
 			setOption: vi.fn(),
 			resize: vi.fn(),
 			dispose: vi.fn(),

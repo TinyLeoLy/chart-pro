@@ -32,7 +32,7 @@ const GROUPS = [
 	},
 	{
 		text: '状态与布局',
-		items: ['ThreeStates', 'HiddenTab', 'BarZoom'],
+		items: ['ThreeStates', 'HiddenTab', 'BarZoom', 'ChartLink'],
 	},
 	{
 		text: '入口与运行期',

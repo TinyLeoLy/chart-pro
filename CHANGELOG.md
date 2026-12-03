@@ -2,6 +2,7 @@
 
 - 新增：组件 ref 与引擎上的动作方法 `highlight` / `downplay` / `select` / `unselect` / `showTip` / `hideTip` / `dispatchAction`，按序列寻址键（`key ?? name`）定位数据项，无需获取原生实例；配套新增程序化交互示例（DispatchAction）；
 - 变更：访问原生实例示例（GetInstance）收敛为只演示导出 PNG，选中/高亮/tooltip 派发迁入 DispatchAction；
+- 新增：多图联动 `group`（ChartPro prop / useChart 选项），同组图表共享 tooltip / 轴指示器 / 数据缩放等交互动作，运行期可切换；配套新增多图联动示例（ChartLink）；
 - 修复：演练场「返回文档」链接指向的 `/guide/` 无对应页面导致 404，改为指向简介页；
 - 变更：演练场整页（标题/段落/工作台）左右留白统一与导航栏内容对齐（同款 `--vp-layout-max-width` 容器公式；原工作台近通栏限宽 1760px、页面文字贴视口边缘），并补足页面底部留白；
 - 变更：404 页默认英文文案改为中文，链接按钮改为「回到首页」。

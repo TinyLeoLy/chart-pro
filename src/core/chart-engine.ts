@@ -37,6 +37,11 @@ export interface ChartEngineOptions {
 	 * 运行期可用 setLoadingOption 动态更新
 	 */
 	loading?: TLoadingOption;
+	/**
+	 * 联动分组名：同组图表共享 tooltip / 轴指示器 / 数据缩放 / 图例开关等交互动作（echarts connect）。
+	 * 运行期可用 setGroup 切换或退出
+	 */
+	group?: string;
 }
 
 /**
@@ -117,6 +122,7 @@ export class ChartEngine {
 	private emptyText: string;
 	private emptyImage: boolean | string;
 	private loadingOption: TLoadingOption = {};
+	private group?: string;
 	private chart: ECharts | null = null;
 	private prevOption: TChartOption | null = null;
 	private pendingOption: TChartOption | null = null;
@@ -131,6 +137,7 @@ export class ChartEngine {
 		this.emptyText = options.emptyText ?? '暂无数据';
 		this.emptyImage = options.emptyImage ?? true;
 		this.loadingOption = { ...options.loading };
+		this.group = options.group;
 	}
 
 	/**
@@ -246,6 +253,7 @@ export class ChartEngine {
 			this.el.style.position = 'relative';
 		}
 		this.chart = echarts.init(this.el);
+		if (this.group) this.joinGroup(this.group);
 		// echarts.init 会清空容器（zrender Painter 构造 root.innerHTML = ''），
 		// 懒 init 前已挂载的空态遮罩随之被移除；此处必须清掉悬空引用，
 		// 否则下方状态重放时 mountOverlay 会被幂等守卫挡住，空态永久丢失
@@ -345,6 +353,25 @@ export class ChartEngine {
 		if (theme === this.themeName) return;
 		this.themeName = theme;
 		if (this.overlayEl) this.applyOverlayTheme(this.overlayEl);
+	}
+
+	/**
+	 * 切换联动分组：同组图表共享 tooltip / 轴指示器 / 数据缩放 / 图例开关等交互动作；
+	 * 传空值退出分组。分组按名动态匹配，先加入的图表无需感知后加入的图表。
+	 * init 前调用只记录分组，init 时自动加入
+	 * @param group 分组名
+	 */
+	setGroup(group?: string): void {
+		if (group === this.group) return;
+		if (this.chart) this.chart.group = group ?? '';
+		this.group = group;
+		if (group && this.chart) echarts.connect(group);
+	}
+
+	/** 创建实例后加入联动分组（echarts 以 chart.group 归组，connect 标记该分组开启联动） */
+	private joinGroup(group: string): void {
+		this.chart!.group = group;
+		echarts.connect(group);
 	}
 
 	/**

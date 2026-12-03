@@ -171,6 +171,17 @@ describe('ChartPro 事件与实例', () => {
 		wrapper.unmount();
 	});
 
+	it('group prop：创建期加入联动分组，运行期切换 / 置空退出', async () => {
+		const wrapper = await mountChart({ group: 'trend' });
+		const stub = getChartStubs()[0];
+		expect(stub.group).toBe('trend');
+		await wrapper.setProps({ group: 'other' });
+		expect(stub.group).toBe('other');
+		await wrapper.setProps({ group: undefined });
+		expect(stub.group).toBe('');
+		wrapper.unmount();
+	});
+
 	it('卸载时自动 dispose', async () => {
 		const wrapper = await mountChart();
 		const stub = getChartStubs()[0];

@@ -78,6 +78,13 @@
 			"default": "true",
 			"required": false,
 			"description": "是否随容器自适应尺寸（ResizeObserver 懒 init）；`false` 时挂载即渲染且不监听容器变化"
+		},
+		{
+			"name": "group",
+			"type": "string",
+			"default": null,
+			"required": false,
+			"description": "联动分组名：同组图表共享 tooltip / 轴指示器 / 数据缩放 / 图例开关等交互动作\n（如上下排布的两张时间轴图，悬停任一张另一张同步出现指示线）；运行期切换，置空即退出分组"
 		}
 	]
 }

@@ -171,6 +171,16 @@
 			"anchor": "#数据量决定是否展示-datazoom"
 		},
 		{
+			"name": "ChartLink",
+			"file": "ChartLink.vue",
+			"group": "状态与布局",
+			"description": "多图联动：group 相同的图表共享轴指示器 / tooltip / dataZoom，悬停与缩放同步",
+			"page": "/guide/scenarios",
+			"pageTitle": "交互场景",
+			"section": "多图联动",
+			"anchor": "#多图联动"
+		},
+		{
 			"name": "UseChartRace",
 			"file": "UseChartRace.vue",
 			"group": "入口与运行期",

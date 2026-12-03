@@ -83,6 +83,11 @@ interface Props {
 	emptyImage?: boolean | string;
 	/** 是否随容器自适应尺寸（ResizeObserver 懒 init）；`false` 时挂载即渲染且不监听容器变化 */
 	autoFit?: boolean;
+	/**
+	 * 联动分组名：同组图表共享 tooltip / 轴指示器 / 数据缩放 / 图例开关等交互动作
+	 * （如上下排布的两张时间轴图，悬停任一张另一张同步出现指示线）；运行期切换，置空即退出分组
+	 */
+	group?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -130,6 +135,7 @@ watch(
 			emptyText: props.emptyText,
 			emptyImage: props.emptyImage,
 			loading: props.loadingOption,
+			group: props.group,
 		});
 		CHART_EVENTS.forEach((event) => instance.on(event, (payload) => emit(event, payload)));
 		if (!props.autoFit) instance.init();
@@ -143,6 +149,12 @@ watch(
 if (props.autoFit) {
 	useChartResize(rootEl, () => engine.value?.handleResize());
 }
+
+// group → 运行期加入 / 退出联动分组（无需重建实例）
+watch(
+	() => props.group,
+	(group) => engine.value?.setGroup(group),
+);
 
 // 数据/序列配置/配置/主题 → 完整 option → 应用（theme 切换无需重建实例：配色随 option 更新）
 watchEffect(() => {

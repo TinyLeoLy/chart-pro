@@ -4,6 +4,7 @@
  * echarts 已在 setup 中 mock，只断言实例方法调用，不断言渲染。
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { connect } from 'echarts/core';
 import { ChartEngine } from './chart-engine';
 import { getChartStubs } from '../../tests/helpers';
 
@@ -20,6 +21,59 @@ const threeSeriesOption = {
 	series: [{ id: 'cp-a' }, { id: 'cp-b' }, { id: 'cp-c' }],
 };
 const oneSeriesOption = { series: [{ id: 'cp-a' }] };
+
+describe('ChartEngine 联动分组', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	const createGroupedEngine = (group?: string) => {
+		const el = document.createElement('div');
+		document.body.appendChild(el);
+		const engine = new ChartEngine({ el, group });
+		engine.handleResize();
+		return { engine, stub: getChartStubs()[0] };
+	};
+
+	it('未配置 group 时不参与联动', () => {
+		const { stub } = createGroupedEngine();
+		expect(stub.group).toBe('');
+		expect(connect).not.toHaveBeenCalled();
+	});
+
+	it('init 后按 group 加入联动分组（实例归组 + connect 标记分组开启联动）', () => {
+		const { stub } = createGroupedEngine('dashboard');
+		expect(stub.group).toBe('dashboard');
+		expect(connect).toHaveBeenCalledTimes(1);
+		expect(connect).toHaveBeenCalledWith('dashboard');
+	});
+
+	it('init 前只记录分组，init 时自动加入', () => {
+		const el = document.createElement('div');
+		const engine = new ChartEngine({ el });
+		engine.setGroup('dashboard');
+		expect(connect).not.toHaveBeenCalled();
+		engine.handleResize();
+		expect(getChartStubs()[0].group).toBe('dashboard');
+		expect(connect).toHaveBeenCalledWith('dashboard');
+	});
+
+	it('setGroup 运行期切换分组；置空退出分组', () => {
+		const { engine, stub } = createGroupedEngine('a');
+		engine.setGroup('b');
+		expect(stub.group).toBe('b');
+		expect(connect).toHaveBeenLastCalledWith('b');
+		engine.setGroup(undefined);
+		expect(stub.group).toBe('');
+		expect(connect).toHaveBeenCalledTimes(2);
+	});
+
+	it('重复设置同一分组不重复 connect', () => {
+		const { engine } = createGroupedEngine('a');
+		engine.setGroup('a');
+		expect(connect).toHaveBeenCalledTimes(1);
+	});
+});
 
 describe('ChartEngine 动作派发', () => {
 	afterEach(() => {

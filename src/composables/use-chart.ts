@@ -48,6 +48,8 @@ export interface UseChartOptions {
 	loading?: TLoadingOption;
 	/** 初始数据，默认空数据（图表先呈空态） */
 	initialData?: ChartData;
+	/** 联动分组名：同组图表共享 tooltip / 轴指示器 / 数据缩放 / 图例开关等交互动作；创建期指定 */
+	group?: string;
 }
 
 /** useChart 返回值 */
@@ -113,6 +115,7 @@ export const useChart = (options: UseChartOptions = {}): UseChartReturn => {
 				emptyText: options.emptyText,
 				emptyImage: options.emptyImage,
 				loading: options.loading,
+				group: options.group,
 			});
 			instance.value = engine;
 			if (options.autoFit === false) engine.init();

@@ -32,6 +32,7 @@
 			<DispatchActionDemo :theme="theme" />
 			<LegendIconsDemo :theme="theme" />
 			<HiddenTabDemo :theme="theme" />
+			<ChartLinkDemo :theme="theme" />
 		</main>
 	</div>
 </template>
@@ -61,6 +62,7 @@ import GetInstanceDemo from '@demos/GetInstance.vue';
 import DispatchActionDemo from '@demos/DispatchAction.vue';
 import LegendIconsDemo from '@demos/LegendIcons.vue';
 import HiddenTabDemo from '@demos/HiddenTab.vue';
+import ChartLinkDemo from '@demos/ChartLink.vue';
 
 const theme = ref<'light' | 'dark'>('light');
 const toggleTheme = () => {

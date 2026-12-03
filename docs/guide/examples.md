@@ -110,6 +110,12 @@ raw 模式：dataset + encode，config 即 option 本体，预设网格 / toolti
 
 <DemoCard name="BarZoom" page="/guide/scenarios" anchor="#数据量决定是否展示-datazoom" where="交互场景 · 数据量决定是否展示 dataZoom" />
 
+### 多图联动
+
+多图联动：group 相同的图表共享轴指示器 / tooltip / dataZoom，悬停与缩放同步
+
+<DemoCard name="ChartLink" page="/guide/scenarios" anchor="#多图联动" where="交互场景 · 多图联动" />
+
 ## 入口与运行期
 
 ### applyData 竞态控制

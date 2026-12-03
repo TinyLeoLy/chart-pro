@@ -40,6 +40,23 @@ const config = computed(() =>
 
 <DemoContainer src="./demos/BarZoom.vue" />
 
+## 多图联动
+
+上下排布的多张图描述同一段范围（同一批日期、同一批类目）时，给它们传相同的 `group`，交互动作在组内自动同步：悬停任意一张，其他图在同一位置出现轴指示线和 tooltip；拖动任意一张的缩放条，其他图缩放到同一范围。
+
+```vue
+<ChartPro type="bar" :data="flow" group="trend" />
+<ChartPro type="line" :data="speed" group="trend" />
+```
+
+下方示例点击「联动」开关对比前后的差别。悬停或拖动缩放条时观察另一张图：
+
+<DemoContainer src="./demos/ChartLink.vue" />
+
+- 联动的是交互动作，不是数据：各图的数据、序列名、图表类型互不相关；
+- 缩放同步要求各图都配置了 `dataZoom`，按下标对应；轴指示线对齐依赖各图的类目一致；
+- `group` 运行期可切换，置空即退出分组；`useChart` 通过创建期的 `group` 选项指定。
+
 ## 状态切换与自定义 loading 遮罩
 
 loading 与空态由 props 声明式驱动（互斥逻辑已内置），容器尺寸变化由 ResizeObserver 自动恢复：

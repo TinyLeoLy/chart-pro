@@ -60,3 +60,4 @@ chart.resetSeriesOptions();                       // 同上，对应序列注入
 | autoFit | `boolean` | `true` | 是否随容器自适应；`false` 时挂载即 init 且不监听尺寸 |
 | loading | `TLoadingOption` | — | loading 遮罩自定义项（文案/字号/spinner 尺寸与配色） |
 | initialData | `ChartData` | 空数据 | 初始数据（图表先呈空态） |
+| group | `string` | — | 联动分组名，同组图表共享 tooltip / 轴指示器 / 数据缩放等交互动作（见[交互场景 · 多图联动](/guide/scenarios#多图联动)） |
