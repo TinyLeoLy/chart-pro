@@ -126,9 +126,15 @@ useChart 运行期配置：config / seriesOptions 为快照，支持增量合并
 
 ### 访问原生 echarts 实例
 
-访问原生 echarts 实例：ref.getInstance().getChart() 导出图片 / dispatchAction 高亮
+访问原生 echarts 实例：ref.getInstance().getChart() 导出 PNG 图片
 
 <DemoCard name="GetInstance" page="/guide/customization" anchor="#访问原生-echarts-实例" where="深度定制 · 访问原生 echarts 实例" />
+
+### 程序化交互：动作派发
+
+程序化交互：ref 上的 highlight / select / showTip 方法按序列名定位数据项并派发动作
+
+<DemoCard name="DispatchAction" page="/guide/customization" anchor="#程序化交互-动作派发" where="深度定制 · 程序化交互：动作派发" />
 
 ### 图例事件透传
 

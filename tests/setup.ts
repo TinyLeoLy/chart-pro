@@ -22,6 +22,8 @@ export interface EChartsStub {
 	hideLoading: MockInstance;
 	on: MockInstance;
 	off: MockInstance;
+	dispatchAction: MockInstance;
+	getDataURL: MockInstance;
 }
 
 /** ResizeObserver stub 的内部记录：fireResize 依据它定位回调 */
@@ -72,6 +74,8 @@ vi.mock('echarts/core', () => ({
 			hideLoading: vi.fn(),
 			on: vi.fn(),
 			off: vi.fn(),
+			dispatchAction: vi.fn(),
+			getDataURL: vi.fn(),
 		};
 		chartStubs.push(stub);
 		return stub;

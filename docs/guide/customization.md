@@ -125,23 +125,66 @@ registerECharts([GaugeChart, FunnelChart]);
 
 `dataset.transform` 与 `graphic` 自定义图形的组件已默认注册，raw 模式可直接使用。
 
+## 程序化交互：动作派发
+
+鼠标之外的图表交互（按钮触发高亮、定位 tooltip、切换 dataZoom 等）通过 ref 上的动作方法完成，无需拿原生实例：
+
+```vue
+<ChartPro ref="chartRef" type="bar" :data="data" />
+
+const chartRef = ref<InstanceType<typeof ChartPro>>();
+chartRef.value?.highlight({ series: 'sales', dataIndex: 2 }); // 临时高亮
+chartRef.value?.select({ series: 'sales', dataIndex: 2 });    // 选中（固定高亮）
+chartRef.value?.showTip({ series: 'sales', dataIndex: 2 });   // 弹出 tooltip
+chartRef.value?.hideTip();
+chartRef.value?.dispatchAction({ type: 'dataZoom', start: 0, end: 50 }); // 其余 echarts 动作
+```
+
+| 方法 | 说明 |
+| --- | --- |
+| `highlight(target)` | 临时高亮数据项，与鼠标 hover 同状态，鼠标划过后被清除 |
+| `downplay(target?)` | 取消临时高亮，不传 `target` 取消全部 |
+| `select(target)` | 选中数据项，与 hover 解耦，保持到 `unselect`；系列需开启 `selectedMode` |
+| `unselect(target?)` | 取消选中，不传 `target` 取消全部 |
+| `showTip(target)` | 弹出 tooltip：按数据项寻址，或只传 `x` / `y`（容器内像素坐标）在指定位置触发 |
+| `hideTip()` | 隐藏 tooltip |
+| `dispatchAction(payload)` | 派发任意 echarts 动作，`payload` 与 echarts `dispatchAction` 入参一致 |
+
+`target` 的寻址字段：
+
+```ts
+interface TActionTarget {
+	series?: string;      // 序列寻址键（key ?? name），与 seriesOptions 同一套寻址
+	seriesIndex?: number; // 原生下标
+	seriesId?: string;    // 原生 id
+	dataIndex?: number;   // 数据项下标（类目轴原始顺序，不受 dataZoom 影响）
+}
+```
+
+`series` 传合同里的序列寻址键即可，组件按数据顺序换算成 echarts 认的序列下标。raw 模式或 `config.series` 整体替换时序列不经过数据格式，改用 `seriesIndex` / `seriesId`。不传 `dataIndex` 时作用于整条序列。
+
+图表未初始化（容器尚无尺寸）或已销毁时，动作方法直接忽略，不报错。
+
+下方示例对比两种高亮：`highlight` 触发的临时高亮在鼠标划过图表再移开后消失；`select` 触发的选中不受鼠标影响，直到 `unselect`：
+
+<DemoContainer src="./demos/DispatchAction.vue" />
+
 ## 访问原生 echarts 实例
 
-导出图片、派发动作等需要原生实例时，通过引擎的 `getChart()` 获取：
+导出图片等需要原生实例的能力，通过引擎的 `getChart()` 获取：
 
 ```ts
 // ChartPro：ref.getInstance().getChart()；useChart：chart.instance.value?.getChart()
 const png = engine.getChart()?.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#fff' });
-engine.getChart()?.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex: 2 });
 ```
 
-下方示例提供「导出 PNG」与 dispatchAction 高亮两个操作，可实际点击验证：
+下方示例点击「导出 PNG」下载当前图表：
 
 <DemoContainer src="./demos/GetInstance.vue" />
 
 `getChart()` 在图表初始化前和销毁后返回 `null`。**获取到的实例只用于读取和交互，不要在外部调用 `setOption`**：外部 `setOption` 会绕过引擎的组件收缩检测，造成旧序列残留。需要改数据时，请走 `data` 或 `applyOption`。
 
-注意 `dispatchAction` 的 highlight 触发的是 echarts 的 emphasis 状态，与鼠标 hover 是同一个状态：hover 任意柱子也会临时高亮，而已固定高亮的柱子在 hover 移开后会被 downplay 一起清掉（echarts 原生行为）。需要与 hover 解耦的固定高亮，用 select 状态：系列配 `selectedMode` 与 `select.itemStyle`，派发 `select` / `unselect` 动作（上方示例的做法）。两种状态默认的样式差异比较轻微，注入原生 `emphasis` / `select` 字段可以加大差异。
+`useChart` 的动作方法挂在引擎上：`chart.instance.value?.highlight(...)`，入参同上。
 
 ## 柱线混合图的图例图标
 

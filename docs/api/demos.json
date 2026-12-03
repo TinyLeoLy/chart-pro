@@ -194,11 +194,21 @@
 			"name": "GetInstance",
 			"file": "GetInstance.vue",
 			"group": "入口与运行期",
-			"description": "访问原生 echarts 实例：ref.getInstance().getChart() 导出图片 / dispatchAction 高亮",
+			"description": "访问原生 echarts 实例：ref.getInstance().getChart() 导出 PNG 图片",
 			"page": "/guide/customization",
 			"pageTitle": "深度定制",
 			"section": "访问原生 echarts 实例",
 			"anchor": "#访问原生-echarts-实例"
+		},
+		{
+			"name": "DispatchAction",
+			"file": "DispatchAction.vue",
+			"group": "入口与运行期",
+			"description": "程序化交互：ref 上的 highlight / select / showTip 方法按序列名定位数据项并派发动作",
+			"page": "/guide/customization",
+			"pageTitle": "深度定制",
+			"section": "程序化交互：动作派发",
+			"anchor": "#程序化交互-动作派发"
 		},
 		{
 			"name": "LegendToggle",

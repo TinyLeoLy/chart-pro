@@ -29,7 +29,7 @@ import { buildOption } from '../utils/build-option';
 import { resolveChartState } from '../utils/state-machine';
 import { validateChartData } from '../utils/validate-chart-data';
 import { ChartEngine } from '../core/chart-engine';
-import type { TLoadingOption } from '../core/chart-engine';
+import type { TActionPayload, TActionTarget, TLoadingOption, TShowTipTarget } from '../core/chart-engine';
 import { useChartResize } from '../composables/use-chart-resize';
 
 /**
@@ -189,7 +189,31 @@ const getInstance = (): ChartEngine | null => engine.value;
 /** 手动同步尺寸（autoFit 关闭或容器尺寸被动变化时使用） */
 const resize = (): void => engine.value?.handleResize();
 
-defineExpose({ getInstance, resize });
+/**
+ * 派发 echarts 动作（payload 与 echarts dispatchAction 入参一致；图表未初始化时忽略）。
+ * 高亮 / 选中 / tooltip 有对应的便捷方法，其余动作（dataZoom、图例切换等）走这里
+ */
+const dispatchAction = (payload: TActionPayload): void => engine.value?.dispatchAction(payload);
+
+/** 临时高亮数据项：`series` 为序列寻址键（key ?? name），与 hover 同状态，移开后清除 */
+const highlight = (target: TActionTarget): void => engine.value?.highlight(target);
+
+/** 取消临时高亮（不传 target 取消全部） */
+const downplay = (target: TActionTarget = {}): void => engine.value?.downplay(target);
+
+/** 选中数据项（与 hover 解耦的固定高亮，系列需开 selectedMode） */
+const select = (target: TActionTarget): void => engine.value?.select(target);
+
+/** 取消选中（不传 target 取消全部） */
+const unselect = (target: TActionTarget = {}): void => engine.value?.unselect(target);
+
+/** 程序化弹出 tooltip（按数据项或容器内像素坐标） */
+const showTip = (target: TShowTipTarget): void => engine.value?.showTip(target);
+
+/** 隐藏 tooltip */
+const hideTip = (): void => engine.value?.hideTip();
+
+defineExpose({ getInstance, resize, dispatchAction, highlight, downplay, select, unselect, showTip, hideTip });
 </script>
 
 <style scoped>

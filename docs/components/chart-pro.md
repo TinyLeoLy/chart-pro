@@ -37,6 +37,12 @@ import chartProApi from '../api/chart-pro.json';
 | --- | --- |
 | `getInstance()` | 获取底层 `ChartEngine`（极端定制时使用）；再调 `getChart()` 可拿原生 echarts 实例（见[深度定制 · 访问原生实例](/guide/customization#访问原生-echarts-实例)） |
 | `resize()` | 手动同步尺寸（`auto-fit=false` 或容器被动变化时使用） |
+| `highlight(target)` / `downplay(target?)` | 临时高亮 / 取消临时高亮（与 hover 同状态） |
+| `select(target)` / `unselect(target?)` | 选中 / 取消选中（与 hover 解耦的固定高亮，系列需开 `selectedMode`） |
+| `showTip(target)` / `hideTip()` | 程序化弹出 / 隐藏 tooltip |
+| `dispatchAction(payload)` | 派发任意 echarts 动作，`payload` 与 echarts `dispatchAction` 入参一致 |
+
+`target` 按序列寻址键定位数据项，如 `{ series: 'sales', dataIndex: 2 }`，完整说明与可运行示例见[深度定制 · 程序化交互](/guide/customization#程序化交互-动作派发)。图表未初始化或已销毁时这些方法直接忽略。
 
 ## config 约定（重要）
 

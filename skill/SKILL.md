@@ -20,6 +20,7 @@ description: 在本项目中使用 chartPro 渲染图表（柱状图/折线图/�
 ```
 
 - 禁止：为了「拿实例 setOption」放弃组件入口——config 直通 + `getInstance()`（命令式入口）已覆盖定制需求。
+- 程序化交互（高亮 / 选中 / tooltip / 其他动作）用组件 ref 上的 `highlight` / `select` / `showTip` / `dispatchAction`，按序列寻址键定位数据项（`{ series: 'sales', dataIndex: 2 }`）；不要为此拿原生实例手写 `dispatchAction`。
 - 配置通道按需升级、撞到哪层学哪层：`data`（数据）→ `series-options`（序列级）→ `config`（整图）→ `mode="raw"`（接管）；**配置分层，数据格式之上全是原生 echarts 字段零翻译，禁止发明第五层语义配置**。
 
 ## ChartPro 标准用法

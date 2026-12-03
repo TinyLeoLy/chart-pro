@@ -36,7 +36,7 @@ const GROUPS = [
 	},
 	{
 		text: '入口与运行期',
-		items: ['UseChartRace', 'UseChartRuntimeConfig', 'GetInstance', 'LegendToggle'],
+		items: ['UseChartRace', 'UseChartRuntimeConfig', 'GetInstance', 'DispatchAction', 'LegendToggle'],
 	},
 ];
 

@@ -134,6 +134,43 @@ describe('ChartPro 事件与实例', () => {
 		wrapper.unmount();
 	});
 
+	it('动作方法经 ref 暴露：按序列寻址键换算 seriesIndex 后派发', async () => {
+		const wrapper = await mountChart();
+		const stub = getChartStubs()[0];
+		const vm = wrapper.vm as unknown as {
+			select: (t: { series: string; dataIndex: number }) => void;
+			showTip: (t: { series: string; dataIndex: number }) => void;
+			hideTip: () => void;
+			highlight: (t: { seriesIndex: number; dataIndex: number }) => void;
+			downplay: () => void;
+			unselect: () => void;
+			dispatchAction: (p: { type: string; [key: string]: unknown }) => void;
+		};
+		// 数据第二个序列「发布」→ seriesIndex 1
+		vm.select({ series: '发布', dataIndex: 1 });
+		expect(stub.dispatchAction).toHaveBeenLastCalledWith({ type: 'select', seriesIndex: 1, dataIndex: 1 }, undefined);
+		vm.unselect();
+		expect(stub.dispatchAction).toHaveBeenLastCalledWith({ type: 'unselect' }, undefined);
+		vm.highlight({ seriesIndex: 0, dataIndex: 2 });
+		expect(stub.dispatchAction).toHaveBeenLastCalledWith({ type: 'highlight', seriesIndex: 0, dataIndex: 2 }, undefined);
+		vm.downplay();
+		expect(stub.dispatchAction).toHaveBeenLastCalledWith({ type: 'downplay' }, undefined);
+		vm.showTip({ series: '接入', dataIndex: 0 });
+		expect(stub.dispatchAction).toHaveBeenLastCalledWith({ type: 'showTip', seriesIndex: 0, dataIndex: 0 }, undefined);
+		vm.hideTip();
+		expect(stub.dispatchAction).toHaveBeenLastCalledWith({ type: 'hideTip' }, undefined);
+		vm.dispatchAction({ type: 'legendToggleSelect', name: '接入' });
+		expect(stub.dispatchAction).toHaveBeenLastCalledWith({ type: 'legendToggleSelect', name: '接入' }, undefined);
+		wrapper.unmount();
+	});
+
+	it('图表未初始化（autoFit 懒 init 尚未触发）时调用动作方法不报错', () => {
+		const wrapper = mount(ChartPro, { props: { type: 'bar', data } });
+		const vm = wrapper.vm as unknown as { select: (t: { series: string }) => void };
+		expect(() => vm.select({ series: '接入' })).not.toThrow();
+		wrapper.unmount();
+	});
+
 	it('卸载时自动 dispose', async () => {
 		const wrapper = await mountChart();
 		const stub = getChartStubs()[0];

@@ -84,5 +84,12 @@ export default defineConfig({
 		darkModeSwitchLabel: '主题',
 		lightModeSwitchTitle: '切换到浅色模式',
 		darkModeSwitchTitle: '切换到深色模式',
+		// 404 页文案（VitePress 默认主题为英文）
+		notFound: {
+			title: '页面不存在',
+			quote: '地址可能有误，或者页面已被移动。',
+			linkText: '回到首页',
+			linkLabel: '回到首页',
+		},
 	},
 });

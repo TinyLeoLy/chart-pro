@@ -12,7 +12,13 @@ export type { UseChartOptions, UseChartReturn } from './composables/use-chart';
 export { useChartResize } from './composables/use-chart-resize';
 export type { UseChartResizeOptions } from './composables/use-chart-resize';
 export { ChartEngine } from './core/chart-engine';
-export type { ChartEngineOptions, TLoadingOption } from './core/chart-engine';
+export type {
+	ChartEngineOptions,
+	TLoadingOption,
+	TActionPayload,
+	TActionTarget,
+	TShowTipTarget,
+} from './core/chart-engine';
 export { registerECharts } from './core/echarts-setup';
 export { LEGEND_ICONS } from './utils/preset-atoms';
 export { getTheme, registerTheme } from './theme';

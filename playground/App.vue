@@ -29,6 +29,7 @@
 			<TooltipFormatterDemo :theme="theme" />
 			<LegendToggleDemo :theme="theme" />
 			<GetInstanceDemo :theme="theme" />
+			<DispatchActionDemo :theme="theme" />
 			<LegendIconsDemo :theme="theme" />
 			<HiddenTabDemo :theme="theme" />
 		</main>
@@ -57,6 +58,7 @@ import RuntimeConfigDemo from '@demos/UseChartRuntimeConfig.vue';
 import TooltipFormatterDemo from '@demos/TooltipFormatter.vue';
 import LegendToggleDemo from '@demos/LegendToggle.vue';
 import GetInstanceDemo from '@demos/GetInstance.vue';
+import DispatchActionDemo from '@demos/DispatchAction.vue';
 import LegendIconsDemo from '@demos/LegendIcons.vue';
 import HiddenTabDemo from '@demos/HiddenTab.vue';
 

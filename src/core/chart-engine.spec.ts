@@ -21,6 +21,83 @@ const threeSeriesOption = {
 };
 const oneSeriesOption = { series: [{ id: 'cp-a' }] };
 
+describe('ChartEngine 动作派发', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	/** 创建引擎、完成 init 并应用一份带合同 id 的 option */
+	const createInitedEngine = () => {
+		const { engine } = createEngine();
+		engine.handleResize();
+		engine.applyOption({ series: [{ id: 'cp-sales' }, { id: 'cp-profit' }] });
+		return engine;
+	};
+
+	/** 桩实例最近一次收到的 dispatchAction payload */
+	const lastPayload = () => getChartStubs()[0].dispatchAction.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+
+	it('未 init 时派发被忽略，不抛错也不排队补发', () => {
+		const { engine } = createEngine();
+		engine.select({ series: 'sales' });
+		expect(engine.isInited).toBe(false);
+		engine.handleResize();
+		expect(getChartStubs()[0].dispatchAction).not.toHaveBeenCalled();
+	});
+
+	it('dispose 后派发被忽略', () => {
+		const engine = createInitedEngine();
+		engine.dispose();
+		engine.hideTip();
+		expect(getChartStubs()[0].dispatchAction).not.toHaveBeenCalled();
+	});
+
+	it('dispatchAction 原样透传 payload 与选项', () => {
+		const engine = createInitedEngine();
+		engine.dispatchAction({ type: 'dataZoom', start: 0, end: 50 }, { silent: true });
+		expect(getChartStubs()[0].dispatchAction).toHaveBeenLastCalledWith(
+			{ type: 'dataZoom', start: 0, end: 50 },
+			{ silent: true },
+		);
+	});
+
+	it('合同寻址键换算为 seriesIndex（showTip 按数据项定位只认下标）', () => {
+		const engine = createInitedEngine();
+		engine.showTip({ series: 'profit', dataIndex: 2 });
+		expect(lastPayload()).toEqual({ type: 'showTip', seriesIndex: 1, dataIndex: 2 });
+	});
+
+	it('寻址键不在已应用的 option 中时退回 seriesId 交给 echarts 匹配', () => {
+		const engine = createInitedEngine();
+		engine.highlight({ series: 'unknown', dataIndex: 0 });
+		expect(lastPayload()).toEqual({ type: 'highlight', seriesId: 'cp-unknown', dataIndex: 0 });
+	});
+
+	it('原生 seriesIndex / seriesId 寻址原样透传', () => {
+		const engine = createInitedEngine();
+		engine.highlight({ seriesIndex: 0, dataIndex: 1 });
+		expect(lastPayload()).toEqual({ type: 'highlight', seriesIndex: 0, dataIndex: 1 });
+		engine.select({ seriesId: 'custom', dataIndex: 1 });
+		expect(lastPayload()).toEqual({ type: 'select', seriesId: 'custom', dataIndex: 1 });
+	});
+
+	it('各便捷方法派发对应的 echarts 动作类型', () => {
+		const engine = createInitedEngine();
+		engine.highlight({ series: 'sales' });
+		expect(lastPayload()).toEqual({ type: 'highlight', seriesIndex: 0 });
+		engine.downplay();
+		expect(lastPayload()).toEqual({ type: 'downplay' });
+		engine.select({ series: 'sales', dataIndex: 2 });
+		expect(lastPayload()).toEqual({ type: 'select', seriesIndex: 0, dataIndex: 2 });
+		engine.unselect();
+		expect(lastPayload()).toEqual({ type: 'unselect' });
+		engine.showTip({ x: 120, y: 40 });
+		expect(lastPayload()).toEqual({ type: 'showTip', x: 120, y: 40 });
+		engine.hideTip();
+		expect(lastPayload()).toEqual({ type: 'hideTip' });
+	});
+});
+
 describe('ChartEngine 初始化', () => {
 	afterEach(() => {
 		document.body.innerHTML = '';

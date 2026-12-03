@@ -15,6 +15,7 @@ import type { TThemeTokens } from '../types/theme';
 import { getTheme } from '../theme/theme-registry';
 import type { TChartState } from '../utils/state-machine';
 import { resolveReplaceMerge } from '../utils/update-strategy';
+import { toSeriesId } from '../utils/build-option';
 import { ensureEChartsRegistered } from './echarts-setup';
 import emptyImage from '../assets/empty.png';
 
@@ -60,6 +61,32 @@ export interface TLoadingOption {
 
 /** 事件处理器签名（echarts 回调透传） */
 export type TChartHandler = (payload: unknown) => void;
+
+/** echarts 动作 payload：`type` 必填，其余字段随动作而定（与 echarts `dispatchAction` 入参一致） */
+export interface TActionPayload {
+	type: string;
+	[key: string]: unknown;
+}
+
+/**
+ * 动作目标：按数据项寻址。
+ * `series` 为合同序列寻址键（`key ?? name`，与 seriesOptions 同一套寻址），
+ * 或改用原生 `seriesIndex` / `seriesId`（raw 模式或 `config.series` 整体替换时序列 id 不由合同管理）；
+ * 二者都未传时作用于整个序列
+ */
+export interface TActionTarget {
+	series?: string;
+	seriesIndex?: number;
+	seriesId?: string;
+	/** 数据项下标（基于类目轴的原始顺序，不受 dataZoom 影响） */
+	dataIndex?: number;
+}
+
+/** showTip 目标：数据项寻址同 TActionTarget，或用 `x` / `y`（容器内像素坐标）在任意位置弹出 tooltip */
+export interface TShowTipTarget extends TActionTarget {
+	x?: number;
+	y?: number;
+}
 
 /** 空态遮罩的 class 名（样式全部内联，包不依赖外部 CSS 文件） */
 const OVERLAY_CLASS = 'chart-pro-empty';
@@ -136,6 +163,73 @@ export class ChartEngine {
 	 */
 	getChart(): ECharts | null {
 		return this.chart;
+	}
+
+	/**
+	 * 派发 echarts 动作（payload 与 echarts `dispatchAction` 入参一致）。
+	 * 未 init 或已销毁时忽略——懒初始化期间调用不会报错，也不会排队补发
+	 * @param payload 动作 payload，如 `{ type: 'dataZoom', start: 0, end: 50 }`
+	 * @param options echarts 派发选项（如 `{ silent: true }` 不触发事件）
+	 */
+	dispatchAction(payload: TActionPayload, options?: Parameters<ECharts['dispatchAction']>[1]): void {
+		if (this.disposed || !this.chart) return;
+		this.chart.dispatchAction(payload as never, options);
+	}
+
+	/**
+	 * 临时高亮数据项（echarts emphasis 状态）：与鼠标 hover 是同一个状态，
+	 * hover 移开时会被 downplay 清掉；需要与 hover 解耦的固定高亮用 select
+	 * @param target 高亮目标
+	 */
+	highlight(target: TActionTarget): void {
+		this.dispatchAction({ type: 'highlight', ...this.resolveTarget(target) });
+	}
+
+	/** 取消 highlight 的临时高亮（不传 target 时取消全部） */
+	downplay(target: TActionTarget = {}): void {
+		this.dispatchAction({ type: 'downplay', ...this.resolveTarget(target) });
+	}
+
+	/**
+	 * 选中数据项（echarts select 状态）：与 hover 解耦，选中后保持到 unselect；
+	 * 系列需开启 `selectedMode`，选中样式配在 `select.itemStyle`
+	 * @param target 选中目标
+	 */
+	select(target: TActionTarget): void {
+		this.dispatchAction({ type: 'select', ...this.resolveTarget(target) });
+	}
+
+	/** 取消数据项的选中状态（不传 target 时取消全部） */
+	unselect(target: TActionTarget = {}): void {
+		this.dispatchAction({ type: 'unselect', ...this.resolveTarget(target) });
+	}
+
+	/**
+	 * 程序化弹出 tooltip：按数据项寻址时显示该数据项的 tooltip；
+	 * 只传 `x` / `y` 时在该像素位置触发（等价于鼠标停在该点）
+	 * @param target tooltip 目标
+	 */
+	showTip(target: TShowTipTarget): void {
+		this.dispatchAction({ type: 'showTip', ...this.resolveTarget(target) });
+	}
+
+	/** 隐藏 tooltip */
+	hideTip(): void {
+		this.dispatchAction({ type: 'hideTip' });
+	}
+
+	/**
+	 * 把合同寻址键换算为 echarts 认的序列定位。
+	 * showTip 按数据项定位只认 seriesIndex，所以优先从上一次应用的 option 里查下标；
+	 * 查不到（raw 模式等序列 id 不由合同管理）时退回 seriesId 交给 echarts 匹配
+	 */
+	private resolveTarget(target: TShowTipTarget): Omit<TShowTipTarget, 'series'> {
+		const { series, ...rest } = target;
+		if (series === undefined) return rest;
+		const id = toSeriesId(series);
+		const seriesList = Array.isArray(this.prevOption?.series) ? this.prevOption.series : [];
+		const seriesIndex = (seriesList as Array<{ id?: string }>).findIndex((item) => item.id === id);
+		return seriesIndex >= 0 ? { ...rest, seriesIndex } : { ...rest, seriesId: id };
 	}
 
 	/**

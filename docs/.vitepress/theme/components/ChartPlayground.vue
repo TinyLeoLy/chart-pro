@@ -6,14 +6,15 @@
   拦截 console.warn 收集展示；
 - CodeMirror 6 全量懒加载（首屏零成本），配色用 VitePress CSS 变量自绘，自动跟随站点明暗双主题；
 - 初始模板可由 URL 指定：/guide/playground?t=bar-basic（DemoContainer / DemoCard「在演练场编辑」入口新 tab 打开）；
-- 页面配 layout: page 脱离默认文档布局（无侧边栏/outline，全宽），见 playground.md 与组件内全局样式；
+- 页面配 layout: page 脱离默认文档布局（无侧边栏/outline，全宽页面），标题/段落/工作台的
+  左右留白统一与导航栏内容对齐（同款容器公式），见 playground.md 与组件内全局样式；
 - 模板切换/重置时 renderKey 递增，整实例重建 ChartPro（echarts setOption 是增量合并，
   跨模板切换时旧模板的 seriesOptions 定制会残留叠加到新图上）。
 -->
 <template>
 	<div class="playground">
 		<div class="playground__toolbar">
-			<a class="playground__back" href="/guide/">← 返回文档</a>
+			<a class="playground__back" href="/guide/introduction">← 返回文档</a>
 			<span class="playground__divider" aria-hidden="true" />
 			<label class="playground__label" for="playground-template">模板</label>
 			<select id="playground-template" v-model="activeId" class="playground__select">
@@ -274,14 +275,16 @@ onErrorCaptured((err) => {
 </script>
 
 <style scoped>
-/* 全宽工作台（layout: page 页面，无侧边栏/outline）：高度按视口扣除导航与正文说明区，
-   超宽屏限最大宽度居中，避免编辑器列被拉得过宽 */
+/* 全宽页面内的工作台（layout: page 页面，无侧边栏/outline）：高度按视口扣除导航与正文说明区；
+   左右留白与导航栏内容对齐——容器宽度同款上限（--vp-layout-max-width - 64px）+ 两侧 32px 留白
+   （对应 VPNavBar .wrapper 的桌面内边距），超宽屏随导航栏内容一起居中收缩 */
 .playground {
 	display: flex;
 	flex-direction: column;
 	height: calc(100dvh - var(--vp-nav-height, 64px) - 220px);
 	min-height: 480px;
-	max-width: 1760px;
+	width: calc(100% - 64px);
+	max-width: calc(var(--vp-layout-max-width, 1440px) - 64px);
 	margin: 24px auto 32px;
 	border: 1px solid var(--vp-c-divider);
 	border-radius: 12px;
@@ -447,18 +450,25 @@ onErrorCaptured((err) => {
 
 <style>
 /* 演练场页面级布局（配合 playground.md 的 layout: page）：
-   - 全宽页面下正文段落限宽居中，避免文字被拉成长行；
+   - 标题/段落/工作台共用一套容器公式（两侧各留 32px，上限 --vp-layout-max-width - 64px），
+     左右边缘互相及导航栏内容对齐；
+   - 上下间距一律用 margin longhand：margin 简写会把左右 auto 居中归零（曾导致文字贴视口左缘）；
+   - 页面底部补 64px 留白：末段 margin-bottom 仅 16px，直接收尾太贴底；
    - 小屏(<960px) VPContent 没有 padding-top，这里给页面让出固定导航高度。 */
+.VPPage:has(.playground) {
+	padding-bottom: 64px;
+}
+
 .VPPage:has(.playground) :is(h1, p) {
-	max-width: 768px;
+	width: calc(100% - 64px);
+	max-width: calc(var(--vp-layout-max-width, 1440px) - 64px);
 	margin-left: auto;
 	margin-right: auto;
-	padding-left: 24px;
-	padding-right: 24px;
 }
 
 .VPPage:has(.playground) h1 {
-	margin: 0 0 8px;
+	margin-top: 0;
+	margin-bottom: 8px;
 	padding-top: 24px;
 	font-size: 24px;
 	line-height: 32px;
@@ -466,7 +476,8 @@ onErrorCaptured((err) => {
 }
 
 .VPPage:has(.playground) p {
-	margin: 8px 0 16px;
+	margin-top: 8px;
+	margin-bottom: 16px;
 }
 
 .VPPage:has(.playground) a {
