@@ -53,6 +53,10 @@ chartPro 用「数据格式」约定数据的形状（`x` + `series`）：每种
 
 后端返回的格式与数据格式不一致时，写一个项目内的适配函数做转换即可，见[基础概念 · 适配函数模式](/guide/concepts#与后端解耦-适配函数模式)。
 
+::: tip 提示
+把 chartPro 的 Skill 装进 AI 编程工具，描述需求就能生成符合上述约定的代码，见[AI 辅助开发](/guide/skill)。
+:::
+
 ## 下一步
 
 | 我想… | 去哪 |
@@ -65,3 +69,4 @@ chartPro 用「数据格式」约定数据的形状（`x` + `series`）：每种
 | 查 props / 事件参数 | [ChartPro 组件](/components/chart-pro) |
 | 命令式编排取数、运行期改配置 | [useChart](/components/use-chart) |
 | 按能力浏览全部可运行示例 | [示例总览](/guide/examples) |
+| 让 AI 按约定生成图表代码 | [AI 辅助开发](/guide/skill) |

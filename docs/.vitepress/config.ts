@@ -11,6 +11,10 @@ export default defineConfig({
 	description: '基于 echarts 的 Vue3 声明式图表组件：数据格式 + 配置直通 + 状态管理 + 组件增删自动同步',
 	lang: 'zh-CN',
 	cleanUrls: true,
+	// 开发期允许局域网同事访问：通过 vite.server 透传到底层 Vite（VitePress 不识别顶层 server 字段）
+	vite: {
+		server: { host: true },
+	},
 	// 内部架构说明不参与站点构建（不发布、不进搜索索引），仅在仓库内维护
 	srcExclude: ['architecture.md'],
 	head: [['link', { rel: 'icon', type: 'image/png', href: '/images/logo.png' }]],
@@ -46,6 +50,7 @@ export default defineConfig({
 						{ text: '快速上手', link: '/guide/quickstart' },
 						{ text: '图表示例', link: '/guide/gallery' },
 						{ text: '演练场', link: '/guide/playground' },
+						{ text: 'AI 辅助开发', link: '/guide/skill' },
 					],
 				},
 				{
