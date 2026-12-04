@@ -1,15 +1,28 @@
 ## [未发布]
 
-- 新增：组件 ref 与引擎上的动作方法 `highlight` / `downplay` / `select` / `unselect` / `showTip` / `hideTip` / `dispatchAction`，按序列寻址键（`key ?? name`）定位数据项，无需获取原生实例；配套新增程序化交互示例（DispatchAction）；
-- 变更：访问原生实例示例（GetInstance）收敛为只演示导出 PNG，选中/高亮/tooltip 派发迁入 DispatchAction；
-- 新增：多图联动 `group`（ChartPro prop / useChart 选项），同组图表共享 tooltip / 轴指示器 / 数据缩放等交互动作，运行期可切换；配套新增多图联动示例（ChartLink）；
-- 修复：演练场「返回文档」链接指向的 `/guide/` 无对应页面导致 404，改为指向简介页；
-- 变更：演练场整页（标题/段落/工作台）左右留白统一与导航栏内容对齐（同款 `--vp-layout-max-width` 容器公式；原工作台近通栏限宽 1760px、页面文字贴视口边缘），并补足页面底部留白；
-- 变更：skill 重写为面向工具使用者——供业务项目集成 chartPro 后交给 AI 生成业务图表代码：新增工作流程、数据格式与 props 速查、父容器高度约定、事件命名规则、完整示例、排错与自检清单，frontmatter 按 Agent Skills 规范收敛；移除库开发专属内容（新增图表类型清单、仓库文件地图与内部流程）；
-- 变更：404 页默认英文文案改为中文，链接按钮改为「回到首页」。
-- 新增：文档站「AI 辅助开发」页，提供 Skill 下载（zip 解压即得 `chartpro-chart/SKILL.md`，内容在构建时从仓库 `skill/SKILL.md` 内联，与源文件同源）；快速上手与简介页补充 Skill 使用提示；
-
 （合入改动时在此补一行：新增/修复/变更 + 一句话说明；发布时归档为版本段。约定见文档站「更新日志 · 版本与发布流程」。）
+
+## [0.4.0] - 2026-12-03
+
+交互能力版本：新增组件 ref 动作方法与多图联动 group，Skill 面向工具使用者重写并提供文档站下载，无破坏性变更。
+
+### 新增
+
+- **组件 ref 动作方法**：`highlight` / `downplay` / `select` / `unselect` / `showTip` / `hideTip` / `dispatchAction`，按序列寻址键（`key ?? name`）定位数据项，无需获取原生实例；配套新增程序化交互示例（DispatchAction）；
+- **多图联动 group**：ChartPro prop / useChart 选项，同组图表共享 tooltip / 轴指示器 / 数据缩放等交互动作，运行期可切换；配套新增多图联动示例（ChartLink）；
+- **文档站「AI 辅助开发」页**：提供 Skill 下载（zip 解压即得 `chartpro-chart/SKILL.md`，内容在构建时从仓库 `skill/SKILL.md` 内联，与源文件同源）；快速上手与简介页补充 Skill 使用提示；
+
+### 变更
+
+- **Skill 重写为面向工具使用者**：供业务项目集成 chartPro 后交给 AI 生成业务图表代码——新增工作流程、数据格式与 props 速查、父容器高度约定、事件命名规则、完整示例、排错与自检清单，frontmatter 按 Agent Skills 规范收敛；移除库开发专属内容（新增图表类型清单、仓库文件地图与内部流程）；
+- **GetInstance 示例收敛**：访问原生实例示例只演示导出 PNG，选中/高亮/tooltip 派发迁入 DispatchAction；
+- **演练场整页留白对齐**：标题/段落/工作台左右留白统一与导航栏内容对齐（同款 `--vp-layout-max-width` 容器公式；原工作台近通栏限宽 1760px、页面文字贴视口边缘），并补足页面底部留白；
+- **404 页中文化**：默认英文文案改为中文，链接按钮改为「回到首页」；
+- **开发服务器监听全部网卡**：文档站开发服务器（`npm run docs:dev`）默认监听全部网卡，局域网内可直接访问预览；
+
+### 修复
+
+- **演练场「返回文档」链接**：指向的 `/guide/` 无对应页面导致 404，改为指向简介页。
 
 ## [0.3.0] - 2026-12-02
 
