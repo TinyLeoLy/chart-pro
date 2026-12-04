@@ -64,6 +64,5 @@ npm run playground
 - [docs/guide/](./docs/guide) — 快速上手 / 图表示例 / 基础概念 / 交互场景 / 深度定制 / 主题与扩展
 - [docs/components/](./docs/components) — ChartPro 与 useChart 组件页
 - [docs/architecture.md](./docs/architecture.md) — 架构分层与关键决策记录
-- [.trae/documents/docs-plan.md](./.trae/documents/docs-plan.md) — element-plus 风格文档站实施计划（内部文档，不入站点）
 - [CHANGELOG.md](./CHANGELOG.md) — 版本记录（发布流程见文档站「更新日志」页）
 - [skill/SKILL.md](./skill/SKILL.md) — AI 辅助开发技能
