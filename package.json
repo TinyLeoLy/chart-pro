@@ -1,17 +1,52 @@
 {
 	"name": "chart-pro",
 	"version": "0.4.0",
-	"private": true,
-	"type": "module",
 	"description": "基于 echarts 的 Vue3 声明式图表组件：数据格式 + 配置直通 + 状态管理 + 组件增删自动同步",
-	"main": "src/index.ts",
+	"license": "MIT",
+	"type": "module",
+	"main": "./dist/index.cjs",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			}
+		},
+		"./style.css": "./dist/style.css"
+	},
+	"files": [
+		"dist"
+	],
+	"sideEffects": false,
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/TinyLeoLy/chart-pro.git"
+	},
+	"keywords": [
+		"echarts",
+		"vue3",
+		"chart",
+		"charts",
+		"visualization",
+		"declarative",
+		"component"
+	],
 	"scripts": {
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"coverage": "vitest run --coverage",
-		"build": "npm run build:es && npm run build:cjs",
+		"build": "npm run build:es && npm run build:cjs && node scripts/fix-dts-paths.mjs",
 		"build:es": "vite build",
 		"build:cjs": "vite build --mode cjs",
+		"check:pkg": "publint && attw --pack . --exclude-entrypoints ./style.css",
+		"smoke": "node scripts/smoke-test.mjs",
+		"prepare": "npm run build",
 		"playground": "vite playground",
 		"typecheck": "vue-tsc --noEmit -p tsconfig.json",
 		"docs:dev": "vitepress dev docs",
@@ -25,6 +60,7 @@
 		"vue": "^3.2.0"
 	},
 	"devDependencies": {
+		"@arethetypeswrong/cli": "^0.18.5",
 		"@codemirror/lang-javascript": "^6.2.5",
 		"@types/node": "^22.9.0",
 		"@vitejs/plugin-vue": "^5.1.4",
@@ -34,6 +70,7 @@
 		"codemirror": "^6.0.2",
 		"echarts": "^5.5.1",
 		"jsdom": "^25.0.1",
+		"publint": "^0.3.25",
 		"typescript": "~5.6.3",
 		"vite": "^5.4.10",
 		"vite-plugin-dts": "^5.1.2",

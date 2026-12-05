@@ -1,5 +1,7 @@
 ## [未发布]
 
+- 新增：`npm run smoke` 冒烟消费测试——把发布的 tarball 装进临时 Vue3+TS 宿主工程，依次验证 tsc 类型解析、node CJS 运行时加载、vite bundler 打包；与 `check:pkg` 一起构成发包前双门禁；
+- 新增：`npm run check:pkg` 包定义体检（publint + are-the-types-wrong）；构建后处理自动补全声明文件的相对导入扩展名，并产出双格式类型入口（ESM `.d.ts` / CJS `.d.cts`），四种模块解析场景全绿；
 - 新增：内置空态图重绘为原创 SVG，以内联方式渲染；颜色走 `currentColor`，可用 CSS 变量 `--chart-pro-empty-color` 覆盖，默认使用主题配置的 `emptyTextColor`；
 - 变更：内置空态图不再使用位图资产；`emptyImage` 自定义图片 URL 行为不变。
 

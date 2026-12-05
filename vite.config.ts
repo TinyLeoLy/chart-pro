@@ -18,18 +18,14 @@ export default defineConfig(({ mode }) => {
 	return {
 		plugins: [
 			vue(),
-			...(isCjs
-				? []
-				: [
-						dts({
-							tsconfigPath: './tsconfig.json',
-							include: ['src/**/*.ts', 'src/**/*.d.ts', 'src/**/*.vue'],
-							exclude: ['src/**/*.spec.ts'],
-							entryRoot: 'src',
-							outDir: 'dist',
-							cleanVueFileName: true,
-						}),
-					]),
+			dts({
+				tsconfigPath: './tsconfig.json',
+				include: ['src/**/*.ts', 'src/**/*.d.ts', 'src/**/*.vue'],
+				exclude: ['src/**/*.spec.ts'],
+				entryRoot: 'src',
+				outDir: 'dist',
+				cleanVueFileName: true,
+			}),
 		],
 		build: {
 			outDir: 'dist',
