@@ -17,7 +17,7 @@ import type { TChartState } from '../utils/state-machine';
 import { resolveReplaceMerge } from '../utils/update-strategy';
 import { toSeriesId } from '../utils/build-option';
 import { ensureEChartsRegistered } from './echarts-setup';
-import emptyImage from '../assets/empty.png';
+import emptySvgMarkup from '../assets/empty.svg?raw';
 
 /** 引擎构造参数 */
 export interface ChartEngineOptions {
@@ -28,7 +28,9 @@ export interface ChartEngineOptions {
 	/** 空态文案，默认「暂无数据」 */
 	emptyText?: string;
 	/**
-	 * 空态插图：true（默认）用内置插画；string 为业务自定义图片 URL（img.src 直通，支持 http/data URI/相对路径）；
+	 * 空态插图：true（默认）用内置插画——以内联 SVG 渲染，焦点色经 currentColor 跟随
+	 * CSS 变量 --chart-pro-empty-color（未声明时回落主题令牌 emptyTextColor，业务声明即换品牌色）；
+	 * string 为业务自定义图片 URL（img.src 直通，支持 http/data URI/相对路径）；
 	 * false 不显示插图。运行期可用 setEmptyImage 动态更新。
 	 */
 	emptyImage?: boolean | string;
@@ -95,8 +97,10 @@ export interface TShowTipTarget extends TActionTarget {
 
 /** 空态遮罩的 class 名（样式全部内联，包不依赖外部 CSS 文件） */
 const OVERLAY_CLASS = 'chart-pro-empty';
-/** 空态插图的 class 名 */
+/** 业务自定义空态插图（img）的 class 名 */
 const OVERLAY_IMAGE_CLASS = 'chart-pro-empty__img';
+/** 内置空态插画（内联 SVG）的 class 名 */
+const OVERLAY_SVG_CLASS = 'chart-pro-empty__svg';
 /** 空态文字的 class 名 */
 const OVERLAY_TEXT_CLASS = 'chart-pro-empty__text';
 
@@ -324,25 +328,30 @@ export class ChartEngine {
 	}
 
 	/**
-	 * 更新空态插图（空态进行中即时生效；同步已挂载遮罩的图片节点，保持「图上文下」顺序）
+	 * 更新空态插图（空态进行中即时生效；同步已挂载遮罩的插图节点，保持「图上文下」顺序）
 	 * @param image true 内置插画；string 自定义 URL；false 移除插图
 	 */
 	setEmptyImage(image: boolean | string): void {
 		if (image === this.emptyImage) return;
 		this.emptyImage = image;
 		if (!this.overlayEl) return;
-		const existing = this.overlayEl.querySelector(`.${OVERLAY_IMAGE_CLASS}`);
+		const existingImg = this.overlayEl.querySelector(`.${OVERLAY_IMAGE_CLASS}`);
+		const existingSvg = this.overlayEl.querySelector(`.${OVERLAY_SVG_CLASS}`);
 		if (!image) {
-			existing?.remove();
+			existingImg?.remove();
+			existingSvg?.remove();
 			return;
 		}
-		const src = typeof image === 'string' ? image : emptyImage;
-		if (existing) {
-			(existing as HTMLImageElement).src = src;
+		// 内置 ↔ 自定义的渲染形态不同（内联 SVG / img），互切需替换节点；自定义 → 自定义仅换 src
+		if (typeof image === 'string' && existingImg) {
+			existingImg.setAttribute('src', image);
 			return;
 		}
-		// 原本无插图（emptyImage: false）：按「图上文下」顺序把插图插回文字之前
-		this.overlayEl.insertBefore(this.buildOverlayImage(), this.overlayEl.querySelector(`.${OVERLAY_TEXT_CLASS}`));
+		if (image === true && existingSvg) return;
+		// 原本无插图（emptyImage: false）或形态互切：移除旧节点，按「图上文下」顺序插回文字之前
+		existingImg?.remove();
+		existingSvg?.remove();
+		this.overlayEl.insertBefore(this.buildOverlayNode(), this.overlayEl.querySelector(`.${OVERLAY_TEXT_CLASS}`));
 	}
 
 	/**
@@ -422,19 +431,34 @@ export class ChartEngine {
 		this.handlers.clear();
 	}
 
-	/** 构建空态插图节点（string 为业务自定义图片 URL；boolean 为内置插画），尺寸对齐旧包 .chart-tip-img */
-	private buildOverlayImage(): HTMLImageElement {
-		const img = document.createElement('img');
-		img.className = OVERLAY_IMAGE_CLASS;
-		img.src = typeof this.emptyImage === 'string' ? this.emptyImage : emptyImage;
-		img.alt = '';
-		// 对齐旧包 .chart-tip-img：宽 50% 上限 220px（原插画 400×244）
-		Object.assign(img.style, {
+	/**
+	 * 构建空态插图节点（boolean 内置插画 → 内联 SVG，currentColor 跟随遮罩文字色；
+	 * string 为业务自定义图片 URL → img），尺寸对齐旧包 .chart-tip-img
+	 */
+	private buildOverlayNode(): HTMLElement {
+		if (typeof this.emptyImage === 'string') {
+			const img = document.createElement('img');
+			img.className = OVERLAY_IMAGE_CLASS;
+			img.src = this.emptyImage;
+			img.alt = '';
+			// 对齐旧包 .chart-tip-img：宽 50% 上限 220px（原插画 400×244）
+			Object.assign(img.style, {
+				width: '50%',
+				maxWidth: '220px',
+				display: 'block',
+			} satisfies Partial<CSSStyleDeclaration>);
+			return img;
+		}
+		const box = document.createElement('span');
+		box.className = OVERLAY_SVG_CLASS;
+		// 折叠标签间空白并去首尾：SVG 源码的格式化空白会以文本节点混入遮罩 textContent
+		box.innerHTML = emptySvgMarkup.replace(/>\s+</g, '><').trim();
+		Object.assign(box.style, {
 			width: '50%',
 			maxWidth: '220px',
 			display: 'block',
 		} satisfies Partial<CSSStyleDeclaration>);
-		return img;
+		return box;
 	}
 
 	/** 挂载空态遮罩（幂等，内联样式保证包不依赖外部 CSS）：插图 + 文字（视觉对齐旧包） */
@@ -443,7 +467,7 @@ export class ChartEngine {
 		const overlay = document.createElement('div');
 		overlay.className = OVERLAY_CLASS;
 		this.applyOverlayTheme(overlay);
-		if (this.emptyImage) overlay.appendChild(this.buildOverlayImage());
+		if (this.emptyImage) overlay.appendChild(this.buildOverlayNode());
 		const text = document.createElement('span');
 		text.className = OVERLAY_TEXT_CLASS;
 		text.textContent = this.emptyText;
@@ -464,7 +488,12 @@ export class ChartEngine {
 		this.overlayEl = null;
 	}
 
-	/** 按当前主题为遮罩应用内联样式 */
+	/**
+	 * 按当前主题为遮罩应用内联样式。
+	 * 文字/空态插画焦点色走 CSS 变量钩子 --chart-pro-empty-color：业务在任意祖先
+	 * （如 :root）声明该变量即可换成品牌色，未声明时回落当前主题令牌 emptyTextColor。
+	 * 用变量而非直接写令牌值，是为了让业务样式表能覆盖内联样式（内联 color 会赢过类规则）。
+	 */
 	private applyOverlayTheme(overlay: HTMLDivElement): void {
 		const tokens = getTheme(this.themeName);
 		Object.assign(overlay.style, {
@@ -476,7 +505,7 @@ export class ChartEngine {
 			alignItems: 'center',
 			justifyContent: 'center',
 			background: tokens.emptyBgColor,
-			color: tokens.emptyTextColor,
+			color: `var(--chart-pro-empty-color, ${tokens.emptyTextColor})`,
 			fontSize: '14px',
 			pointerEvents: 'none',
 		} satisfies Partial<CSSStyleDeclaration>);

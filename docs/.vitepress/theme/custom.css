@@ -41,6 +41,15 @@
 	--vp-c-brand-soft: rgba(157, 155, 255, 0.16);
 }
 
+/* ===== 空态插画焦点色跟随站点品牌色 =====
+   插画经 currentColor 继承遮罩 color，而遮罩 color 走变量钩子
+   --chart-pro-empty-color（未声明回落主题令牌）。此处声明钩子为
+   品牌色 var(--vp-c-brand-1)，插画与「暂无数据」文字一并跟随，
+   深色主题由 .dark 作用域内的同名变量自动切换。 */
+.chart-pro-empty {
+	--chart-pro-empty-color: var(--vp-c-brand-1);
+}
+
 /* ===== 首页 hero ===== */
 :root {
 	/* 标题主题色渐变（流光动画在 .name.clip 上增强） */

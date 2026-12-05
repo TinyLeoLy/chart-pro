@@ -309,17 +309,19 @@ describe('ChartEngine.syncState', () => {
 		expect(el.querySelector('.chart-pro-empty')?.textContent).toBe('暂无数据');
 	});
 
-	it('空态遮罩默认包含插图（对齐旧包视觉约定），且插图在文字之前', () => {
+	it('空态遮罩默认包含内置插画（内联 SVG），且插图在文字之前', () => {
 		const { el } = createEngine();
 		const engine = new ChartEngine({ el: el, emptyText: '暂无数据' });
 		engine.syncState('empty');
 		const overlay = el.querySelector('.chart-pro-empty') as HTMLElement;
-		const img = overlay.querySelector('img.chart-pro-empty__img') as HTMLImageElement;
-		expect(img).not.toBeNull();
-		expect(img.style.maxWidth).toBe('220px');
-		expect(img.style.width).toBe('50%');
+		const svgBox = overlay.querySelector('span.chart-pro-empty__svg') as HTMLElement;
+		expect(svgBox).not.toBeNull();
+		expect(svgBox.style.maxWidth).toBe('220px');
+		expect(svgBox.style.width).toBe('50%');
+		// 内置插画为内联 SVG（焦点色经 currentColor 跟随遮罩文字色）
+		expect(svgBox.querySelector('svg')).not.toBeNull();
 		// 插图在文字之前（纵向 flex 布局：图上文下）
-		expect(overlay.firstElementChild).toBe(img);
+		expect(overlay.firstElementChild).toBe(svgBox);
 	});
 
 	it('emptyImage: false 时空态遮罩不渲染插图', () => {
@@ -327,7 +329,7 @@ describe('ChartEngine.syncState', () => {
 		document.body.appendChild(el);
 		const engine = new ChartEngine({ el, emptyImage: false });
 		engine.syncState('empty');
-		expect(el.querySelector('img.chart-pro-empty__img')).toBeNull();
+		expect(el.querySelector('.chart-pro-empty__img, .chart-pro-empty__svg')).toBeNull();
 		expect(el.querySelector('.chart-pro-empty__text')?.textContent).toBe('暂无数据');
 	});
 
@@ -354,9 +356,9 @@ describe('ChartEngine.syncState', () => {
 		// false：移除插图，文字保留
 		engine.setEmptyImage(false);
 		expect(overlay().querySelector('img')).toBeNull();
-		// true：恢复内置插画，且位于文字之前（图上文下）
+		// true：恢复内置插画（内联 SVG），且位于文字之前（图上文下）
 		engine.setEmptyImage(true);
-		const restored = overlay().querySelector('img.chart-pro-empty__img') as HTMLImageElement;
+		const restored = overlay().querySelector('span.chart-pro-empty__svg') as HTMLElement;
 		expect(restored).not.toBeNull();
 		expect(overlay().firstElementChild).toBe(restored);
 	});
@@ -366,7 +368,7 @@ describe('ChartEngine.syncState', () => {
 		engine.handleResize();
 		engine.syncState('empty');
 		engine.setEmptyText('查询无结果');
-		expect(el.querySelector('img.chart-pro-empty__img')).not.toBeNull();
+		expect(el.querySelector('.chart-pro-empty__svg')).not.toBeNull();
 		expect(el.querySelector('.chart-pro-empty__text')?.textContent).toBe('查询无结果');
 	});
 
