@@ -217,7 +217,7 @@ setEmptyImage('/img/other.png')       // 运行期切换
 
 ### 主题色
 
-内置空态图（内联 SVG）的配色跟随 CSS 变量 `--chart-pro-empty-color`；未声明时回落主题令牌 `emptyTextColor`（随 light / dark 切换），灰色部分固定不参与。
+内置空态图（内联 SVG）的配色跟随 CSS 变量 `--chart-pro-empty-color`；未声明时使用主题配置的 `emptyTextColor`（即「暂无数据」文字的颜色，随 light / dark 切换），灰色部分固定不参与。
 
 对齐项目主题色：
 

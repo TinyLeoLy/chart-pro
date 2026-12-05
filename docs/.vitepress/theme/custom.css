@@ -43,7 +43,7 @@
 
 /* ===== 空态图颜色跟随站点主题色 =====
    插图经 currentColor 继承遮罩 color，而遮罩 color 走变量钩子
-   --chart-pro-empty-color（未声明回落主题令牌）。此处声明钩子为
+   --chart-pro-empty-color（未声明时使用主题配置 emptyTextColor）。此处声明钩子为
    主题色 var(--vp-c-brand-1)，插图与「暂无数据」文字一并跟随，
    深色主题由 .dark 作用域内的同名变量自动切换。 */
 .chart-pro-empty {

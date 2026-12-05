@@ -78,7 +78,7 @@ interface Props {
 	emptyText?: string;
 	/**
 	 * 空态图：`true` 内置空态图（默认，内联 SVG 渲染），配色可用 CSS 变量
-	 * `--chart-pro-empty-color` 覆盖（默认取主题令牌 `emptyTextColor`）；
+	 * `--chart-pro-empty-color` 覆盖（默认取主题配置的 `emptyTextColor`）；
 	 * `string` 为自定义图片 URL（`img.src` 直通，支持 http/data URI/相对路径）；`false` 不显示；响应式更新
 	 */
 	emptyImage?: boolean | string;

@@ -29,7 +29,7 @@ export interface ChartEngineOptions {
 	emptyText?: string;
 	/**
 	 * 空态图：true（默认）用内置空态图（内联 SVG 渲染），颜色经 currentColor 跟随
-	 * CSS 变量 --chart-pro-empty-color（未声明时回落主题令牌 emptyTextColor，业务声明即换主题色）；
+	 * CSS 变量 --chart-pro-empty-color（未声明时使用主题配置 emptyTextColor，业务声明即换主题色）；
 	 * string 为业务自定义图片 URL（img.src 直通，支持 http/data URI/相对路径）；
 	 * false 不显示插图。运行期可用 setEmptyImage 动态更新。
 	 */
@@ -491,8 +491,8 @@ export class ChartEngine {
 	/**
 	 * 按当前主题为遮罩应用内联样式。
 	 * 文字与空态图颜色走 CSS 变量钩子 --chart-pro-empty-color：业务在任意祖先
-	 * （如 :root）声明该变量即可换成主题色，未声明时回落当前主题令牌 emptyTextColor。
-	 * 用变量而非直接写令牌值，是为了让业务样式表能覆盖内联样式（内联 color 会赢过类规则）。
+	 * （如 :root）声明该变量即可换成主题色，未声明时使用主题配置 emptyTextColor。
+	 * 用变量而非直接写配置值，是为了让业务样式表能覆盖内联样式（内联 color 会赢过类规则）。
 	 */
 	private applyOverlayTheme(overlay: HTMLDivElement): void {
 		const tokens = getTheme(this.themeName);
