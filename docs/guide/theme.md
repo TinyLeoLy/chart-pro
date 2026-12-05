@@ -56,6 +56,8 @@ registerTheme('brand', {
 
 token 只管配色。tooltip 的内容定制（显示名 / 单位 / marker）是另一回事，见[深度定制 · tooltip 内容定制](/guide/customization#tooltip-内容定制)；渐变、序列级样式同样见[深度定制](/guide/customization)。
 
+`emptyTextColor` 同时是空态图的颜色来源。要对齐主题色，声明 CSS 变量 `--chart-pro-empty-color` 覆盖即可，见[深度定制 · 空态图与配色](/guide/customization#空态图与配色)。
+
 ## 接下来
 
 - [ChartPro 组件](/components/chart-pro)：完整 props / events / 实例方法

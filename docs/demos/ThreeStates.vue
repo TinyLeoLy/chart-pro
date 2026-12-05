@@ -71,7 +71,7 @@ const CUSTOM_EMPTY_IMAGE =
 		</svg>`,
 	);
 
-/** emptyImage 双语义演示：true → 内置插画；string → 业务自定义 URL */
+/** emptyImage 双语义演示：true → 内置空态图；string → 业务自定义 URL */
 const emptyImage = computed<boolean | string>(() => (customImage.value ? CUSTOM_EMPTY_IMAGE : true));
 </script>
 

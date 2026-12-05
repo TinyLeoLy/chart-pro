@@ -309,7 +309,7 @@ describe('ChartEngine.syncState', () => {
 		expect(el.querySelector('.chart-pro-empty')?.textContent).toBe('暂无数据');
 	});
 
-	it('空态遮罩默认包含内置插画（内联 SVG），且插图在文字之前', () => {
+	it('空态遮罩默认包含内置空态图（内联 SVG），且插图在文字之前', () => {
 		const { el } = createEngine();
 		const engine = new ChartEngine({ el: el, emptyText: '暂无数据' });
 		engine.syncState('empty');
@@ -318,7 +318,7 @@ describe('ChartEngine.syncState', () => {
 		expect(svgBox).not.toBeNull();
 		expect(svgBox.style.maxWidth).toBe('220px');
 		expect(svgBox.style.width).toBe('50%');
-		// 内置插画为内联 SVG（焦点色经 currentColor 跟随遮罩文字色）
+		// 内置空态图为内联 SVG（颜色经 currentColor 跟随遮罩文字色）
 		expect(svgBox.querySelector('svg')).not.toBeNull();
 		// 插图在文字之前（纵向 flex 布局：图上文下）
 		expect(overlay.firstElementChild).toBe(svgBox);
@@ -356,7 +356,7 @@ describe('ChartEngine.syncState', () => {
 		// false：移除插图，文字保留
 		engine.setEmptyImage(false);
 		expect(overlay().querySelector('img')).toBeNull();
-		// true：恢复内置插画（内联 SVG），且位于文字之前（图上文下）
+		// true：恢复内置空态图（内联 SVG），且位于文字之前（图上文下）
 		engine.setEmptyImage(true);
 		const restored = overlay().querySelector('span.chart-pro-empty__svg') as HTMLElement;
 		expect(restored).not.toBeNull();

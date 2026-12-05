@@ -199,6 +199,54 @@ import { LEGEND_ICONS } from '@/chartPro/src';
 
 <DemoContainer src="./demos/LegendIcons.vue" />
 
+## 空态图与配色
+
+数据为空时组件自动挂载空态遮罩，默认渲染内置空态图和「暂无数据」文案。
+
+### 开关与自定义图片
+
+`emptyImage` 支持 `boolean | string`，组件 props、useChart 选项与运行期 `setEmptyImage` 三处等价：
+
+```ts
+emptyImage: false                     // 不显示插图
+emptyImage: '/img/my-empty.svg'       // 自定义图片，img.src 直通
+setEmptyImage('/img/other.png')       // 运行期切换
+```
+
+自定义图片的配色由图片文件自身决定，组件不做处理。
+
+### 主题色
+
+内置空态图（内联 SVG）的配色跟随 CSS 变量 `--chart-pro-empty-color`；未声明时回落主题令牌 `emptyTextColor`（随 light / dark 切换），灰色部分固定不参与。
+
+对齐项目主题色：
+
+```css
+:root {
+	--chart-pro-empty-color: #ff6b35;
+}
+```
+
+只在某个容器生效，或跟随宿主已有变量：
+
+```css
+.my-widget .chart-pro-empty {
+	--chart-pro-empty-color: var(--my-brand);
+}
+```
+
+::: tip
+「暂无数据」文字与插图继承同一个颜色。文字想保持灰色时单独指定：
+
+```css
+.chart-pro-empty__text { color: #8e9095; }
+```
+:::
+
+### 遮罩 class
+
+自定义样式用这几个类名：`.chart-pro-empty`（遮罩容器）、`.chart-pro-empty__svg`（内置空态图）、`.chart-pro-empty__img`（自定义图片）、`.chart-pro-empty__text`（文案）。
+
 ## 接下来
 
 - [主题与扩展](/guide/theme)：注册业务主题、配色 token 说明

@@ -10,7 +10,7 @@ chart.setData(nextData);                     // 整体替换数据
 chart.setSeriesData('营业额', [1, 2, 3]);      // 按寻址键（key ?? name）更新单序列（不用下标）
 await chart.applyData(() => fetchApi(...));   // 取数 + 内置竞态控制（过期响应自动丢弃）
 chart.setTheme('dark');                       // 切换主题（遮罩即时生效，配色随 option 重建）
-chart.setEmptyImage('/img/my-empty.svg');     // 换空态插图（true 内置 / string 自定义 / false 隐藏）
+chart.setEmptyImage('/img/my-empty.svg');     // 换空态图（true 内置 / string 自定义 / false 隐藏）
 chart.setLoadingOption({ text: '正在拉取数据…' }); // 自定义 loading 遮罩（loading 进行中即时生效）
 chart.resize();                               // 手动同步尺寸
 // 原生实例：chart.instance.value?.getChart()（未 init 时为 undefined/null）
@@ -56,7 +56,7 @@ chart.resetSeriesOptions();                       // 同上，对应序列注入
 | seriesOptions | `TSeriesOptions` | `{}` | 按序列寻址键注入；同时作为运行期 setSeriesOptions/resetSeriesOptions 的初始快照 |
 | theme | `string` | `'light'` | 主题名 |
 | emptyText | `string` | `'暂无数据'` | 空态文案 |
-| emptyImage | `boolean \| string` | `true` | 空态插图 |
+| emptyImage | `boolean \| string` | `true` | 空态图：`true` 内置空态图，配色可用 CSS 变量 `--chart-pro-empty-color` 覆盖（见[深度定制 · 空态图与配色](/guide/customization#空态图与配色)）；字符串为自定义图片 URL；`false` 不显示 |
 | autoFit | `boolean` | `true` | 是否随容器自适应；`false` 时挂载即 init 且不监听尺寸 |
 | loading | `TLoadingOption` | — | loading 遮罩自定义项（文案/字号/spinner 尺寸与配色） |
 | initialData | `ChartData` | 空数据 | 初始数据（图表先呈空态） |

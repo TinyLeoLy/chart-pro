@@ -77,8 +77,9 @@ interface Props {
 	/** 空态文案 */
 	emptyText?: string;
 	/**
-	 * 空态插图：`true` 内置插画（默认）；`string` 为自定义图片 URL
-	 * （`img.src` 直通，支持 http/data URI/相对路径）；`false` 不显示；响应式更新
+	 * 空态图：`true` 内置空态图（默认，内联 SVG 渲染），配色可用 CSS 变量
+	 * `--chart-pro-empty-color` 覆盖（默认取主题令牌 `emptyTextColor`）；
+	 * `string` 为自定义图片 URL（`img.src` 直通，支持 http/data URI/相对路径）；`false` 不显示；响应式更新
 	 */
 	emptyImage?: boolean | string;
 	/** 是否随容器自适应尺寸（ResizeObserver 懒 init）；`false` 时挂载即渲染且不监听容器变化 */

@@ -67,7 +67,7 @@ props、事件、数据类型的权威定义在宿主项目中的库源码里：
 | `loading` | `boolean` | `false` | 取数中标记，`true` 时显示 loading 遮罩 |
 | `loadingOption` | `object` | `{}` | 遮罩自定义项：`text`、`color`、`textColor`、`maskColor`、`fontSize`、`spinnerRadius`、`lineWidth` |
 | `emptyText` | `string` | `'暂无数据'` | 空态文案 |
-| `emptyImage` | `boolean \| string` | `true` | `true` 内置插画；字符串为图片 URL；`false` 不显示 |
+| `emptyImage` | `boolean \| string` | `true` | `true` 内置空态图（配色可用 CSS 变量 `--chart-pro-empty-color` 覆盖，见「主题」节）；字符串为图片 URL；`false` 不显示 |
 | `autoFit` | `boolean` | `true` | 随容器自适应；`false` 时挂载即渲染且不监听容器变化 |
 | `group` | `string` | — | 联动分组名，同组图表共享 tooltip、轴指示器、数据缩放、图例开关 |
 
@@ -277,6 +277,14 @@ registerTheme('brand', {
 
 完整字段见源码 `theme/light.ts`。注册失败或主题未注册时开发期警告，图表回退 `light`。
 
+- 空态图颜色默认取 `emptyTextColor`，要对齐项目主题色就覆盖 CSS 变量 `--chart-pro-empty-color`（全局或任意容器级）：
+
+```css
+:root { --chart-pro-empty-color: #你的主题色; }
+```
+
+- 自定义图片 URL（`emptyImage: string`）不受该变量影响。
+
 ### useChart（命令式入口）
 
 需要主动控制取数节奏，或在非组件场景编排时使用。
@@ -313,6 +321,7 @@ chart.setTheme('dark');
 | `raw 模式下 applyData 无效` | raw 模式下用了 `applyData` | 自行管理取数与 `config` |
 | 去掉某项定制后样式还在 | 合并不删除已注入字段 | 显式写回基线值 |
 | 其余序列颜色错位撞色 | 显式 `itemStyle.color` 不占调色板槽位 | 混用时全部显式声明颜色 |
+| 空态图颜色和项目主题不一致 | 颜色默认取 `emptyTextColor` | 覆盖 CSS 变量 `--chart-pro-empty-color` |
 
 ## 输出前自检
 

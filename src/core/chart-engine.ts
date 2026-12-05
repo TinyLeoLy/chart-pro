@@ -28,8 +28,8 @@ export interface ChartEngineOptions {
 	/** 空态文案，默认「暂无数据」 */
 	emptyText?: string;
 	/**
-	 * 空态插图：true（默认）用内置插画——以内联 SVG 渲染，焦点色经 currentColor 跟随
-	 * CSS 变量 --chart-pro-empty-color（未声明时回落主题令牌 emptyTextColor，业务声明即换品牌色）；
+	 * 空态图：true（默认）用内置空态图（内联 SVG 渲染），颜色经 currentColor 跟随
+	 * CSS 变量 --chart-pro-empty-color（未声明时回落主题令牌 emptyTextColor，业务声明即换主题色）；
 	 * string 为业务自定义图片 URL（img.src 直通，支持 http/data URI/相对路径）；
 	 * false 不显示插图。运行期可用 setEmptyImage 动态更新。
 	 */
@@ -97,9 +97,9 @@ export interface TShowTipTarget extends TActionTarget {
 
 /** 空态遮罩的 class 名（样式全部内联，包不依赖外部 CSS 文件） */
 const OVERLAY_CLASS = 'chart-pro-empty';
-/** 业务自定义空态插图（img）的 class 名 */
+/** 业务自定义空态图（img）的 class 名 */
 const OVERLAY_IMAGE_CLASS = 'chart-pro-empty__img';
-/** 内置空态插画（内联 SVG）的 class 名 */
+/** 内置空态图（内联 SVG）的 class 名 */
 const OVERLAY_SVG_CLASS = 'chart-pro-empty__svg';
 /** 空态文字的 class 名 */
 const OVERLAY_TEXT_CLASS = 'chart-pro-empty__text';
@@ -328,8 +328,8 @@ export class ChartEngine {
 	}
 
 	/**
-	 * 更新空态插图（空态进行中即时生效；同步已挂载遮罩的插图节点，保持「图上文下」顺序）
-	 * @param image true 内置插画；string 自定义 URL；false 移除插图
+	 * 更新空态图（空态进行中即时生效；同步已挂载遮罩的插图节点，保持「图上文下」顺序）
+	 * @param image true 内置空态图；string 自定义 URL；false 移除插图
 	 */
 	setEmptyImage(image: boolean | string): void {
 		if (image === this.emptyImage) return;
@@ -432,7 +432,7 @@ export class ChartEngine {
 	}
 
 	/**
-	 * 构建空态插图节点（boolean 内置插画 → 内联 SVG，currentColor 跟随遮罩文字色；
+	 * 构建空态图节点（boolean 内置空态图 → 内联 SVG，currentColor 跟随遮罩文字色；
 	 * string 为业务自定义图片 URL → img），尺寸对齐旧包 .chart-tip-img
 	 */
 	private buildOverlayNode(): HTMLElement {
@@ -441,7 +441,7 @@ export class ChartEngine {
 			img.className = OVERLAY_IMAGE_CLASS;
 			img.src = this.emptyImage;
 			img.alt = '';
-			// 对齐旧包 .chart-tip-img：宽 50% 上限 220px（原插画 400×244）
+			// 对齐旧包 .chart-tip-img：宽 50% 上限 220px（原插图 400×244）
 			Object.assign(img.style, {
 				width: '50%',
 				maxWidth: '220px',
@@ -490,8 +490,8 @@ export class ChartEngine {
 
 	/**
 	 * 按当前主题为遮罩应用内联样式。
-	 * 文字/空态插画焦点色走 CSS 变量钩子 --chart-pro-empty-color：业务在任意祖先
-	 * （如 :root）声明该变量即可换成品牌色，未声明时回落当前主题令牌 emptyTextColor。
+	 * 文字与空态图颜色走 CSS 变量钩子 --chart-pro-empty-color：业务在任意祖先
+	 * （如 :root）声明该变量即可换成主题色，未声明时回落当前主题令牌 emptyTextColor。
 	 * 用变量而非直接写令牌值，是为了让业务样式表能覆盖内联样式（内联 color 会赢过类规则）。
 	 */
 	private applyOverlayTheme(overlay: HTMLDivElement): void {
