@@ -1,5 +1,7 @@
 ## [未发布]
 
+- 新增：husky + lint-staged 提交门禁——pre-commit 自动对暂存文件执行 eslint 并跑全工程类型检查，带病代码进不了历史；
+- 修复：10 处存量类型检查错误（联动测试类型标注、演练场 Extension 类型源、`Object.hasOwn` 的 lib 版本要求），typecheck 首次全绿；
 - 新增：`npm run smoke` 冒烟消费测试——把发布的 tarball 装进临时 Vue3+TS 宿主工程，依次验证 tsc 类型解析、node CJS 运行时加载、vite bundler 打包；与 `check:pkg` 一起构成发包前双门禁；
 - 新增：`npm run check:pkg` 包定义体检（publint + are-the-types-wrong）；构建后处理自动补全声明文件的相对导入扩展名，并产出双格式类型入口（ESM `.d.ts` / CJS `.d.cts`），四种模块解析场景全绿；
 - 新增：内置空态图重绘为原创 SVG，以内联方式渲染；颜色走 `currentColor`，可用 CSS 变量 `--chart-pro-empty-color` 覆盖，默认使用主题配置的 `emptyTextColor`；

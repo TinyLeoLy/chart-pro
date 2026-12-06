@@ -46,7 +46,7 @@
     "build:cjs": "vite build --mode cjs",
     "check:pkg": "publint && attw --pack . --exclude-entrypoints ./style.css",
     "smoke": "node scripts/smoke-test.mjs",
-    "prepare": "npm run build",
+    "prepare": "npm run build && husky",
     "playground": "vite playground",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
@@ -73,7 +73,9 @@
     "codemirror": "^6.0.2",
     "echarts": "^5.5.1",
     "eslint": "^10.16.0",
+    "husky": "^9.1.7",
     "jsdom": "^25.0.1",
+    "lint-staged": "^17.6.3",
     "publint": "^0.3.25",
     "typescript": "~5.6.3",
     "vite": "^5.4.10",
@@ -82,5 +84,10 @@
     "vitest": "^2.1.9",
     "vue": "3.5.43",
     "vue-tsc": "2.1.10"
+  },
+  "lint-staged": {
+    "*.{ts,vue,mjs}": [
+      "eslint --fix"
+    ]
   }
 }

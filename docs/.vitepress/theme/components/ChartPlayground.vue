@@ -26,6 +26,8 @@ const activeId = ref(playgroundTemplates[0].id)
 // 模板切换/重置时递增：销毁旧 ChartPro、整实例重建（详见 loadTemplate 注释）
 const renderKey = ref(0)
 const chartProps = ref<Record<string, unknown>>({})
+// eval 校验通过后 props 必含必填项（含 type），断言使模板 v-bind 通过 ChartPro 的 props 检查
+const boundChartProps = computed(() => chartProps.value as Record<string, unknown> & { type: 'bar' | 'line' | 'pie' | 'radar' | 'heatmap' | 'treemap' })
 const syntaxError = ref('')
 const dataWarning = ref('')
 const runtimeWarnings = ref<string[]>([])
@@ -43,8 +45,8 @@ let editorBundlePromise: Promise<{
   EditorView: typeof import('codemirror').EditorView
   basicSetup: typeof import('codemirror').basicSetup
   javascript: typeof import('@codemirror/lang-javascript').javascript
-  editorTheme: import('@codemirror/view').Extension
-  highlightExtension: import('@codemirror/view').Extension
+  editorTheme: import('@codemirror/state').Extension
+  highlightExtension: import('@codemirror/state').Extension
 }> | null = null
 
 function loadEditorBundle() {
@@ -269,7 +271,7 @@ onErrorCaptured((err) => {
         <ChartPro
           v-if="mounted && !runtimeError"
           :key="renderKey"
-          v-bind="chartProps"
+          v-bind="boundChartProps"
           :theme="chartTheme"
         />
         <div v-else-if="runtimeError" class="playground__crash">
