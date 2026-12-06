@@ -1,0 +1,4 @@
+# 校验提交信息是否符合 conventional 格式（feat: / fix: / docs: ...）
+# $1 = git 传入的提交信息临时文件；校验失败（exit 非 0）则中止本次提交
+# npx --no：本地找不到 commitlint 时禁止联网自动安装，宁可报错
+npx --no -- commitlint --edit ${1}
