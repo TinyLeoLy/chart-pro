@@ -1,5 +1,6 @@
 ## [未发布]
 
+- 变更：移除未使用的 `@vitest/coverage-v8`——coverage 固定使用 istanbul（选型理由见 vitest.config.ts 注释），依赖清单与实际配置保持一致；
 - 新增：husky + lint-staged 提交门禁——pre-commit 自动对暂存文件执行 eslint 并跑全工程类型检查，带病代码进不了历史；
 - 修复：10 处存量类型检查错误（联动测试类型标注、演练场 Extension 类型源、`Object.hasOwn` 的 lib 版本要求），typecheck 首次全绿；
 - 新增：`npm run smoke` 冒烟消费测试——把发布的 tarball 装进临时 Vue3+TS 宿主工程，依次验证 tsc 类型解析、node CJS 运行时加载、vite bundler 打包；与 `check:pkg` 一起构成发包前双门禁；
