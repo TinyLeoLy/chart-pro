@@ -1,11 +1,11 @@
-import type { EnhanceAppContext } from 'vitepress';
-import DefaultTheme from 'vitepress/theme';
-import './custom.css';
-import ApiTable from './components/ApiTable.vue';
-import ChartPlayground from './components/ChartPlayground.vue';
-import DemoCard from './components/DemoCard.vue';
-import DemoContainer from './components/DemoContainer.vue';
-import SkillDownload from './components/SkillDownload.vue';
+import type { EnhanceAppContext } from 'vitepress'
+import DefaultTheme from 'vitepress/theme'
+import ApiTable from './components/ApiTable.vue'
+import ChartPlayground from './components/ChartPlayground.vue'
+import DemoCard from './components/DemoCard.vue'
+import DemoContainer from './components/DemoContainer.vue'
+import SkillDownload from './components/SkillDownload.vue'
+import './custom.css'
 
 /**
  * 文档站主题：扩展 VitePress 默认主题，全局注册文档组件。
@@ -17,12 +17,12 @@ import SkillDownload from './components/SkillDownload.vue';
  * md 中可直接使用 <DemoContainer src="..." /> / <ApiTable :items="..." /> / <DemoCard ... /> / <ChartPlayground /> / <SkillDownload />。
  */
 export default {
-	extends: DefaultTheme,
-	enhanceApp({ app }: EnhanceAppContext) {
-		app.component('DemoContainer', DemoContainer);
-		app.component('ApiTable', ApiTable);
-		app.component('DemoCard', DemoCard);
-		app.component('ChartPlayground', ChartPlayground);
-		app.component('SkillDownload', SkillDownload);
-	},
-};
+  extends: DefaultTheme,
+  enhanceApp({ app }: EnhanceAppContext) {
+    app.component('DemoContainer', DemoContainer)
+    app.component('ApiTable', ApiTable)
+    app.component('DemoCard', DemoCard)
+    app.component('ChartPlayground', ChartPlayground)
+    app.component('SkillDownload', SkillDownload)
+  },
+}

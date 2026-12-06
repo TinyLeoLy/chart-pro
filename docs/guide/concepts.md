@@ -20,12 +20,12 @@
 
 ```ts
 interface CategoryChartData {
-	x: string[];                          // x 轴类目
-	series: Array<{
-		name: string;                     // 序列名（图例/tooltip 展示文案），可随手改
-		key?: string;                     // 可选稳定标识（建议英文）：seriesOptions/setSeriesData 寻址与稳定 id 依据，缺省回退 name
-		values: Array<number | null>;     // 与 x 一一对应；null 表示断点/缺数
-	}>;
+ x: string[];                          // x 轴类目
+ series: Array<{
+  name: string;                     // 序列名（图例/tooltip 展示文案），可随手改
+  key?: string;                     // 可选稳定标识（建议英文）：seriesOptions/setSeriesData 寻址与稳定 id 依据，缺省回退 name
+  values: Array<number | null>;     // 与 x 一一对应；null 表示断点/缺数
+ }>;
 }
 ```
 
@@ -44,16 +44,16 @@ interface CategoryChartData {
 
 ```ts
 const chartData: CategoryChartData = {
-	x: ['一月', '二月', '三月'],
-	series: [
-		{ key: 'revenue', name: '营业额', values: [56, 78, 64] }, // 声明 key，寻址标识稳定
-		{ name: '利润率', values: [12, 18, 15] }, // 未声明 key，以 name 寻址
-	],
+ x: ['一月', '二月', '三月'],
+ series: [
+  { key: 'revenue', name: '营业额', values: [56, 78, 64] }, // 声明 key，寻址标识稳定
+  { name: '利润率', values: [12, 18, 15] }, // 未声明 key，以 name 寻址
+ ],
 };
 
 // 序列配置按寻址键注入
 const seriesOptions = {
-	revenue: { type: 'line', yAxisIndex: 1 },
+ revenue: { type: 'line', yAxisIndex: 1 },
 };
 
 // 单序列更新同样按寻址键，不依赖下标
@@ -74,21 +74,21 @@ chart.setSeriesData('revenue', [60, 82, 70]);
 ```vue
 <!-- 前三层是普通 props，各管一层 -->
 <ChartPro
-	type="bar"
-	:data="chartData"
-	:series-options="{ 销量: { stack: 'total' } }"
-	:config="{ yAxis: { name: '（万）' } }"
+ type="bar"
+ :data="chartData"
+ :series-options="{ 销量: { stack: 'total' } }"
+ :config="{ yAxis: { name: '（万）' } }"
 />
 
 <!-- raw 模式：config 直接写 echarts option 本体 -->
 <ChartPro
-	type="line"
-	mode="raw"
-	:config="{
-		dataset: { source: [['月份', '收入'], ['1月', 120]] },
-		xAxis: { type: 'category' },
-		series: [{ type: 'line', encode: { x: 0, y: 1 } }],
-	}"
+ type="line"
+ mode="raw"
+ :config="{
+  dataset: { source: [['月份', '收入'], ['1月', 120]] },
+  xAxis: { type: 'category' },
+  series: [{ type: 'line', encode: { x: 0, y: 1 } }],
+ }"
 />
 ```
 
@@ -112,13 +112,13 @@ chart.setSeriesData('revenue', [60, 82, 70]);
 
 ```vue
 <template>
-	<ChartPro
-		type="bar"
-		:data="chartData"
-		:loading="loading"
-		:config="{ yAxis: { name: '（次）' } }"
-		@legendselectchanged="onLegendChange"
-	/>
+ <ChartPro
+  type="bar"
+  :data="chartData"
+  :loading="loading"
+  :config="{ yAxis: { name: '（次）' } }"
+  @legendselectchanged="onLegendChange"
+ />
 </template>
 
 <script setup lang="ts">
@@ -131,18 +131,18 @@ const chartData = ref<CategoryChartData>({ x: [], series: [] });
 
 // ① 适配函数：把「本项目」的后端返回转换为数据格式（项目私有，库不感知后端格式）
 const toChartData = (resp: { labels?: string[]; names?: string[]; values?: number[][] }): CategoryChartData => ({
-	x: resp.labels ?? [],
-	series: (resp.names ?? []).map((name, i) => ({ name, values: resp.values?.[i] ?? [] })),
+ x: resp.labels ?? [],
+ series: (resp.names ?? []).map((name, i) => ({ name, values: resp.values?.[i] ?? [] })),
 });
 
 // ② 取数：loading 声明式驱动，改 data 即重渲染（tab/筛选场景请配合时序控制，见「交互场景」）
 const fetch = async () => {
-	loading.value = true;
-	try {
-		chartData.value = toChartData(await api());
-	} finally {
-		loading.value = false;
-	}
+ loading.value = true;
+ try {
+  chartData.value = toChartData(await api());
+ } finally {
+  loading.value = false;
+ }
 };
 </script>
 ```

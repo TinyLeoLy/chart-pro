@@ -10,19 +10,19 @@ seriesOptions 按序列寻址键注入原生 echarts 字段，堆叠、双 y 轴
 
 ```ts
 const data: CategoryChartData = {
-	x: ['1月', '2月', '3月'],
-	series: [
-		{ key: 'turnover', name: '营业额', values: [/* … */] },   // name 是图例/tooltip 展示文案，可随手改
-		{ key: 'sales', name: '销量', values: [/* … */] },        // key 是寻址标识，配置跟着 key 走
-		{ key: 'cost', name: '成本', values: [/* … */] },
-	],
+ x: ['1月', '2月', '3月'],
+ series: [
+  { key: 'turnover', name: '营业额', values: [/* … */] },   // name 是图例/tooltip 展示文案，可随手改
+  { key: 'sales', name: '销量', values: [/* … */] },        // key 是寻址标识，配置跟着 key 走
+  { key: 'cost', name: '成本', values: [/* … */] },
+ ],
 };
 
 const seriesOptions = {
-	turnover: { stack: 'total', yAxisIndex: 1 },   // 堆叠 + 上右轴
-	sales: { type: 'line' },                        // 覆盖模板类型（柱线混合）
-	// 数据项级样式：itemStyle 回调按 dataIndex 定位，无需把数据改成对象
-	cost: { itemStyle: { color: ({ dataIndex }) => (dataIndex === 3 ? 'red' : undefined) } },
+ turnover: { stack: 'total', yAxisIndex: 1 },   // 堆叠 + 上右轴
+ sales: { type: 'line' },                        // 覆盖模板类型（柱线混合）
+ // 数据项级样式：itemStyle 回调按 dataIndex 定位，无需把数据改成对象
+ cost: { itemStyle: { color: ({ dataIndex }) => (dataIndex === 3 ? 'red' : undefined) } },
 };
 ```
 
@@ -65,18 +65,18 @@ const seriesOptions = {
 import { createTooltipFormatter, getTheme } from 'chart-pro';
 
 const formatter = createTooltipFormatter(getTheme(theme), {
-	// 逐项定制：该行显示名 / 用色 / 单位 / 是否隐藏 marker
-	cb: (item) => ({
-		seriesName: item.seriesName === '接入' ? '接入量' : item.seriesName,
-		unit: '万元',
-		hideMarker: item.seriesName === '成本',
-	}),
-	// 文字用色：默认 true 固定取主题 token；false 时跟随 cb.color，其次序列色
-	colorImportant: false,
-	// 隐藏标题（类目名）行；默认 false
-	hideTitle: true,
-	// 隐藏全部行 marker；默认 false
-	hideMarker: false,
+ // 逐项定制：该行显示名 / 用色 / 单位 / 是否隐藏 marker
+ cb: (item) => ({
+  seriesName: item.seriesName === '接入' ? '接入量' : item.seriesName,
+  unit: '万元',
+  hideMarker: item.seriesName === '成本',
+ }),
+ // 文字用色：默认 true 固定取主题 token；false 时跟随 cb.color，其次序列色
+ colorImportant: false,
+ // 隐藏标题（类目名）行；默认 false
+ hideTitle: true,
+ // 隐藏全部行 marker；默认 false
+ hideMarker: false,
 });
 // <ChartPro :config="{ tooltip: { formatter } }" ... />
 ```
@@ -89,8 +89,8 @@ const formatter = createTooltipFormatter(getTheme(theme), {
 
 ```ts
 createTooltipFormatter(getTheme(theme), {
-	indicators: radarData.indicators,   // ★ 行名上下文，必传
-	cb: (item) => (item.name === '客服' ? { hideMarker: true } : { unit: ' 分' }),
+ indicators: radarData.indicators,   // ★ 行名上下文，必传
+ cb: (item) => (item.name === '客服' ? { hideMarker: true } : { unit: ' 分' }),
 });
 ```
 
@@ -154,10 +154,10 @@ chartRef.value?.dispatchAction({ type: 'dataZoom', start: 0, end: 50 }); // 其�
 
 ```ts
 interface TActionTarget {
-	series?: string;      // 序列寻址键（key ?? name），与 seriesOptions 同一套寻址
-	seriesIndex?: number; // 原生下标
-	seriesId?: string;    // 原生 id
-	dataIndex?: number;   // 数据项下标（类目轴原始顺序，不受 dataZoom 影响）
+ series?: string;      // 序列寻址键（key ?? name），与 seriesOptions 同一套寻址
+ seriesIndex?: number; // 原生下标
+ seriesId?: string;    // 原生 id
+ dataIndex?: number;   // 数据项下标（类目轴原始顺序，不受 dataZoom 影响）
 }
 ```
 
@@ -223,7 +223,7 @@ setEmptyImage('/img/other.png')       // 运行期切换
 
 ```css
 :root {
-	--chart-pro-empty-color: #ff6b35;
+ --chart-pro-empty-color: #ff6b35;
 }
 ```
 
@@ -231,7 +231,7 @@ setEmptyImage('/img/other.png')       // 运行期切换
 
 ```css
 .my-widget .chart-pro-empty {
-	--chart-pro-empty-color: var(--my-brand);
+ --chart-pro-empty-color: var(--my-brand);
 }
 ```
 

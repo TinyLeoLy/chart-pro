@@ -8,12 +8,12 @@
 const data = ref<CategoryChartData>({ x: [], series: [] });
 const sequencer = createRequestSequencer();
 const switchTab = async (key: string) => {
-	const token = sequencer.begin();
-	loading.value = true;
-	const next = await fetchDimension(key);
-	if (sequencer.isStale(token)) return;   // 快速切换：过期响应丢弃
-	data.value = next;                       // 序列数量变化由框架 replaceMerge 处理
-	loading.value = false;
+ const token = sequencer.begin();
+ loading.value = true;
+ const next = await fetchDimension(key);
+ if (sequencer.isStale(token)) return;   // 快速切换：过期响应丢弃
+ data.value = next;                       // 序列数量变化由框架 replaceMerge 处理
+ loading.value = false;
 };
 ```
 
@@ -25,14 +25,14 @@ const switchTab = async (key: string) => {
 
 ```ts
 const config = computed(() =>
-	count.value > 12
-		? {
-				// 显示滑块时同步给网格让位（grid.bottom = 刻度文字区 + 滑块区），
-				// 否则滑块会压在 x 轴文字上并被容器底边裁切
-				grid: { bottom: 50 },
-				dataZoom: [{ type: 'slider', height: 18, bottom: 10 }],
-			}
-		: { dataZoom: null },
+ count.value > 12
+  ? {
+    // 显示滑块时同步给网格让位（grid.bottom = 刻度文字区 + 滑块区），
+    // 否则滑块会压在 x 轴文字上并被容器底边裁切
+    grid: { bottom: 50 },
+    dataZoom: [{ type: 'slider', height: 18, bottom: 10 }],
+   }
+  : { dataZoom: null },
 );
 ```
 

@@ -1,32 +1,32 @@
 {
-	"compilerOptions": {
-		"target": "ES2020",
-		"module": "ESNext",
-		"moduleResolution": "Bundler",
-		"lib": ["ES2020", "DOM", "DOM.Iterable"],
-		"strict": true,
-		"noUnusedLocals": true,
-		"noUnusedParameters": true,
-		"noEmit": true,
-		"skipLibCheck": true,
-		"esModuleInterop": true,
-		"isolatedModules": true,
-		"useDefineForClassFields": true,
-		"types": ["node", "vite/client"],
-		"baseUrl": ".",
-		"paths": {
-			"@demos/*": ["docs/demos/*"]
-		}
-	},
-	"include": [
-		"src/**/*.ts",
-		"src/**/*.vue",
-		"tests/**/*.ts",
-		"playground/**/*.ts",
-		"playground/**/*.vue",
-		"docs/demos/**/*.vue",
-		"docs/.vitepress/theme/**/*.ts",
-		"docs/.vitepress/theme/**/*.vue",
-		"vitest.config.ts"
-	]
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "useDefineForClassFields": true,
+    "baseUrl": ".",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@demos/*": ["docs/demos/*"]
+    },
+    "types": ["node", "vite/client"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "tests/**/*.ts",
+    "playground/**/*.ts",
+    "playground/**/*.vue",
+    "docs/demos/**/*.vue",
+    "docs/.vitepress/theme/**/*.ts",
+    "docs/.vitepress/theme/**/*.vue",
+    "vitest.config.ts"
+  ]
 }

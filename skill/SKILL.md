@@ -77,7 +77,7 @@ ChartPro 铺满父容器（宽高 100%），并且只在容器尺寸非零时才
 
 ```vue
 <div class="chart-box"><!-- .chart-box { height: 320px } -->
-	<ChartPro type="bar" :data="chartData" />
+ <ChartPro type="bar" :data="chartData" />
 </div>
 ```
 
@@ -112,15 +112,15 @@ chartRef.value?.dispatchAction({ type: 'dataZoom', start: 0, end: 50 }); // 其�
 
 ```vue
 <template>
-	<div class="sales-chart">
-		<ChartPro
-			type="bar"
-			:data="chartData"
-			:loading="loading"
-			:config="{ yAxis: { name: '（万元）' } }"
-			@legendselectchanged="onLegendChange"
-		/>
-	</div>
+ <div class="sales-chart">
+  <ChartPro
+   type="bar"
+   :data="chartData"
+   :loading="loading"
+   :config="{ yAxis: { name: '（万元）' } }"
+   @legendselectchanged="onLegendChange"
+  />
+ </div>
 </template>
 
 <script setup lang="ts">
@@ -130,12 +130,12 @@ import type { CategoryChartData } from '@/chartPro/src';
 
 // 后端响应 → 数据格式（按实际接口字段调整）
 interface SalesResp {
-	labels: string[];
-	series: Array<{ name: string; values: Array<number | null> }>;
+ labels: string[];
+ series: Array<{ name: string; values: Array<number | null> }>;
 }
 const toChartData = (resp: SalesResp): CategoryChartData => ({
-	x: resp.labels ?? [],
-	series: (resp.series ?? []).map((item) => ({ name: item.name, values: item.values ?? [] })),
+ x: resp.labels ?? [],
+ series: (resp.series ?? []).map((item) => ({ name: item.name, values: item.values ?? [] })),
 });
 
 const chartData = ref<CategoryChartData>({ x: [], series: [] });
@@ -143,17 +143,17 @@ const loading = ref(false);
 const sequencer = createRequestSequencer();
 
 const load = async (dimension: string) => {
-	const token = sequencer.begin();
-	loading.value = true;
-	const next = await fetchSales(dimension).then(toChartData); // fetchSales：替换为项目实际的请求函数
-	if (sequencer.isStale(token)) return; // 已被更新的请求取代，丢弃；loading 由最新请求收尾
-	chartData.value = next;
-	loading.value = false;
+ const token = sequencer.begin();
+ loading.value = true;
+ const next = await fetchSales(dimension).then(toChartData); // fetchSales：替换为项目实际的请求函数
+ if (sequencer.isStale(token)) return; // 已被更新的请求取代，丢弃；loading 由最新请求收尾
+ chartData.value = next;
+ loading.value = false;
 };
 
 // payload 为 echarts 该事件的原生参数
 const onLegendChange = (payload: unknown) => {
-	console.log(payload);
+ console.log(payload);
 };
 
 onMounted(() => load('month'));
@@ -161,7 +161,7 @@ onMounted(() => load('month'));
 
 <style scoped>
 .sales-chart {
-	height: 320px;
+ height: 320px;
 }
 </style>
 ```
@@ -174,19 +174,19 @@ onMounted(() => load('month'));
 
 ```ts
 const chartData = {
-	x: ['1月', '2月', '3月'],
-	series: [
-		{ key: 'sales', name: '销量', values: [120, 200, 150] },
-		{ key: 'profit', name: '利润率', values: [12, 20, 15] },
-	],
+ x: ['1月', '2月', '3月'],
+ series: [
+  { key: 'sales', name: '销量', values: [120, 200, 150] },
+  { key: 'profit', name: '利润率', values: [12, 20, 15] },
+ ],
 };
 const seriesOptions = {
-	sales: { stack: 'total' },
-	profit: { type: 'line', yAxisIndex: 1 }, // 柱线混合 + 右轴
+ sales: { stack: 'total' },
+ profit: { type: 'line', yAxisIndex: 1 }, // 柱线混合 + 右轴
 };
 // 第 3 根柱子标红：itemStyle 回调按 dataIndex 定位
 const highlightPeak = {
-	sales: { itemStyle: { color: ({ dataIndex }) => (dataIndex === 2 ? 'red' : undefined) } },
+ sales: { itemStyle: { color: ({ dataIndex }) => (dataIndex === 2 ? 'red' : undefined) } },
 };
 ```
 
@@ -206,7 +206,7 @@ const highlightPeak = {
 ```ts
 // 数据量大时显示缩放条，否则移除
 const config = computed(() =>
-	chartData.value.x.length > 12 ? { dataZoom: [{ type: 'slider', height: 16 }] } : { dataZoom: null },
+ chartData.value.x.length > 12 ? { dataZoom: [{ type: 'slider', height: 16 }] } : { dataZoom: null },
 );
 ```
 
@@ -248,13 +248,13 @@ registerECharts([GaugeChart]);
 
 ```vue
 <ChartPro
-	type="line"
-	mode="raw"
-	:config="{
-		dataset: { source: [['月份', '收入'], ['1月', 120]] },
-		xAxis: { type: 'category' },
-		series: [{ type: 'line', name: '收入', encode: { x: 0, y: 1 } }],
-	}"
+ type="line"
+ mode="raw"
+ :config="{
+  dataset: { source: [['月份', '收入'], ['1月', 120]] },
+  xAxis: { type: 'category' },
+  series: [{ type: 'line', name: '收入', encode: { x: 0, y: 1 } }],
+ }"
 />
 ```
 
@@ -269,9 +269,9 @@ registerECharts([GaugeChart]);
 import { getTheme, registerTheme } from '@/chartPro/src';
 
 registerTheme('brand', {
-	...getTheme('light'), // 以内置主题为基准，只覆盖需要改的字段
-	palette: ['#3370FF', '#00D6B9', '#FF8800'],
-	loadingColor: '#3370FF',
+ ...getTheme('light'), // 以内置主题为基准，只覆盖需要改的字段
+ palette: ['#3370FF', '#00D6B9', '#FF8800'],
+ loadingColor: '#3370FF',
 });
 ```
 

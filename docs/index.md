@@ -63,30 +63,30 @@ import { onMounted, onBeforeUnmount } from 'vue';
 let teardown = null;
 
 onMounted(() => {
-	const img = document.querySelector('.VPHomeHero .image-src');
-	if (!img) return;
+ const img = document.querySelector('.VPHomeHero .image-src');
+ if (!img) return;
 
-	const onMove = (e) => {
-		const rect = img.getBoundingClientRect();
-		const cx = rect.left + rect.width / 2;
-		const cy = rect.top + rect.height / 2;
-		const inside =
-			e.clientX >= rect.left &&
-			e.clientX <= rect.right &&
-			e.clientY >= rect.top &&
-			e.clientY <= rect.bottom;
-		if (inside) {
-			// 按压角随鼠标偏离中心的程度增大（归一化并 clamp 到边缘 ±1）
-			const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width / 2)));
-			const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height / 2)));
-			img.style.transform = `translate(-50%, -50%) rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg)`;
-		} else {
-			img.style.transform = '';
-		}
-	};
+ const onMove = (e) => {
+  const rect = img.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const inside =
+   e.clientX >= rect.left &&
+   e.clientX <= rect.right &&
+   e.clientY >= rect.top &&
+   e.clientY <= rect.bottom;
+  if (inside) {
+   // 按压角随鼠标偏离中心的程度增大（归一化并 clamp 到边缘 ±1）
+   const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width / 2)));
+   const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height / 2)));
+   img.style.transform = `translate(-50%, -50%) rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg)`;
+  } else {
+   img.style.transform = '';
+  }
+ };
 
-	window.addEventListener('mousemove', onMove, { passive: true });
-	teardown = () => window.removeEventListener('mousemove', onMove);
+ window.addEventListener('mousemove', onMove, { passive: true });
+ teardown = () => window.removeEventListener('mousemove', onMove);
 });
 
 onBeforeUnmount(() => teardown?.());

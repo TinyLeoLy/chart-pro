@@ -5,21 +5,20 @@
 
 /** 请求时序器实例 */
 export interface RequestSequencer {
-	/** 发起一次请求并返回其时序号 */
-	begin(): number;
-	/** 判断该时序号是否已被更新的请求取代（true 表示响应过期、应丢弃） */
-	isStale(token: number): boolean;
+  /** 发起一次请求并返回其时序号 */
+  begin: () => number
+  /** 判断该时序号是否已被更新的请求取代（true 表示响应过期、应丢弃） */
+  isStale: (token: number) => boolean
 }
 
 /**
  * 创建请求时序器
  * @returns 时序器实例（每次 begin 自增，只有最新 token 不过期）
  */
-export const createRequestSequencer = (): RequestSequencer => {
-	let latest = 0;
-	return {
-		begin: () => ++latest,
-		isStale: (token: number): boolean => token !== latest,
-	};
-};
-
+export function createRequestSequencer(): RequestSequencer {
+  let latest = 0
+  return {
+    begin: () => ++latest,
+    isStale: (token: number): boolean => token !== latest,
+  }
+}

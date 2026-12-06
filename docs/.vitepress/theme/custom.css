@@ -4,41 +4,41 @@
 
 /* feature 图标使用位图时的圆角 */
 .VPFeature .icon img {
-	border-radius: 10px;
+  border-radius: 10px;
 }
 
 /* 统一图标视觉尺寸：按比例缩放不变形 */
 .VPFeature .icon img {
-	width: 48px;
-	height: 48px;
-	object-fit: contain;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
 }
 
 /* 这张构图顶满画布（其他图标自带约 15% 留白），缩小以对齐视觉大小 */
 .VPFeature .icon img[src*='feature-config-tiers'] {
-	width: 36px;
-	height: 36px;
+  width: 36px;
+  height: 36px;
 }
 
 .dark .VPFeature .icon img {
-	border: 1px solid var(--vp-c-divider);
+  border: 1px solid var(--vp-c-divider);
 }
 
 /* ===== 品牌主题色：蓝紫调（浅色 / 深色双套适配） =====
    brand-1 用于链接/正文强调色，brand-3 用于实心按钮底色，
    DemoContainer 演示按钮等组件自动跟随。 */
 :root {
-	--vp-c-brand-1: #5b5fe8;
-	--vp-c-brand-2: #6d63f0;
-	--vp-c-brand-3: #4f46e5;
-	--vp-c-brand-soft: rgba(91, 95, 232, 0.14);
+  --vp-c-brand-1: #5b5fe8;
+  --vp-c-brand-2: #6d63f0;
+  --vp-c-brand-3: #4f46e5;
+  --vp-c-brand-soft: rgba(91, 95, 232, 0.14);
 }
 
 .dark {
-	--vp-c-brand-1: #9d9bff;
-	--vp-c-brand-2: #8a87ff;
-	--vp-c-brand-3: #6c63f0;
-	--vp-c-brand-soft: rgba(157, 155, 255, 0.16);
+  --vp-c-brand-1: #9d9bff;
+  --vp-c-brand-2: #8a87ff;
+  --vp-c-brand-3: #6c63f0;
+  --vp-c-brand-soft: rgba(157, 155, 255, 0.16);
 }
 
 /* ===== 空态图颜色跟随站点主题色 =====
@@ -47,105 +47,105 @@
    主题色 var(--vp-c-brand-1)，插图与「暂无数据」文字一并跟随，
    深色主题由 .dark 作用域内的同名变量自动切换。 */
 .chart-pro-empty {
-	--chart-pro-empty-color: var(--vp-c-brand-1);
+  --chart-pro-empty-color: var(--vp-c-brand-1);
 }
 
 /* ===== 首页 hero ===== */
 :root {
-	/* 标题主题色渐变（流光动画在 .name.clip 上增强） */
-	--vp-home-hero-name-color: transparent;
-	--vp-home-hero-name-background: linear-gradient(120deg, #4c8dff, #5b5fe8, #9b5cff, #5b5fe8, #4c8dff);
+  /* 标题主题色渐变（流光动画在 .name.clip 上增强） */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #4c8dff, #5b5fe8, #9b5cff, #5b5fe8, #4c8dff);
 
-	/* 配图背后渐变光斑：官方 image-bg 通道，Vite 首页同款做法 */
-	--vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(76, 141, 255, 0.85) 30%, rgba(155, 92, 255, 0.85) 70%);
-	--vp-home-hero-image-filter: blur(56px) saturate(1.4);
+  /* 配图背后渐变光斑：官方 image-bg 通道，Vite 首页同款做法 */
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(76, 141, 255, 0.85) 30%, rgba(155, 92, 255, 0.85) 70%);
+  --vp-home-hero-image-filter: blur(56px) saturate(1.4);
 }
 
 .dark {
-	--vp-home-hero-name-background: linear-gradient(120deg, #7fb2ff, #918cff, #c79bff, #918cff, #7fb2ff);
-	--vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(76, 141, 255, 0.55) 30%, rgba(155, 92, 255, 0.58) 70%);
-	--vp-home-hero-image-filter: blur(56px) saturate(1.5);
+  --vp-home-hero-name-background: linear-gradient(120deg, #7fb2ff, #918cff, #c79bff, #918cff, #7fb2ff);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(76, 141, 255, 0.55) 30%, rgba(155, 92, 255, 0.58) 70%);
+  --vp-home-hero-image-filter: blur(56px) saturate(1.5);
 }
 
 /* 标题流光：hover 时渐变沿文本流动（首尾同色，无缝循环） */
 .VPHomeHero .name.clip {
-	background-size: 220% auto;
-	background-position: 0% center;
+  background-size: 220% auto;
+  background-position: 0% center;
 }
 
 .VPHomeHero .name.clip:hover {
-	animation: hero-name-shimmer 2.4s linear infinite;
+  animation: hero-name-shimmer 2.4s linear infinite;
 }
 
 @keyframes hero-name-shimmer {
-	from {
-		background-position: 0% center;
-	}
+  from {
+    background-position: 0% center;
+  }
 
-	to {
-		background-position: -220% center;
-	}
+  to {
+    background-position: -220% center;
+  }
 }
 
 /* 暗色 hover「开灯」：渐变更亮 + 主题色辉光 */
 .dark .VPHomeHero .name.clip:hover {
-	background-image: linear-gradient(120deg, #a9c9ff, #b0aaff, #e0b3ff, #b0aaff, #a9c9ff);
-	filter: drop-shadow(0 0 12px rgba(150, 130, 255, 0.8)) drop-shadow(0 0 36px rgba(124, 92, 255, 0.45));
+  background-image: linear-gradient(120deg, #a9c9ff, #b0aaff, #e0b3ff, #b0aaff, #a9c9ff);
+  filter: drop-shadow(0 0 12px rgba(150, 130, 255, 0.8)) drop-shadow(0 0 36px rgba(124, 92, 255, 0.45));
 }
 
 /* hero 配图：站点 logo（透明底位图）——投影用 drop-shadow 跟随图片轮廓，
    矩形 box-shadow / 圆角裁切不适用于透明底素材 */
 .VPHero.VPHomeHero .image-container .image-src {
-	max-width: 288px;
-	max-height: 288px;
-	filter: drop-shadow(0 8px 32px rgba(79, 70, 229, 0.35));
+  max-width: 288px;
+  max-height: 288px;
+  filter: drop-shadow(0 8px 32px rgba(79, 70, 229, 0.35));
 }
 
 @media (min-width: 960px) {
-	.VPHero.VPHomeHero .image-container .image-src {
-		max-width: 320px;
-		max-height: 320px;
-	}
+  .VPHero.VPHomeHero .image-container .image-src {
+    max-width: 320px;
+    max-height: 320px;
+  }
 }
 
 .dark .VPHero.VPHomeHero .image-container .image-src {
-	filter: drop-shadow(0 8px 32px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 24px rgba(124, 92, 255, 0.25));
+  filter: drop-shadow(0 8px 32px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 24px rgba(124, 92, 255, 0.25));
 }
 
 /* 按压效果：transform（rotateX/rotateY）由首页脚本按光标位置写入 image-src，
    过渡保证按压平滑跟随 */
 .VPHero .image-container .image-src {
-	transition: transform 0.25s ease-out;
+  transition: transform 0.25s ease-out;
 }
 
 /* 按压效果的透视容器：image-src 的 rotateX/rotateY 以此产生纵深 */
 .VPHero.VPHomeHero .image-container {
-	perspective: 700px;
+  perspective: 700px;
 }
 
 /* ===== 首页 feature 卡片：hover 抬升 + 主题色软阴影 ===== */
 .VPFeature {
-	transition: border-color 0.25s, background-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  transition: border-color 0.25s, background-color 0.25s, transform 0.25s, box-shadow 0.25s;
 }
 
 .VPFeature:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 8px 24px rgba(91, 95, 232, 0.12);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(91, 95, 232, 0.12);
 }
 
 .dark .VPFeature:hover {
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* ===== 文档表格：表头底色 + 行 hover，弱化线框感 ===== */
 .vp-doc th {
-	background: var(--vp-c-bg-soft);
+  background: var(--vp-c-bg-soft);
 }
 
 .vp-doc tbody tr {
-	transition: background-color 0.15s;
+  transition: background-color 0.15s;
 }
 
 .vp-doc tbody tr:hover {
-	background: var(--vp-c-default-soft);
+  background: var(--vp-c-default-soft);
 }

@@ -17,8 +17,8 @@ title: 更新日志
 ```ts
 // config.ts（快照后启用）
 rewrites: {
-	// docs/versioned/v0.1/guide/quickstart.md → 输出 /v0.1/guide/quickstart
-	'versioned/:version/:rest*': ':version/:rest*',
+ // docs/versioned/v0.1/guide/quickstart.md → 输出 /v0.1/guide/quickstart
+ 'versioned/:version/:rest*': ':version/:rest*',
 },
 // nav 版本下拉加入历史版本入口（sidebar 同步配 /v0.1/ 前缀）：
 // { text: 'v0.1', items: [{ text: 'v0.1（当前）', link: '/' }, { text: 'v0.0（历史）', link: '/v0.1/guide/quickstart' }] }

@@ -18,7 +18,7 @@ npm install vue@^3.2 echarts@^5
 
 ```vue
 <template>
-	<ChartPro type="bar" :data="chartData" />
+ <ChartPro type="bar" :data="chartData" />
 </template>
 
 <script setup lang="ts">
@@ -27,8 +27,8 @@ import { ChartPro } from '@/chartPro/src';
 import type { CategoryChartData } from '@/chartPro/src';
 
 const chartData = ref<CategoryChartData>({
-	x: ['1月', '2月', '3月', '4月'],
-	series: [{ name: '销售额', values: [120, 200, 150, 180] }],
+ x: ['1月', '2月', '3月', '4月'],
+ series: [{ name: '销售额', values: [120, 200, 150, 180] }],
 });
 </script>
 ```
@@ -43,9 +43,9 @@ chartPro 用「数据格式」约定数据的形状（`x` + `series`）：每种
 
 ```vue
 <ChartPro
-	type="bar"
-	:data="chartData"
-	:config="{ yAxis: { name: '（万元）' }, legend: { top: 10 } }"
+ type="bar"
+ :data="chartData"
+ :config="{ yAxis: { name: '（万元）' }, legend: { top: 10 } }"
 />
 ```
 
