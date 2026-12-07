@@ -23,10 +23,10 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: 配置 Node 20（含 npm 缓存）
+      - name: 配置 Node 22（含 npm 缓存；eslint-plugin-unicorn 需要 ES2025 Set 方法）
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: 安装依赖（CI 中跳过 husky 激活）
