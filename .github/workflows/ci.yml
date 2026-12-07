@@ -1,0 +1,53 @@
+name: CI
+
+# push 到 master 与面向 master 的 PR 触发；支持手动运行（首次验证用）
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+# 同分支新推送取消旧运行（节省 Actions 分钟数）
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Node 20（含 npm 缓存）
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖（CI 中跳过 husky 激活）
+        run: npm ci
+        env:
+          HUSKY: 0
+
+      - name: lint
+        run: npm run lint
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: test（含覆盖率阈值门禁）
+        run: npm test
+
+      - name: build（四件套产物 + 声明文件后处理）
+        run: npm run build
+
+      - name: check:pkg（包定义体检）
+        run: npm run check:pkg
+
+      - name: smoke（tarball 装入陌生宿主三层验证）
+        run: npm run smoke
