@@ -95,7 +95,7 @@ const App = defineComponent({
   const chart = useChart(options);
   chart.el.value = document.createElement('div');
   chart.applyData(async () => data);
-  return () => h(ChartPro, { type: options.type, data });
+  return () => h(ChartPro, { type: options.type ?? 'line', data });
  },
 });
 
@@ -117,7 +117,7 @@ if (!keys.includes('ChartPro') || !keys.includes('useChart')) {
 
 try {
   // ③ 安装 tarball（同时装宿主运行时与工具链）
-  run(`npm install vue@^3.5.0 echarts@^5.5.1 typescript@~5.6.3 vite@^5.4.10 @vitejs/plugin-vue@^5.1.4 "${tarballPath}"`, host, '③ 宿主安装依赖与 tarball')
+  run(`npm install "vue@^3.5.0" "echarts@^5.5.1" "typescript@~5.6.3" "vite@^5.4.10" "@vitejs/plugin-vue@^5.1.4" "${tarballPath}"`, host, '③ 宿主安装依赖与 tarball')
 
   // ④a 类型解析
   run(`npx tsc --noEmit`, host, '④a tsc --noEmit（类型解析）')
