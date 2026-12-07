@@ -18,13 +18,14 @@ permissions:
 
 jobs:
   quality:
+    name: 质量门禁（最新依赖）
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 配置 Node 22（含 npm 缓存；eslint-plugin-unicorn 需要 ES2025 Set 方法）
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -51,3 +52,32 @@ jobs:
 
       - name: smoke（tarball 装入陌生宿主三层验证）
         run: npm run smoke
+
+  # echarts 兼容性矩阵：验证测试套件在 5.2 / 5.4 / 最新版本下可运行
+  # （setup.ts mock 了 echarts/core，联动 spec 经 importActual 走真实模块）
+  compat:
+    name: 兼容性矩阵（echarts ${{ matrix.echarts-version }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        echarts-version: [5.2.0, 5.4.3, 5.6.0]
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v5
+
+      - name: 配置 Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖后覆盖指定版本的 echarts（--no-save 不动清单）
+        run: |
+          npm ci
+          npm install --no-save "echarts@${{ matrix.echarts-version }}"
+        env:
+          HUSKY: 0
+
+      - name: 测试（该 echarts 版本下）
+        run: npx vitest run

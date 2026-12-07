@@ -58,7 +58,7 @@
     "docs:demos": "node scripts/gen-demos.mjs"
   },
   "peerDependencies": {
-    "echarts": "^5.0.0",
+    "echarts": "^5.2.0",
     "vue": "^3.2.0"
   },
   "devDependencies": {

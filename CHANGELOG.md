@@ -1,6 +1,7 @@
 ## [未发布]
 
 - 新增：GitHub Actions CI 流水线——push / PR 时在干净环境依次执行 lint → typecheck → test → build → check:pkg → smoke，同分支旧运行自动取消；
+- 变更：peerDependencies echarts 范围 \^5.0.0 收窄为 \^5.2.0（兼容性矩阵实测：5.1 及以下缺少 echarts/features 子路径入口，UniversalTransition 依赖无法解析，5.2.0 起全绿）；
 - 变更：移除未使用的 `@vitest/coverage-v8`——coverage 固定使用 istanbul（选型理由见 vitest.config.ts 注释），依赖清单与实际配置保持一致；
 - 新增：husky + lint-staged 提交门禁——pre-commit 自动对暂存文件执行 eslint 并跑全工程类型检查，带病代码进不了历史；
 - 修复：10 处存量类型检查错误（联动测试类型标注、演练场 Extension 类型源、`Object.hasOwn` 的 lib 版本要求），typecheck 首次全绿；
