@@ -1,17 +1,3 @@
-## [未发布]
-
-- 新增：GitHub Actions CI 流水线——push / PR 时在干净环境依次执行 lint → typecheck → test → build → check:pkg → smoke，同分支旧运行自动取消；
-- 变更：peerDependencies echarts 范围 \^5.0.0 收窄为 \^5.2.0（兼容性矩阵实测：5.1 及以下缺少 echarts/features 子路径入口，UniversalTransition 依赖无法解析，5.2.0 起全绿）；
-- 变更：移除未使用的 `@vitest/coverage-v8`——coverage 固定使用 istanbul（选型理由见 vitest.config.ts 注释），依赖清单与实际配置保持一致；
-- 新增：husky + lint-staged 提交门禁——pre-commit 自动对暂存文件执行 eslint 并跑全工程类型检查，带病代码进不了历史；
-- 修复：10 处存量类型检查错误（联动测试类型标注、演练场 Extension 类型源、`Object.hasOwn` 的 lib 版本要求），typecheck 首次全绿；
-- 新增：`npm run smoke` 冒烟消费测试——把发布的 tarball 装进临时 Vue3+TS 宿主工程，依次验证 tsc 类型解析、node CJS 运行时加载、vite bundler 打包；与 `check:pkg` 一起构成发包前双门禁；
-- 新增：`npm run check:pkg` 包定义体检（publint + are-the-types-wrong）；构建后处理自动补全声明文件的相对导入扩展名，并产出双格式类型入口（ESM `.d.ts` / CJS `.d.cts`），四种模块解析场景全绿；
-- 新增：内置空态图重绘为原创 SVG，以内联方式渲染；颜色走 `currentColor`，可用 CSS 变量 `--chart-pro-empty-color` 覆盖，默认使用主题配置的 `emptyTextColor`；
-- 变更：内置空态图不再使用位图资产；`emptyImage` 自定义图片 URL 行为不变。
-
-（合入改动时在此补一行：新增/修复/变更 + 一句话说明；发布时归档为版本段。约定见文档站「更新日志 · 版本与发布流程」。）
-
 ## [0.4.0] - 2026-12-03
 
 交互能力版本：新增组件 ref 动作方法与多图联动 group，Skill 面向工具使用者重写并提供文档站下载，无破坏性变更。
