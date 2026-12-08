@@ -1,68 +1,119 @@
+<div align="center">
+
 # chartPro
 
-基于 echarts 的 Vue3 声明式图表组件库。针对图表包常见的四大顽疾（初始化竞态、组件增删残留、tab 切换脏数据、series 下标驱动）从设计上重构。
+基于 [Apache ECharts](https://echarts.apache.org/) 的 Vue 3 声明式图表组件库
 
-## 核心设计
+传入 `type` 和 `data` 渲染图表，loading、空态、主题切换、容器自适应都由组件处理
 
-| 常见痛点 | 本包解法 | 落点 |
-| --- | --- | --- |
-| 容器弹性布局下 init 宽高为 0 | ResizeObserver + 「有尺寸才 init」懒初始化，首帧自动恢复 | `use-chart-resize.ts` / `chart-engine.ts` |
-| dataZoom 从显示到隐藏需强制清空 | 组件数组收缩自动检测 → `replaceMerge`；显式删除用 `config: { dataZoom: null }` | `update-strategy.ts` |
-| tab 切换新旧数据错乱 | 同上（残留根除）+ 请求时序器丢弃过期响应 + 稳定 series id | `request-sequencer.ts` / `build-option.ts` |
-| `series[0].data` 下标驱动 | 数据格式 `{ x, series: [{ name, values }] }`，按名更新 `setSeriesData` | `types/chart-data.ts` / `use-chart.ts` |
-| 序列级/数据项级定制与 dataset 等原生能力无注入通道 | 配置分层：`data` → `series-options`（按序列名注入原生字段）→ `config` → `mode="raw"`（专家接管）；数据格式之上全是原生 echarts 字段，零翻译（D8） | `build-option.ts` |
-| loading/空态各写各的 | 三态机 `loading > empty > chart` 声明式驱动 | `state-machine.ts` |
-| 配色散落、dark 主题失效 | 主题 schema（调色板 + 组件色），预设全部从 token 取色 | `theme/` |
-| watcher / 监听泄漏 | 作用域托管，卸载自动 dispose | 组件与 composables |
+[![CI](https://github.com/TinyLeoLy/chart-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/TinyLeoLy/chart-pro/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+![Vue](https://img.shields.io/badge/vue-%5E3.2.0-42b883)
+![echarts](https://img.shields.io/badge/echarts-%5E5.2.0-AA344D)
+![entry size](https://img.shields.io/badge/entry%20size-8.3%20kB%20gzip-blue)
 
-视觉约定（有修订）：**图例 icon 与 tooltip marker 按图表类型区分**——折线为扁长条、柱状为圆角方块（均不描边：柱状原白描边在白底卡片不可见而深色主题无圈，会使视觉尺寸随主题跳变 11px/9px，故移除）；tooltip 默认 formatter 按序列类型渲染同形状 marker，样式全部内联，覆盖入口为 `config.tooltip.formatter`（见 `preset-atoms.ts` / `tooltip-formatter.ts`）。
+<sub>lint · typecheck · 328 项测试 · echarts 5.2–5.6 兼容矩阵 · 体积预算 · 视觉回归 · 冒烟，全部跑在 CI 门禁里</sub>
 
-## 目录结构
+简体中文 | [English](./README.en-US.md)
 
+</div>
+
+## 核心特性
+
+| 特性 | 说明 |
+| --- | --- |
+| **数据格式** | 每种图表类型一个数据形状（bar / line / pie / radar / heatmap / treemap），与后端格式解耦；序列按 name 寻址，不依赖数组下标 |
+| **配置分层** | `data` → `seriesOptions` → `config` → `mode="raw"` 按需逐级选用；数据格式之上全是原生 echarts 字段，不做配置翻译、没有自有 DSL |
+| **增删自动同步** | 序列或轴的数量减少时自动 `replaceMerge`，tab 切换、序列增删不残留旧组件 |
+| **懒初始化** | 容器有实际尺寸后才初始化（ResizeObserver 驱动），弹性布局、隐藏 tab 没有初始化竞态 |
+| **状态管理** | `loading` / `empty` / `chart` 三态声明式互斥，遮罩显隐由组件内部处理，业务只传数据 |
+| **主题系统** | `light` / `dark` 内置，`registerTheme` 可扩展，切换主题不重建实例 |
+
+## 安装
+
+```bash
+npm install chart-pro
 ```
-chartPro/
-├── src/
-│   ├── components/     # ChartPro.vue（推荐入口）+ 组件测试
-│   ├── composables/    # useChart（命令式入口）/ useChartResize + 测试
-│   ├── core/           # ChartEngine 编排引擎 / echarts 按需注册 + 测试
-│   ├── utils/          # 纯函数（构建/合并/三态/更新策略/时序/校验）+ 测试
-│   ├── theme/          # light / dark / 注册表 + 测试
-│   ├── types/          # 数据格式 / 配置类型 / 主题 schema
-│   └── index.ts        # 统一出口
-├── tests/              # setup（echarts 模块级 mock / RO stub）+ 集成测试
-├── playground/         # 演示页（demo 单源复用 docs/demos/，经 @demos 别名引用）
-├── docs/               # 使用文档 / docs/demos demo 单源 / 架构决策 / 文档站计划
-└── skill/              # AI 使用技能（SKILL.md）
+
+peer 依赖 `vue ^3.2.0`、`echarts ^5.2.0`。样式引一行：
+
+```ts
+import 'chart-pro/style.css'
 ```
+
+内置 6 种图表所需的 echarts 模块由包内按需注册（首次渲染时自动触发），宿主无需手写 `echarts.use`。
 
 ## 快速开始
 
-```bash
-# 测试（覆盖率阈值：utils ≥95% / composables ≥90%(分支85) / components ≥75%）
-npm test
-npm run coverage
+```ts
+// main.ts
+import { createApp } from 'vue'
+import App from './App.vue'
+import 'chart-pro/style.css'
 
-# 类型检查 / 演示页（http://localhost:5188）
-npm run typecheck
-npm run playground
+createApp(App).mount('#app')
 ```
 
 ```vue
-<ChartPro type="line" :data="chartData" :loading="loading" :config="{ yAxis: { name: '（条）' } }" />
+<!-- App.vue -->
+<script setup lang="ts">
+import { ref } from 'vue'
+import { ChartPro } from 'chart-pro'
+import type { CategoryChartData } from 'chart-pro'
+
+const data = ref<CategoryChartData>({
+  x: ['周一', '周二', '周三', '周四', '周五'],
+  series: [
+    { name: '销量', values: [120, 200, 150, 80, 170] },
+    { name: '退货', values: [20, 40, 30, 10, 24] },
+  ],
+})
+</script>
+
+<template>
+  <div style="height: 320px">
+    <ChartPro type="line" :data="data" />
+  </div>
+</template>
 ```
 
-## 移植到其他项目
+改数据直接整体替换 `data.value`；按序列名增量更新用 `useChart` 的 `setSeriesData(name, values)`（类目 / 雷达型支持；饼图、热力、树图的数据载体是 `data` 数组，整体替换即可）。
 
-1. 拷贝整个 `chartPro/` 目录；
-2. 宿主安装 peer 依赖：`vue >= 3.2`、`echarts >= 5`（本仓库已具备）；
-3. 若需独立跑测试/演示，安装 devDependencies（见 package.json）后执行上述脚本。
-包内只使用相对导入，不依赖宿主别名；样式全部内联，无外部 CSS 依赖。
+## 三种入口
 
-## 更多文档
+| 入口 | 适用场景 |
+| --- | --- |
+| `<ChartPro>` 组件 | 声明式 props（data / config / theme / loading），覆盖绝大多数业务 |
+| `useChart()` 组合式函数 | 命令式编排：拿 `el` ref 自行挂载，异步取数 `applyData(fetcher)`，竞态由时序器兜底 |
+| `ChartEngine` 引擎 | 底层编排：懒 init、`applyOption` 的 merge / replaceMerge 决策、三态、事件透传；一般不直接使用 |
 
-- 文档站（VitePress）：`npm run docs:dev` 本地预览，信息架构三层：**入门**（快速上手 / 图表示例 / 基础概念）→ **组件**（API 参考）→ **深入**（交互场景 / 深度定制 / 主题）
-- [docs/guide/](./docs/guide) — 快速上手 / 图表示例 / 基础概念 / 交互场景 / 深度定制 / 主题与扩展
-- [docs/components/](./docs/components) — ChartPro 与 useChart 组件页
-- [docs/architecture.md](./docs/architecture.md) — 架构分层与关键决策记录
-- [CHANGELOG.md](./CHANGELOG.md) — 版本记录（发布流程见文档站「更新日志」页）
-- [skill/SKILL.md](./skill/SKILL.md) — AI 辅助开发技能
+## 图表类型
+
+`bar` / `line` / `pie` / `radar` / `heatmap` / `treemap`。柱线混合无独立类型：`bar` + `seriesOptions` 覆盖序列 `type` 即可；其余原生类型（仪表盘、漏斗等）经 `registerECharts([...])` 注册扩展模块后用 `mode="raw"` 传原生 option。
+
+## 文档
+
+- 快速上手 / 图表示例 / 基础概念 / 交互场景 / 深度定制 / 主题：[docs/guide/](./docs/guide/)（`npm run docs:dev` 本地预览）
+- 组件 API：[ChartPro](./docs/components/chart-pro.md) · [useChart](./docs/components/use-chart.md)
+- 架构分层与关键决策：[docs/architecture.md](./docs/architecture.md)
+- 更新日志：[CHANGELOG.md](./CHANGELOG.md)（Changesets 管理）
+- AI 辅助使用技能：[skill/SKILL.md](./skill/SKILL.md)
+
+## 本地开发
+
+Node 22+。
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm test` | 单测 + 集成（含覆盖率阈值门禁） |
+| `npm run typecheck` / `npm run lint` | 类型检查 / ESLint |
+| `npm run size` | 构建并跑体积预算 |
+| `npm run test:visual` | 视觉回归（与 CI Linux 基线容差比对） |
+| `npm run bench` | 性能基准 |
+| `npm run smoke` | tarball 冒烟消费测试 |
+| `npm run playground` | 演示页（http://localhost:5188） |
+| `npm run docs:dev` | 文档站本地预览 |
+
+## License
+
+[MIT](./LICENSE)
