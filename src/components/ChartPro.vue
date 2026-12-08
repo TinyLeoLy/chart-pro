@@ -66,8 +66,8 @@ interface Props {
   loading?: boolean
   /**
   * loading 遮罩自定义项，在主题默认值之上覆盖；字段与 echarts `showLoading` 同名：
-  * `text`、`color`、`textColor`、`maskColor`、`fontSize`、`spinnerRadius`、`lineWidth`
-  * （默认文案「加载中」、字号 12、spinner 半径 10、线宽 3）；响应式更新
+  * `text`、`color`、`textColor`、`maskColor`、`fontSize`、`spinnerRadius`、`lineWidth`、
+  * `showSpinner`（默认文案「加载中」、字号 12、spinner 半径 10、线宽 3）；响应式更新
   */
   loadingOption?: TLoadingOption
   /** 空态文案 */

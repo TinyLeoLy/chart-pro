@@ -85,3 +85,35 @@ jobs:
 
       - name: 测试（该 echarts 版本下）
         run: npx vitest run
+
+  # 视觉回归：真实 chromium 渲染（vitest 里 echarts 是 mock，真渲染只有这一层覆盖）。
+  # 基线由 CI Linux 生成（visual-baselines 工作流手动触发），本地 Windows 与 Linux 基线
+  # 按容差比对。基线目录不存在（首次接入或尚未生成）时跳过并告警，不挡其它门禁。
+  visual:
+    name: 视觉回归（chromium）
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v5
+
+      - name: 配置 Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+        env:
+          HUSKY: 0
+
+      - name: 安装 chromium（含系统依赖与字体）
+        run: npx playwright install --with-deps chromium
+
+      - name: 视觉回归（基线未生成时跳过）
+        run: |
+          if [ ! -d tests/visual/__screenshots__ ]; then
+            echo "::warning::视觉基线尚未生成，请先手动运行 visual-baselines 工作流"
+            exit 0
+          fi
+          npx playwright test

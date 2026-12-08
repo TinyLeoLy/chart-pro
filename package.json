@@ -40,6 +40,8 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots",
     "coverage": "vitest run --coverage",
     "build": "npm run build:es && npm run build:cjs && node scripts/fix-dts-paths.mjs",
     "build:es": "vite build",
@@ -70,6 +72,7 @@
     "@codemirror/lang-javascript": "^6.2.5",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@playwright/test": "^1.65.2",
     "@size-limit/preset-small-lib": "^14.3.0",
     "@types/node": "^22.9.0",
     "@vitejs/plugin-vue": "^5.1.4",

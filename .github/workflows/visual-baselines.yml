@@ -1,0 +1,47 @@
+name: visual-baselines
+
+# 视觉基线更新：仅手动触发。视觉变化是预期内的（改了配色 / 预设 / 空态图等）时运行，
+# 由 CI Linux 重新生成基线并提交；本地 Windows 不产出基线，规避跨平台像素差异。
+# 产物基线提交后，CI 的 visual job 自动恢复比对。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: 重新生成视觉基线
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v5
+
+      - name: 配置 Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+        env:
+          HUSKY: 0
+
+      - name: 安装 chromium（含系统依赖与字体）
+        run: npx playwright install --with-deps chromium
+
+      - name: 重新生成基线
+        run: npx playwright test --update-snapshots
+
+      - name: 有变化则提交并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/visual/__screenshots__
+          if git diff --cached --quiet; then
+            echo "基线无变化，跳过提交"
+          else
+            git commit -m "test: 更新视觉回归基线"
+            git push
+          fi

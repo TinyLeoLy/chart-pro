@@ -27,6 +27,7 @@
     "docs/demos/**/*.vue",
     "docs/.vitepress/theme/**/*.ts",
     "docs/.vitepress/theme/**/*.vue",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "playwright.config.ts"
   ]
 }

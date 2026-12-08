@@ -64,6 +64,8 @@ export interface TLoadingOption {
   spinnerRadius?: number
   /** spinner 线宽 */
   lineWidth?: number
+  /** 是否显示转圈动画；`false` 时仅保留遮罩与文字（截图 / 导出等需要静态画面的场景） */
+  showSpinner?: boolean
 }
 
 /** 事件处理器签名（echarts 回调透传） */

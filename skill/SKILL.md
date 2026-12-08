@@ -65,7 +65,7 @@ props、事件、数据类型的权威定义在宿主项目中的库源码里：
 | `mode` | `'contract' \| 'raw'` | `'contract'` | `raw` 为完全接管，`config` 即 option 本体 |
 | `theme` | `string` | `'light'` | 内置 `light` / `dark`，可 `registerTheme` 扩展；切换不重建实例 |
 | `loading` | `boolean` | `false` | 取数中标记，`true` 时显示 loading 遮罩 |
-| `loadingOption` | `object` | `{}` | 遮罩自定义项：`text`、`color`、`textColor`、`maskColor`、`fontSize`、`spinnerRadius`、`lineWidth` |
+| `loadingOption` | `object` | `{}` | 遮罩自定义项：`text`、`color`、`textColor`、`maskColor`、`fontSize`、`spinnerRadius`、`lineWidth`、`showSpinner` |
 | `emptyText` | `string` | `'暂无数据'` | 空态文案 |
 | `emptyImage` | `boolean \| string` | `true` | `true` 内置空态图（配色可用 CSS 变量 `--chart-pro-empty-color` 覆盖，见「主题」节）；字符串为图片 URL；`false` 不显示 |
 | `autoFit` | `boolean` | `true` | 随容器自适应；`false` 时挂载即渲染且不监听容器变化 |

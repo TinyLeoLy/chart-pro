@@ -3,3 +3,5 @@ dist/
 node_modules/
 *.tsbuildinfo
 docs/.vitepress/cache/
+test-results/
+playwright-report/
