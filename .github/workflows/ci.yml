@@ -24,7 +24,7 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v5
 
-      - name: 配置 Node 22（含 npm 缓存；eslint-plugin-unicorn 需要 ES2025 Set 方法）
+      - name: 配置 Node 22（含 npm 缓存；eslint-plugin-unicorn 需要 ES2025 Set 方法，size-limit 要求 22.19+）
         uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -46,6 +46,10 @@ jobs:
 
       - name: build（四件套产物 + 声明文件后处理）
         run: npm run build
+
+      # 上一步刚构建完，直接调 size-limit；npm run size 会再构建一遍
+      - name: size（gzip 体积预算门禁）
+        run: npx --no size-limit
 
       - name: check:pkg（包定义体检）
         run: npm run check:pkg

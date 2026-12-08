@@ -45,6 +45,8 @@
     "build:es": "vite build",
     "build:cjs": "vite build --mode cjs",
     "check:pkg": "publint && attw --pack . --exclude-entrypoints ./style.css",
+    "size": "npm run build && size-limit",
+    "bench": "node --import ./scripts/bench-register.mjs scripts/bench.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "prepare": "npm run build && husky",
     "playground": "vite playground",
@@ -68,6 +70,7 @@
     "@codemirror/lang-javascript": "^6.2.5",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@size-limit/preset-small-lib": "^14.3.0",
     "@types/node": "^22.9.0",
     "@vitejs/plugin-vue": "^5.1.4",
     "@vitest/coverage-istanbul": "^2.1.9",
@@ -79,6 +82,8 @@
     "jsdom": "^25.0.1",
     "lint-staged": "^17.6.3",
     "publint": "^0.3.25",
+    "size-limit": "^14.3.0",
+    "tinybench": "^6.2.5",
     "typescript": "~5.6.3",
     "vite": "^5.4.10",
     "vite-plugin-dts": "^5.1.2",
@@ -91,5 +96,34 @@
     "*.{ts,vue,mjs}": [
       "eslint --fix"
     ]
-  }
+  },
+  "size-limit": [
+    {
+      "name": "完整入口（整个包）",
+      "path": "dist/index.js",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "组件入口（仅 import { ChartPro }）",
+      "path": "dist/index.js",
+      "import": "{ ChartPro }",
+      "gzip": true,
+      "limit": "8 kB"
+    },
+    {
+      "name": "hook 入口（仅 import { useChart }）",
+      "path": "dist/index.js",
+      "import": "{ useChart }",
+      "gzip": true,
+      "limit": "8 kB"
+    },
+    {
+      "name": "引擎入口（仅 import { ChartEngine }）",
+      "path": "dist/index.js",
+      "import": "{ ChartEngine }",
+      "gzip": true,
+      "limit": "4 kB"
+    }
+  ]
 }
