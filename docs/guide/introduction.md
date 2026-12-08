@@ -47,7 +47,7 @@ chartPro 里这些都不用管：
 
 ## 交付形态
 
-chartPro 以源码目录交付（无 npm 包），将 `chartPro/` 目录拷贝到宿主项目，安装 `vue >= 3.2` 与 `echarts >= 5` 即可使用。安装步骤见[快速上手](/guide/quickstart)。随源码附带一个 Skill，可让 AI 编程工具按约定生成业务代码，见[AI 辅助开发](/guide/skill)。
+chartPro 以 npm 包交付：`npm install chart-pro`，peer 依赖 `vue ^3.2.0` 与 `echarts ^5.2.0`，样式引一行 `chart-pro/style.css`。内置六种图表所需的 echarts 模块由包内按需注册（首次渲染时自动触发），宿主无需手写 `echarts.use`。安装步骤见[快速上手](/guide/quickstart)。附带一个 Skill，可让 AI 编程工具按约定生成业务代码，见[AI 辅助开发](/guide/skill)。
 
 ## 接下来
 
