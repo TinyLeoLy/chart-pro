@@ -97,6 +97,7 @@ const data = ref<CategoryChartData>({
 - 组件 API：[ChartPro](./docs/components/chart-pro.md) · [useChart](./docs/components/use-chart.md)
 - 架构分层与关键决策：[docs/architecture.md](./docs/architecture.md)
 - 更新日志：[CHANGELOG.md](./CHANGELOG.md)（Changesets 管理）
+- 贡献与计划：[CONTRIBUTING.md](./CONTRIBUTING.md) · [ROADMAP.md](./ROADMAP.md)
 - AI 辅助使用技能：[skill/SKILL.md](./skill/SKILL.md)
 
 ## 本地开发

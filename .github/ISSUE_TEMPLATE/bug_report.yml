@@ -1,0 +1,37 @@
+name: Bug 反馈
+description: 报告 chartPro 的问题
+labels: [bug]
+body:
+  - type: textarea
+    id: versions
+    attributes:
+      label: 版本
+      description: chart-pro、vue、echarts 的版本，以及构建工具（vite / webpack）及其版本
+      placeholder: |
+        chart-pro: x.y.z
+        vue: x.y.z
+        echarts: x.y.z
+        vite: x.y.z
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从最小工程出发，如何触发问题
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望与实际
+      description: 期望发生什么、实际发生了什么（可附截图）
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 最小复现代码
+      description: 能独立复现问题的最简代码（数据格式 + props / useChart 调用）
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+name: 功能建议
+description: 提议新能力或行为调整
+labels: [enhancement]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 什么业务形态下遇到了什么限制
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: 现有通道是否可行
+      description: 先确认 config 直通 / seriesOptions / mode="raw" 能否覆盖（多数原生能力已有注入通道）
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案
+      description: 期望的用法（props / 数据格式 / 配置写法）
+    validations:
+      required: true
