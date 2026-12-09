@@ -1,26 +1,26 @@
 ---
 name: chartpro-chart
-description: 使用 chartPro（Vue 3 声明式图表组件库，基于 echarts，源码交付）生成业务图表代码，包括柱状图、折线图、饼图、雷达图、热力图、矩形树图与扩展图表、后端数据适配、loading 与空态、tab 切换取数、样式与主题定制。当用户要求画图表、写图表组件、做数据可视化、看板或大屏，或排查 ChartPro 图表不显示与 chartPro 开发期警告时使用。不用于开发 chartPro 库本身。
+description: 使用 chartPro（Vue 3 声明式图表组件库，基于 echarts，npm 包交付）生成业务图表代码，包括柱状图、折线图、饼图、雷达图、热力图、矩形树图与扩展图表、后端数据适配、loading 与空态、tab 切换取数、样式与主题定制。当用户要求画图表、写图表组件、做数据可视化、看板或大屏，或排查 ChartPro 图表不显示与 chartPro 开发期警告时使用。不用于开发 chartPro 库本身。
 ---
 
 # chartPro 业务图表代码生成
 
-chartPro 是源码交付的 Vue 3 声明式图表组件库（基于 echarts 5）。业务代码只传 props，不操作 echarts 实例；所有定制都写原生 echarts 字段，没有自定义配置语言。公共 API 统一从库出口导入，文档里的写法是 `@/chartPro/src`（`@` 为宿主项目的路径别名）。
+chartPro 是 npm 包交付的 Vue 3 声明式图表组件库（基于 echarts 5）。业务代码只传 props，不操作 echarts 实例；所有定制都写原生 echarts 字段，没有自定义配置语言。公共 API 统一从包入口导入：`from 'chart-pro'`。
 
-props、事件、数据类型的权威定义在宿主项目中的库源码里：`components/ChartPro.vue` 的 props 注释、`types/chart-data.ts`、`types/chart-option.ts`。本文件与源码不一致时以源码为准。
+props、事件、数据类型的权威定义在文档站的 API 页（ChartPro 组件 / useChart）与包的类型声明里（`node_modules/chart-pro/dist/*.d.ts`）。本文件与实际行为不一致时，以实际行为为准。
 
 ## 工作流程
 
 按顺序执行：
 
-1. **确认接入**。在宿主项目里搜索已有的 chartPro 导入（如 `from '…/chartPro/src'`），沿用找到的路径。找不到时不要生成业务代码，先提示用户按文档「快速上手」拷贝 `chartPro/` 目录，并安装 `vue >= 3.2`、`echarts >= 5`。
+1. **确认接入**。在宿主项目里搜索已有的 chartPro 导入（`from 'chart-pro'`），沿用已有写法。找不到时不要生成业务代码，先提示用户安装 `chart-pro` 并引入 `chart-pro/style.css`（见文档「快速上手」）。
 2. **选类型和入口**。按「选入口与配置通道」确定 `type` 与入口。
 3. **写数据适配函数**。把后端响应转换成「数据格式速查」里对应 type 的形状。后端字段未知时按合理假设编写，并在注释里标注需按实际接口调整。
 4. **生成完整组件**。输出可直接运行的 SFC（`<script setup lang="ts">`），包含有高度的父容器、`loading`、取数竞态控制。参照「完整示例」。
 5. **按需定制**。定制按 `data` → `seriesOptions` → `config` → `mode="raw"` 的顺序升级，低阶通道能满足就不上高阶。
 6. **自检**。输出前逐条核对「输出前自检」。
 
-不要修改 `chartPro/` 目录里的源码。需求超出库的能力时，说明原因并给出最接近的可行方案。
+不要试图通过修改 `node_modules` 里的包内容来满足需求。需求超出库的能力时，说明原因并给出最接近的可行方案。
 
 ## 选入口与配置通道
 
@@ -125,8 +125,8 @@ chartRef.value?.dispatchAction({ type: 'dataZoom', start: 0, end: 50 }); // 其�
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { ChartPro, createRequestSequencer } from '@/chartPro/src';
-import type { CategoryChartData } from '@/chartPro/src';
+import { ChartPro, createRequestSequencer } from 'chart-pro';
+import type { CategoryChartData } from 'chart-pro';
 
 // 后端响应 → 数据格式（按实际接口字段调整）
 interface SalesResp {
@@ -228,7 +228,7 @@ const config = computed(() =>
 内置 6 种类型之外，先注册 echarts 模块（模块作用域执行，保证在首次渲染前），再用 raw 模式传原生 option：
 
 ```ts
-import { registerECharts } from '@/chartPro/src';
+import { registerECharts } from 'chart-pro';
 import { GaugeChart } from 'echarts/charts';
 
 registerECharts([GaugeChart]);
@@ -266,7 +266,7 @@ registerECharts([GaugeChart]);
 - 注册业务主题：`registerTheme(name, tokens)`。字段必须完整（以内置主题的字段为基准），`palette` 为非空数组，名称不能重复，在应用初始化处调用一次。
 
 ```ts
-import { getTheme, registerTheme } from '@/chartPro/src';
+import { getTheme, registerTheme } from 'chart-pro';
 
 registerTheme('brand', {
  ...getTheme('light'), // 以内置主题为基准，只覆盖需要改的字段

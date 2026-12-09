@@ -1,16 +1,18 @@
 # 快速上手
 
-从安装到渲染第一张图表只需要三步：拷贝源码目录、安装依赖、传入两个 props。
+从安装到渲染第一张图表只需要三步：安装、引样式、传两个 props。
 
 ## 1. 安装
 
-chartPro 以源码目录交付（无 npm 包），拷贝 `chartPro/` 到宿主项目，安装 peer 依赖即可：
-
 ```bash
-npm install vue@^3.2 echarts@^5
+npm install chart-pro
 ```
 
-包内只使用相对导入，不依赖宿主别名；样式全部内联，无外部 CSS 依赖。
+peer 依赖 `vue ^3.2.0` 与 `echarts ^5.2.0` 随安装自动带出。内置六种图表所需的 echarts 模块由包内按需注册（首次渲染时自动触发），宿主无需手写 `echarts.use`；样式引一行：
+
+```ts
+import 'chart-pro/style.css'
+```
 
 ## 2. 渲染图表
 
@@ -23,8 +25,8 @@ npm install vue@^3.2 echarts@^5
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ChartPro } from '@/chartPro/src';
-import type { CategoryChartData } from '@/chartPro/src';
+import { ChartPro } from 'chart-pro';
+import type { CategoryChartData } from 'chart-pro';
 
 const chartData = ref<CategoryChartData>({
  x: ['1月', '2月', '3月', '4月'],

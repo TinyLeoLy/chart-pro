@@ -211,7 +211,7 @@ export function buildExamplesMd(demos) {
     out += `### ${title}\n\n${demo.description}\n\n`
     out += `<DemoCard name="${demo.name}" page="${demo.page ?? ''}" anchor="${demo.anchor ?? ''}" where="${where}" />\n\n`
   }
-  out += `以上示例的源文件都在 \`docs/demos/\` 目录下，可以直接拷贝到业务项目里修改使用。
+  out += `以上示例都是可运行的 demo：文档页与演练场里的代码可以直接复制到业务项目修改使用。
 `
   return out
 }

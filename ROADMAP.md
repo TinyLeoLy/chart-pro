@@ -5,4 +5,4 @@
 - [ ] 文档站英文版深度内容（当前仅 README 有英文精简版）
 - [ ] 图表类型扩展（注册表化路径已就绪：合同形状 + 预设工厂 + 数据映射 + 校验分发，机械层零改动）
 
-已完成的关键基建见 [CHANGELOG.md](./CHANGELOG.md) 与 [docs/architecture.md](./docs/architecture.md)。
+已完成的关键基建见 [CHANGELOG.md](./CHANGELOG.md) 与 [docs/adr/](./docs/adr/)。

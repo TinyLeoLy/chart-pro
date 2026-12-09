@@ -123,8 +123,8 @@ chart.setSeriesData('revenue', [60, 82, 70]);
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ChartPro } from '@/chartPro/src';
-import type { CategoryChartData } from '@/chartPro/src';
+import { ChartPro } from 'chart-pro';
+import type { CategoryChartData } from 'chart-pro';
 
 const loading = ref(false);
 const chartData = ref<CategoryChartData>({ x: [], series: [] });

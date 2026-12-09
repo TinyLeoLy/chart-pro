@@ -5,7 +5,7 @@ chartPro 内置 `light` / `dark` 两套主题，切换时不重建图表实例�
 ## 注册自定义主题
 
 ```ts
-import { registerTheme } from '@/chartPro/src';
+import { registerTheme } from 'chart-pro';
 
 registerTheme('brand', {
  palette: ['#3370FF', /* ... */],          // 调色板：业务不传 color 时自动注入

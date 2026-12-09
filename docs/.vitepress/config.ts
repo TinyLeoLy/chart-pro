@@ -15,8 +15,8 @@ export default defineConfig({
   vite: {
     server: { host: true },
   },
-  // 内部架构说明不参与站点构建（不发布、不进搜索索引），仅在仓库内维护
-  srcExclude: ['architecture.md'],
+  // 架构决策记录（docs/adr/）不参与站点构建（不发布、不进搜索索引），仅在仓库内维护
+  srcExclude: ['adr/**'],
   head: [
     [
       'link',

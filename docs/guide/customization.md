@@ -115,7 +115,7 @@ createTooltipFormatter(getTheme(theme), {
 2. 用 `mode="raw"` 传原生 option。
 
 ```ts
-import { registerECharts } from '@/chartPro/src';
+import { registerECharts } from 'chart-pro';
 import { GaugeChart, FunnelChart } from 'echarts/charts';
 
 registerECharts([GaugeChart, FunnelChart]);
@@ -191,7 +191,7 @@ const png = engine.getChart()?.getDataURL({ type: 'png', pixelRatio: 2, backgrou
 折线画在柱状图里时，图例图标默认跟随图表类型（柱状的圆角方块）。想让折线项显示为线条，用导出的 `LEGEND_ICONS` 逐项指定：
 
 ```ts
-import { LEGEND_ICONS } from '@/chartPro/src';
+import { LEGEND_ICONS } from 'chart-pro';
 // config: { legend: { data: [{ name: '营业额' }, { name: '利润率', icon: LEGEND_ICONS.line }] } }
 ```
 

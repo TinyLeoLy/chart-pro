@@ -148,4 +148,4 @@ useChart 运行期配置：config / seriesOptions 为快照，支持增量合并
 
 <DemoCard name="LegendToggle" page="/components/chart-pro" anchor="#events" where="ChartPro 图表组件 · Events" />
 
-以上示例的源文件都在 `docs/demos/` 目录下，可以直接拷贝到业务项目里修改使用。
+以上示例都是可运行的 demo：文档页与演练场里的代码可以直接复制到业务项目修改使用。

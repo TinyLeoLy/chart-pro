@@ -95,7 +95,7 @@ const data = ref<CategoryChartData>({
 
 - 快速上手 / 图表示例 / 基础概念 / 交互场景 / 深度定制 / 主题：[docs/guide/](./docs/guide/)（`npm run docs:dev` 本地预览）
 - 组件 API：[ChartPro](./docs/components/chart-pro.md) · [useChart](./docs/components/use-chart.md)
-- 架构分层与关键决策：[docs/architecture.md](./docs/architecture.md)
+- 架构分层与决策记录：[docs/adr/](./docs/adr/)（ADR-001~008，含分层总览与已知边界）
 - 更新日志：[CHANGELOG.md](./CHANGELOG.md)（Changesets 管理）
 - 贡献与计划：[CONTRIBUTING.md](./CONTRIBUTING.md) · [ROADMAP.md](./ROADMAP.md)
 - AI 辅助使用技能：[skill/SKILL.md](./skill/SKILL.md)
