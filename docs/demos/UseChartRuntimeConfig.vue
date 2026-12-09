@@ -1,17 +1,55 @@
 <!-- useChart 运行期配置：config / seriesOptions 为快照，支持增量合并、null 删除、reset 回滚 -->
 <script setup lang="ts">
+import type { CategoryChartData } from 'chart-pro'
+import { useChart } from 'chart-pro'
 import { computed, ref, watch } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { useChart } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 /** 数据量较大（缩放条有意义的场景）；key 为稳定寻址标识，name 仅为展示 */
-const data = {
-  x: genCategories(14),
+const data: CategoryChartData = {
+  x: Array.from({ length: 14 }, (_, i) => `${i + 1}日`),
   series: [
-    genSeries('事件数量', 14, 60, 'eventCount'),
-    genSeries('办结数量', 14, 40, 'doneCount'),
+    {
+      name: '事件数量',
+      key: 'eventCount',
+      values: [
+        48,
+        62,
+        55,
+        71,
+        58,
+        76,
+        63,
+        82,
+        67,
+        88,
+        72,
+        94,
+        77,
+        99,
+      ],
+    },
+    {
+      name: '办结数量',
+      key: 'doneCount',
+      values: [
+        35,
+        44,
+        39,
+        52,
+        41,
+        57,
+        46,
+        63,
+        49,
+        68,
+        52,
+        74,
+        56,
+        81,
+      ],
+    },
   ],
 }
 

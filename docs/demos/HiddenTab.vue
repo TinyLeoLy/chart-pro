@@ -1,9 +1,8 @@
 <!-- 隐藏 tab 中的图表：auto-fit 下隐藏容器不初始化，tab 激活后 ResizeObserver 首帧回调自动 init -->
 <script setup lang="ts">
-import type { CategoryChartData } from '../../src/index'
+import type { CategoryChartData } from 'chart-pro'
+import { ChartPro } from 'chart-pro'
 import { onMounted, ref, watch } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro } from '../../src/index'
 
 withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
@@ -12,9 +11,13 @@ const chartRef = ref<InstanceType<typeof ChartPro> | null>(null)
 const inited = ref(false)
 
 const data: CategoryChartData = {
-  x: genCategories(6),
+  x: ['1日', '2日', '3日', '4日', '5日', '6日'],
   series: [
-    genSeries('销售额', 6, 200, 'sales'),
+    {
+      name: '销售额',
+      key: 'sales',
+      values: [186, 210, 195, 228, 202, 217],
+    },
   ],
 }
 

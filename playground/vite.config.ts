@@ -11,6 +11,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@demos': fileURLToPath(new URL('../docs/demos', import.meta.url)),
+      // demo 源码展示 `from 'chart-pro'`（与 npm 安装口径一致），构建时解析到仓库源码
+      'chart-pro': fileURLToPath(new URL('../src/index.ts', import.meta.url)),
     },
   },
   server: {

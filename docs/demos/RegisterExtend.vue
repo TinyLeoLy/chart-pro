@@ -1,9 +1,9 @@
 <!-- 扩展图表：registerECharts 注册库未内置的 echarts 模块（须在首次渲染前），
      配合 mode="raw" 传原生 option；预设图例与主题调色板仍然生效 -->
 <script setup lang="ts">
+import { ChartPro, getTheme, registerECharts } from 'chart-pro'
 import { FunnelChart, GaugeChart } from 'echarts/charts'
 import { computed } from 'vue'
-import { ChartPro, getTheme, registerECharts } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 

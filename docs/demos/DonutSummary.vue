@@ -1,12 +1,29 @@
 <!-- 环形图 · 中心总量与图例清单（大屏常用形态）：createCenterTotalLabel 生成圆心总量文案，
      createSummaryLegend 生成右侧清单图例（名称 / 数值 / 占比三列对齐） -->
 <script setup lang="ts">
-import type { PieData, TSeriesOptions } from '../../src/index'
+import type { PieData, TSeriesOptions } from 'chart-pro'
+import { ChartPro, createCenterTotalLabel, createSummaryLegend, getTheme } from 'chart-pro'
 import { computed } from 'vue'
-import { PIE_DATA } from '../../playground/mock-data'
-import { ChartPro, createCenterTotalLabel, createSummaryLegend, getTheme } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
+
+/** 演示数据：访问来源占比（业务里由接口返回）；key 为稳定寻址标识（seriesOptions 按它寻址） */
+const PIE_SERIES_KEY = 'source'
+
+const PIE_DATA: PieData = {
+  series: [
+    {
+      key: PIE_SERIES_KEY,
+      name: '访问来源',
+      data: [
+        { name: '直接访问', value: 310 },
+        { name: '邮件营销', value: 274 },
+        { name: '联盟广告', value: 235 },
+        { name: '搜索引擎', value: 420 },
+      ],
+    },
+  ],
+}
 
 const total = computed(() => PIE_DATA.series[0].data.reduce((sum, slice) => sum + (slice.value ?? 0), 0))
 
@@ -18,6 +35,7 @@ const slices = PIE_DATA.series[0].data
 const chartData = computed<PieData>(() => ({
   series: [
     {
+      key: PIE_DATA.series[0].key,
       name: PIE_DATA.series[0].name,
       data: PIE_DATA.series[0].data.map(slice => ({
         ...slice,
@@ -37,7 +55,7 @@ const RING_CENTER = ['33%', '50%'] as const
 const seriesOptions = computed<TSeriesOptions>(() => {
   const t = getTheme(props.theme)
   return {
-    [PIE_DATA.series[0].name]: {
+    [PIE_SERIES_KEY]: {
       radius: ['62%', '80%'],
       center: RING_CENTER,
       avoidLabelOverlap: true,

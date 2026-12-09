@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 /**
@@ -12,8 +13,14 @@ export default defineConfig({
   lang: 'zh-CN',
   cleanUrls: true,
   // 开发期允许局域网同事访问：通过 vite.server 透传到底层 Vite（VitePress 不识别顶层 server 字段）
+  // demo 源码对访客展示 `from 'chart-pro'`（与 npm 安装口径一致）；站点内构建时经 alias 解析到仓库源码
   vite: {
     server: { host: true },
+    resolve: {
+      alias: {
+        'chart-pro': fileURLToPath(new URL('../../src/index.ts', import.meta.url)),
+      },
+    },
   },
   // 架构决策记录（docs/adr/）不参与站点构建（不发布、不进搜索索引），仅在仓库内维护
   srcExclude: ['adr/**'],

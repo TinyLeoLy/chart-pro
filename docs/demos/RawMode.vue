@@ -1,6 +1,6 @@
 <!-- raw 模式：dataset + encode，config 即 option 本体，预设网格 / tooltip 与主题配色仍然生效 -->
 <script setup lang="ts">
-import { ChartPro } from '../../src/index'
+import { ChartPro } from 'chart-pro'
 
 withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 

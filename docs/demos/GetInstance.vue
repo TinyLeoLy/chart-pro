@@ -1,18 +1,21 @@
 <!-- 访问原生 echarts 实例：ref.getInstance().getChart() 导出 PNG 图片 -->
 <script setup lang="ts">
-import type { CategoryChartData } from '../../src/index'
+import type { CategoryChartData } from 'chart-pro'
+import { ChartPro } from 'chart-pro'
 import { ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 const chartRef = ref<InstanceType<typeof ChartPro> | null>(null)
 
 const data: CategoryChartData = {
-  x: genCategories(6),
+  x: ['1日', '2日', '3日', '4日', '5日', '6日'],
   series: [
-    genSeries('销售额', 6, 200, 'sales'),
+    {
+      name: '销售额',
+      key: 'sales',
+      values: [186, 210, 195, 228, 202, 217],
+    },
   ],
 }
 

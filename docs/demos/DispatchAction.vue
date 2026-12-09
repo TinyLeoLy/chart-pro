@@ -1,9 +1,8 @@
 <!-- 程序化交互：ref 上的 highlight / select / showTip 方法按序列名定位数据项并派发动作 -->
 <script setup lang="ts">
-import type { CategoryChartData } from '../../src/index'
+import type { CategoryChartData } from 'chart-pro'
+import { ChartPro, getTheme } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro, getTheme } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
@@ -11,9 +10,13 @@ const chartRef = ref<InstanceType<typeof ChartPro> | null>(null)
 const selected = ref(false)
 
 const data: CategoryChartData = {
-  x: genCategories(6),
+  x: ['1日', '2日', '3日', '4日', '5日', '6日'],
   series: [
-    genSeries('销售额', 6, 200, 'sales'),
+    {
+      name: '销售额',
+      key: 'sales',
+      values: [186, 210, 195, 228, 202, 217],
+    },
   ],
 }
 

@@ -1,20 +1,28 @@
 <!-- 柱状图 · 数据量切换：超过 12 条出现 dataZoom，切回少量数据时传 dataZoom: null 移除 -->
 <script setup lang="ts">
+import type { CategoryChartData } from 'chart-pro'
+import { ChartPro } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro } from '../../src/index'
 
 withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
+
+/** 演示数据：n 个类目 + 一条围绕基线的序列（业务里由接口返回） */
+function makeData(n: number): CategoryChartData {
+  return {
+    x: Array.from({ length: n }, (_, i) => `${i + 1}日`),
+    series: [
+      {
+        name: '事件数量',
+        values: Array.from({ length: n }, (_, i) => 30 + ((i * 7) % 25)),
+      },
+    ],
+  }
+}
 
 const sizes = [5, 12, 25]
 const count = ref(12)
 const hasZoom = computed(() => count.value > 12)
-const data = computed(() => ({
-  x: genCategories(count.value),
-  series: [
-    genSeries('事件数量', count.value, 40),
-  ],
-}))
+const data = computed(() => makeData(count.value))
 const config = computed(() =>
 // 显示缩放条时同步给网格让位（grid.bottom = 刻度文字区 + 滑块区），
 // 否则滑块会压在 x 轴文字上并被容器底边裁切

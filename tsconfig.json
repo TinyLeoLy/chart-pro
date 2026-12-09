@@ -7,7 +7,8 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
-      "@demos/*": ["docs/demos/*"]
+      "@demos/*": ["docs/demos/*"],
+      "chart-pro": ["src/index.ts"]
     },
     "types": ["node", "vite/client"],
     "strict": true,

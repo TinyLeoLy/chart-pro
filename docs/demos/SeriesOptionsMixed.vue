@@ -1,18 +1,33 @@
 <!-- 序列级配置 seriesOptions：按寻址键 key 覆盖 type / yAxisIndex 实现柱线混合，itemStyle 回调高亮峰值柱 -->
 <script setup lang="ts">
-import type { CategoryChartData, TSeriesOptions } from '../../src/index'
+import type { CategoryChartData, TSeriesOptions } from 'chart-pro'
+import { ChartPro, getTheme } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro, getTheme } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 const highlight = ref(false)
 const data: CategoryChartData = {
-  x: genCategories(7),
+  x: [
+    '1日',
+    '2日',
+    '3日',
+    '4日',
+    '5日',
+    '6日',
+    '7日',
+  ],
   series: [
-    genSeries('销售额', 7, 200, 'sales'),
-    genSeries('利润率', 7, 30, 'profitRate'),
+    {
+      name: '销售额',
+      key: 'sales',
+      values: [186, 210, 195, 228, 202, 241, 217],
+    },
+    {
+      name: '利润率',
+      key: 'profitRate',
+      values: [26, 32, 28, 35, 30, 34, 31],
+    },
   ],
 }
 const salesValues = data.series[0].values as number[]

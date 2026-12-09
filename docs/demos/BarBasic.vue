@@ -1,15 +1,25 @@
 <!-- 基础柱状图：只传 type 和 data 两个 props；y 轴单位经 config 注入 -->
 <script setup lang="ts">
-import type { CategoryChartData } from '../../src/index'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro } from '../../src/index'
+import type { CategoryChartData } from 'chart-pro'
+import { ChartPro } from 'chart-pro'
 
 withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 const chartData: CategoryChartData = {
-  x: genCategories(7),
+  x: [
+    '1日',
+    '2日',
+    '3日',
+    '4日',
+    '5日',
+    '6日',
+    '7日',
+  ],
   series: [
-    genSeries('销售额', 7, 200),
+    {
+      name: '销售额',
+      values: [186, 210, 195, 228, 202, 241, 217],
+    },
   ],
 }
 </script>

@@ -1,10 +1,44 @@
 <!-- useChart 命令式入口：applyData 内置请求时序，慢接口响应自动丢弃 -->
 <script setup lang="ts">
+import type { CategoryChartData } from 'chart-pro'
+import { useChart } from 'chart-pro'
 import { ref, watch } from 'vue'
-import { fetchDimension } from '../../playground/mock-data'
-import { useChart } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
+
+/** 模拟两个快慢不同的接口：数据为字面量，接入真实业务时把 fetchDimension 换成接口调用即可 */
+const MOCK_DATA: Record<string, CategoryChartData> = {
+  visitors: {
+    x: ['1日', '2日', '3日', '4日', '5日', '6日'],
+    series: [
+      {
+        name: '购物人数',
+        values: [118, 132, 125, 140, 128, 146],
+      },
+      {
+        name: '会员人数',
+        values: [56, 64, 60, 70, 62, 74],
+      },
+    ],
+  },
+  price: {
+    x: ['1日', '2日', '3日', '4日', '5日', '6日'],
+    series: [
+      {
+        name: '批发价',
+        values: [20, 22, 19, 24, 21, 25],
+      },
+      {
+        name: '零售价',
+        values: [28, 30, 27, 32, 29, 34],
+      },
+    ],
+  },
+}
+
+function fetchDimension(key: string, delay: number): Promise<CategoryChartData> {
+  return new Promise(resolve => setTimeout(() => resolve(structuredClone(MOCK_DATA[key])), delay))
+}
 
 const appliedLabel = ref('（空）')
 const chart = useChart({
@@ -27,8 +61,8 @@ async function run(speed: 'slow' | 'fast') {
     ? '客流'
     : '单价'} 请求中…`
   await chart.applyData(() => fetchDimension(speed === 'slow'
-    ? '客流'
-    : '单价', speed === 'slow'
+    ? 'visitors'
+    : 'price', speed === 'slow'
     ? 1500
     : 300))
   appliedLabel.value = chart.data.value.series.map(item => item.name).join(' / ') || '（空）'

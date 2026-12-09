@@ -1,9 +1,8 @@
 <!-- 多图联动：group 相同的图表共享轴指示器 / tooltip / dataZoom，悬停与缩放同步 -->
 <script setup lang="ts">
-import type { CategoryChartData } from '../../src/index'
+import type { CategoryChartData } from 'chart-pro'
+import { ChartPro } from 'chart-pro'
 import { ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro } from '../../src/index'
 
 withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
@@ -11,7 +10,7 @@ withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 const GROUP = 'chart-link-demo'
 const linked = ref(true)
 
-const days = genCategories(15)
+const days = Array.from({ length: 15 }, (_, i) => `${i + 1}日`)
 const panels: Array<{ key: string, label: string, type: 'bar' | 'line', data: CategoryChartData }> = [
   {
     key: 'flow',
@@ -20,7 +19,27 @@ const panels: Array<{ key: string, label: string, type: 'bar' | 'line', data: Ca
     data: {
       x: days,
       series: [
-        genSeries('流量', 15, 1800, 'flow'),
+        {
+          name: '流量',
+          key: 'flow',
+          values: [
+            1750,
+            1820,
+            1780,
+            1860,
+            1810,
+            1890,
+            1840,
+            1910,
+            1870,
+            1940,
+            1900,
+            1970,
+            1930,
+            2000,
+            1960,
+          ],
+        },
       ],
     },
   },
@@ -31,7 +50,27 @@ const panels: Array<{ key: string, label: string, type: 'bar' | 'line', data: Ca
     data: {
       x: days,
       series: [
-        genSeries('平均车速', 15, 45, 'speed'),
+        {
+          name: '平均车速',
+          key: 'speed',
+          values: [
+            42,
+            45,
+            43,
+            47,
+            44,
+            48,
+            45,
+            49,
+            46,
+            50,
+            47,
+            51,
+            48,
+            52,
+            49,
+          ],
+        },
       ],
     },
   },

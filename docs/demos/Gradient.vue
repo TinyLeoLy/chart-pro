@@ -1,18 +1,29 @@
 <!-- 渐变配色：linearGradient 生成 echarts 原生渐变对象，经 seriesOptions 注入柱体颜色；
      开关对照纯色与渐变两种赋值 -->
 <script setup lang="ts">
-import type { CategoryChartData, TSeriesOptions } from '../../src/index'
+import type { CategoryChartData, TSeriesOptions } from 'chart-pro'
+import { ChartPro, getTheme, linearGradient } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro, getTheme, linearGradient } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 const gradient = ref(true)
 const chartData: CategoryChartData = {
-  x: genCategories(7),
+  x: [
+    '1日',
+    '2日',
+    '3日',
+    '4日',
+    '5日',
+    '6日',
+    '7日',
+  ],
   series: [
-    genSeries('销售额', 7, 200),
+    {
+      name: '销售额',
+      key: 'sales',
+      values: [186, 210, 195, 228, 202, 241, 217],
+    },
   ],
 }
 
@@ -21,7 +32,7 @@ const chartData: CategoryChartData = {
 const seriesOptions = computed<TSeriesOptions>(() => {
   const color = getTheme(props.theme).palette[0]
   return {
-    销售额: {
+    sales: {
       itemStyle: {
         color: gradient.value
           ? linearGradient([

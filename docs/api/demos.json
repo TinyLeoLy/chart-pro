@@ -34,7 +34,7 @@
 			"name": "PieRingToggle",
 			"file": "PieRingToggle.vue",
 			"group": "数据与序列",
-			"description": "饼图 · 占比与环形切换：seriesOptions 按序列名注入原生 radius 字段，一行切环形图",
+			"description": "饼图 · 占比与环形切换：seriesOptions 按寻址键 key 注入原生 radius 字段，一行切环形图",
 			"page": "/guide/gallery",
 			"pageTitle": "图表示例",
 			"section": "饼图",

@@ -1,9 +1,8 @@
 <!-- tooltip 内容定制：createTooltipFormatter 逐项覆盖显示名 / 用色 / 单位 / marker，切换示例按钮查看各选项效果 -->
 <script setup lang="ts">
-import type { TChartConfig } from '../../src/index'
+import type { CategoryChartData, TChartConfig } from 'chart-pro'
+import { ChartPro, createTooltipFormatter, getTheme } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { DIMENSIONS } from '../../playground/mock-data'
-import { ChartPro, createTooltipFormatter, getTheme } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 /** 演示组合：默认（预设装配）/ cb 逐项定制 / 文字跟随序列色 / 隐藏标题与 marker */
@@ -16,7 +15,37 @@ const MODES = [
 type ModeKey = (typeof MODES)[number]['key']
 
 const active = ref<ModeKey>('default')
-const data = structuredClone(DIMENSIONS['单价'])
+
+/** 演示数据：三个价格序列（业务里由接口返回） */
+const data: CategoryChartData = {
+  x: [
+    '1日',
+    '2日',
+    '3日',
+    '4日',
+    '5日',
+    '6日',
+    '7日',
+    '8日',
+  ],
+  series: [
+    {
+      name: '批发价',
+      key: 'wholesale',
+      values: [20, 21, 19, 23, 20, 24, 22, 25],
+    },
+    {
+      name: '零售价',
+      key: 'retail',
+      values: [27, 29, 26, 31, 28, 33, 30, 35],
+    },
+    {
+      name: '均价',
+      key: 'avgPrice',
+      values: [23, 25, 22, 27, 24, 28, 26, 30],
+    },
+  ],
+}
 
 /** 当前模式对应的 config 片段（config 直通，formatter 为工厂产出的函数；token 随主题联动） */
 const config = computed<TChartConfig>(() => {

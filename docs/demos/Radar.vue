@@ -1,13 +1,33 @@
 <!-- 雷达图：indicators 定义维度，多序列对比；tooltip 按指标逐行展开，formatter 定制写法与其他类型一致 -->
 <script setup lang="ts">
+import type { RadarData } from 'chart-pro'
+import { ChartPro, createTooltipFormatter, getTheme } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { RADAR_DATA } from '../../playground/mock-data'
-import { ChartPro, createTooltipFormatter, getTheme } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 const withUnit = ref(false)
-const radarData = RADAR_DATA
+
+/** 演示数据：两个门店的能力维度对比 */
+const radarData: RadarData = {
+  indicators: [
+    { name: '销售', max: 100 },
+    { name: '管理', max: 100 },
+    { name: '技术', max: 100 },
+    { name: '客服', max: 100 },
+    { name: '研发', max: 100 },
+  ],
+  series: [
+    {
+      name: 'A 门店',
+      values: [85, 70, 60, 90, 66],
+    },
+    {
+      name: 'B 门店',
+      values: [70, 88, 75, 62, 80],
+    },
+  ],
+}
 
 // tooltip 定制与柱状/折线同构：同一工厂、同一 cb 语义（行名 = 指标名），主题随切换重建。
 // ★ 雷达必须传 indicators（行名上下文）：缺失时维度数组会退化为 join 展示

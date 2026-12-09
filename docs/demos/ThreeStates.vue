@@ -1,9 +1,8 @@
 <!-- 状态切换与容器自适应：loading / 空态由 props 声明式驱动，拖动滑杆改变尺寸验证自动恢复 -->
 <script setup lang="ts">
-import type { CategoryChartData, TLoadingOption } from '../../src/index'
+import type { CategoryChartData, TLoadingOption } from 'chart-pro'
+import { ChartPro } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro } from '../../src/index'
 
 withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
@@ -24,10 +23,24 @@ const loadingOption = computed<TLoadingOption | undefined>(() =>
     : undefined,
 )
 const normalData: CategoryChartData = {
-  x: genCategories(7),
+  x: [
+    '1日',
+    '2日',
+    '3日',
+    '4日',
+    '5日',
+    '6日',
+    '7日',
+  ],
   series: [
-    genSeries('接入量', 7, 50),
-    genSeries('发布量', 7, 30),
+    {
+      name: '接入量',
+      values: [42, 58, 51, 66, 48, 72, 55],
+    },
+    {
+      name: '发布量',
+      values: [28, 35, 31, 39, 33, 42, 36],
+    },
   ],
 }
 const emptyData: CategoryChartData = { x: [], series: [] }

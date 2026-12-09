@@ -1,17 +1,24 @@
 <!-- 柱线混合图的图例图标：LEGEND_ICONS.line 逐项指定折线项的图例图标 -->
 <script setup lang="ts">
-import type { CategoryChartData, TSeriesOptions } from '../../src/index'
+import type { CategoryChartData, TSeriesOptions } from 'chart-pro'
+import { ChartPro, getTheme, LEGEND_ICONS } from 'chart-pro'
 import { computed } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro, getTheme, LEGEND_ICONS } from '../../src/index'
 
 const props = withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 const data: CategoryChartData = {
-  x: genCategories(6),
+  x: ['1日', '2日', '3日', '4日', '5日', '6日'],
   series: [
-    genSeries('销售额', 6, 200, 'sales'),
-    genSeries('利润率', 6, 30, 'profitRate'),
+    {
+      name: '销售额',
+      key: 'sales',
+      values: [186, 210, 195, 228, 202, 217],
+    },
+    {
+      name: '利润率',
+      key: 'profitRate',
+      values: [26, 32, 28, 35, 30, 34],
+    },
   ],
 }
 

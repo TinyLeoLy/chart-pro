@@ -6,7 +6,7 @@
 - 渲染态自动跟随站点暗色模式（demo 声明 theme?: string prop 即可接收 light/dark 切换）；
 - 源码区默认折叠，展开后与渲染同屏（element-plus 同款交互）；
 - 源码区 UI：文件名 chip + 复制按钮 + shiki 语法高亮（首次展开动态加载，双主题跟随站点暗色）；
-- demo 与 playground/demos 共用 mock 数据（相对导入 playground/mock-data）。
+- demo 一律自包含：数据写死在文件里，库导入走 `chart-pro`（构建期 alias 到仓库源码），源码可整段拷进业务项目。
 -->
 <script setup lang="ts">
 import { useData } from 'vitepress'

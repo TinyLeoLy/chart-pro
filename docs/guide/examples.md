@@ -24,7 +24,7 @@
 
 ### 饼图
 
-饼图 · 占比与环形切换：seriesOptions 按序列名注入原生 radius 字段，一行切环形图
+饼图 · 占比与环形切换：seriesOptions 按寻址键 key 注入原生 radius 字段，一行切环形图
 
 <DemoCard name="PieRingToggle" page="/guide/gallery" anchor="#饼图" where="图表示例 · 饼图" />
 

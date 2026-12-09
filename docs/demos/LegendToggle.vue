@@ -1,17 +1,24 @@
 <!-- 图例事件透传：@legendselectchanged 拿到图例选择状态，payload 为 echarts 原始事件对象 -->
 <script setup lang="ts">
-import type { CategoryChartData } from '../../src/index'
+import type { CategoryChartData } from 'chart-pro'
+import { ChartPro } from 'chart-pro'
 import { computed, ref } from 'vue'
-import { genCategories, genSeries } from '../../playground/mock-data'
-import { ChartPro } from '../../src/index'
 
 withDefaults(defineProps<{ theme?: string }>(), { theme: 'light' })
 
 const data: CategoryChartData = {
-  x: genCategories(6),
+  x: ['1日', '2日', '3日', '4日', '5日', '6日'],
   series: [
-    genSeries('销售额', 6, 200, 'sales'),
-    genSeries('利润率', 6, 30, 'profitRate'),
+    {
+      name: '销售额',
+      key: 'sales',
+      values: [186, 210, 195, 228, 202, 217],
+    },
+    {
+      name: '利润率',
+      key: 'profitRate',
+      values: [26, 32, 28, 35, 30, 34],
+    },
   ],
 }
 
