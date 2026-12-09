@@ -1,5 +1,35 @@
 ## [0.4.0] - 2026-12-03
 
+## 0.5.0
+
+### Minor Changes
+
+- 7359564: 新增：内置空态图重绘为原创 SVG，以内联方式渲染；颜色走 `currentColor`，可用 CSS 变量 `--chart-pro-empty-color` 覆盖，默认使用主题配置的 `emptyTextColor`；
+
+  变更：内置空态图不再使用位图资产；`emptyImage` 自定义图片 URL 行为不变。
+
+- 7359564: 新增：husky + lint-staged 提交门禁（pre-commit 对暂存文件执行 eslint）与 commitlint 提交信息门禁（conventional 规范强制）；
+
+  新增：`npm run check:pkg` 包定义体检与 `npm run smoke` 冒烟消费测试（tarball 装入临时宿主三层验证）；
+
+  修复：10 处存量类型检查错误，typecheck 首次全绿；
+
+  变更：移除未使用的 `@vitest/coverage-v8`。
+
+  新增：GitHub Actions CI 流水线——push / PR 时在干净环境依次执行 lint → typecheck → test → build → check:pkg → smoke；
+
+- 7359564: ⚠ 破坏性：peerDependencies echarts 范围 ^5.0.0 收窄为 ^5.2.0。兼容性矩阵实测：5.1 及以下缺少 `echarts/features` 子路径入口（`UniversalTransition` 依赖无法解析），5.2.0 起全量测试通过。
+- e29d825: 新增：`npm run size` 体积预算门禁（size-limit，量的是打包压缩后的 gzip 体积）——完整入口与 `ChartPro` / `useChart` / `ChartEngine` 单独引入各卡一条预算，CI 在 build 之后执行，超限即失败；
+- a92ad8b: 新增：竞态与泄漏压力不变量测试——applyData 竞态风暴（200 连发、乱序完成仅最后一次生效）、mount/unmount 200 轮循环（每实例恰好 dispose 一次、遮罩零残留）、setTheme 500 次明暗风暴不抛错；
+
+  新增：公共 API 类型契约测试（expectTypeOf）——入口分层、useChart 选项与返回值、type 枚举面、数据合同（含 null 断点）、两类防误用负向断言。
+
+  新增：`npm run bench` 性能基准（tinybench + echarts 模块钩子桩）——合同构建伸缩性（1k / 10k / 100k 点）、引擎端到端更新成本、applyOption 载荷直通对照；
+
+- 19907db: 新增：Playwright 视觉回归（`npm run test:visual`）——真实 chromium 渲染 light / dark 主题 × 六种图表类型 × loading / empty / chart 三态，共 16 张快照；基线由 CI Linux 生成（`visual-baselines` 工作流手动触发更新），本地运行按容差与 Linux 基线比对，跨平台像素差异不误报；
+
+  新增：`loadingOption` 支持 `showSpinner: false` 关闭 loading 转圈动画（此前固定为显示，截图 / 导出等需要静态画面的场景可用）；
+
 交互能力版本：新增组件 ref 动作方法与多图联动 group，Skill 面向工具使用者重写并提供文档站下载，无破坏性变更。
 
 ### 新增

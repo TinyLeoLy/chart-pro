@@ -1,7 +1,7 @@
 {
   "name": "chart-pro",
   "type": "module",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "基于 echarts 的 Vue3 声明式图表组件：传入 type 和 data 渲染图表，loading、空态、主题切换、容器自适应都由组件处理",
   "license": "MIT",
   "repository": {
