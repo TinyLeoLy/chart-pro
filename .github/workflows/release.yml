@@ -1,0 +1,49 @@
+name: release
+
+# Changesets 发版：master 有变更片段时开「版本发包」PR；该 PR 合并后自动 npm publish（带 provenance）并打 git tag。
+# 前置：仓库 Settings → Secrets → Actions 配置 NPM_TOKEN（npm Automation token）；
+# provenance 要求仓库公开且 id-token: write。
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 版本发包（changesets）
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v5
+
+      - name: 配置 Node 22（含 npm 缓存）
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+        env:
+          HUSKY: 0
+
+      - name: 版本发包
+        uses: changesets/action@v1
+        with:
+          version: npx changeset version
+          publish: npx changeset publish
+          title: 'chore: 版本发包'
+          commit: 'chore: 版本发包'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true

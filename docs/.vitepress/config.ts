@@ -12,6 +12,8 @@ export default defineConfig({
   description: '基于 echarts 的 Vue3 声明式图表组件：数据格式 + 配置直通 + 状态管理 + 组件增删自动同步',
   lang: 'zh-CN',
   cleanUrls: true,
+  // GitHub Pages 子路径部署（tinyleoly.github.io/chart-pro/）；注意 head 里的绝对路径不会被 VitePress 自动补 base
+  base: '/chart-pro/',
   // 开发期允许局域网同事访问：通过 vite.server 透传到底层 Vite（VitePress 不识别顶层 server 字段）
   // demo 源码对访客展示 `from 'chart-pro'`（与 npm 安装口径一致）；站点内构建时经 alias 解析到仓库源码
   vite: {
@@ -27,7 +29,7 @@ export default defineConfig({
   head: [
     [
       'link',
-      { rel: 'icon', type: 'image/png', href: '/images/logo.png' },
+      { rel: 'icon', type: 'image/png', href: '/chart-pro/images/logo.png' },
     ],
   ],
   themeConfig: {
