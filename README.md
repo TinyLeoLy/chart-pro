@@ -6,6 +6,8 @@
 
 传入 `type` 和 `data` 渲染图表，loading、空态、主题切换、容器自适应都由组件处理
 
+[![npm version](https://img.shields.io/npm/v/chart-pro)](https://www.npmjs.com/package/chart-pro)
+[![npm downloads](https://img.shields.io/npm/dm/chart-pro)](https://www.npmjs.com/package/chart-pro)
 [![CI](https://github.com/TinyLeoLy/chart-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/TinyLeoLy/chart-pro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![Vue](https://img.shields.io/badge/vue-%5E3.2.0-42b883)

@@ -6,6 +6,8 @@ A declarative charting library for Vue 3, on top of [Apache ECharts](https://ech
 
 Render a chart with `type` and `data` — loading, empty states, theming and container resizing are handled by the component
 
+[![npm version](https://img.shields.io/npm/v/chart-pro)](https://www.npmjs.com/package/chart-pro)
+[![npm downloads](https://img.shields.io/npm/dm/chart-pro)](https://www.npmjs.com/package/chart-pro)
 [![CI](https://github.com/TinyLeoLy/chart-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/TinyLeoLy/chart-pro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![Vue](https://img.shields.io/badge/vue-%5E3.2.0-42b883)
