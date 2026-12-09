@@ -9,7 +9,7 @@ import { defineConfig } from 'vitepress'
  */
 export default defineConfig({
   title: 'ChartPro',
-  description: '基于 echarts 的 Vue3 声明式图表组件：数据格式 + 配置直通 + 状态管理 + 组件增删自动同步',
+  description: '基于 echarts 的 Vue3 声明式图表组件：传入 type 和 data 渲染图表，loading、空态、主题切换、容器自适应都由组件处理',
   lang: 'zh-CN',
   cleanUrls: true,
   // GitHub Pages 子路径部署（tinyleoly.github.io/chart-pro/）；注意 head 里的绝对路径不会被 VitePress 自动补 base
@@ -54,9 +54,9 @@ export default defineConfig({
       { text: '组件', link: '/components/chart-pro', activeMatch: '/components/' },
       { text: '更新日志', link: '/changelog', activeMatch: '/changelog' },
       {
-        text: 'v0.4',
+        text: 'v0.5',
         items: [
-          { text: 'v0.4（当前）', link: '/' },
+          { text: 'v0.5（当前）', link: '/' },
         ],
       },
     ],
